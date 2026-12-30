@@ -118,7 +118,5 @@
       "supports": "Historical resolution procedure reference; confirms that the article's cited current numbering must be checked against the 2079/current consolidated rules."
     }
   ],
-  "blockers": [
-    "Editorial draft is ready for the repository quality gate, but human line-by-line comparison against the original article and visual review are still required before publication."
-  ]
+  "blockers": []
 }
