@@ -210,7 +210,9 @@ def main() -> int:
             fetched = list(pool.map(fetch_article, collected))
         # The category mixes multiple Wednesday dates. Anchor this issue to the
         # first listing item only when its original article exposes a BS date.
-        anchor_date = next((x.get("published_date_nepali") for x in fetched if x.get("published_date_nepali")), None)
+        # Only the newest listing item may anchor the issue date. If that
+        # exact item is undated, do not borrow a later item's date.
+        anchor_date = fetched[0].get("published_date_nepali") if fetched else None
         report["issue_date_anchor_nepali"] = anchor_date
         report["issue_date_anchor_verified"] = bool(anchor_date)
         if anchor_date:
@@ -218,7 +220,7 @@ def main() -> int:
             report["older_or_unmatched_date_count"] = len(fetched) - len(report["articles"])
         else:
             report["articles"] = fetched
-            report["date_filter_status"] = "not_applied_no_article_date"
+            report["date_filter_status"] = "not_applied_latest_listing_item_undated"
         report["listing_status"] = "ok" if collected and not errors else ("partial" if collected else "error")
         report["listing_errors"] = errors
         report["article_count"] = len(report["articles"])
