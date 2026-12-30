@@ -3,6 +3,14 @@ name: News
 on:
   push:
     branches: [main]
+    paths:
+      - "index.html"
+      - "archive/**"
+      - "editions/**"
+      - "specials/**"
+      - "loksewa-daily-edition*.html"
+      - ".nojekyll"
+      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
 permissions:
