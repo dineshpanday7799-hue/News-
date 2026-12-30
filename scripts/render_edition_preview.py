@@ -25,7 +25,7 @@ article h3{font:700 18px Arial,sans-serif;color:#274b3a;margin:22px 0 8px}
 .section-title{font:700 23px Arial,sans-serif;color:#1d3f31;margin:28px 0 12px}
 p{margin:0 0 15px}ul,ol{padding-left:24px;margin:6px 0 18px}li{margin:4px 0}
 strong{font-family:Arial,sans-serif}em{color:#42574c}a{color:#176548;text-underline-offset:3px}
-blockquote{margin:18px 0;padding:15px 18px;border-left:4px solid #398866;background:var(--soft);border-radius:0 9px 9px 0}
+blockquote{margin:18px 0;padding:15px 18px;border-left:4px solid #398866;background:var(--soft);border-radius:0 9px 9px 0}.syllabus-callout{border-left-width:5px;background:#eef5f0}
 table{border-collapse:collapse;width:100%;margin:16px 0 22px;font:14px/1.5 Arial,sans-serif;display:block;overflow-x:auto}
 th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#edf3ef}
 .draft{background:#fff4dc;border:1px solid #e6c77e;color:#624b16;padding:14px 18px;border-radius:10px;font:14px/1.5 Arial,sans-serif}
@@ -86,7 +86,13 @@ def markdown_to_html(source: str) -> str:
             table_rows.append(line)
             continue
         flush_table()
-        if line.startswith("### "):
+        if line.startswith("<callout "):
+            flush_paragraph(); flush_list()
+            out.append('<blockquote class="syllabus-callout">')
+        elif line == "</callout>":
+            flush_paragraph(); flush_list()
+            out.append("</blockquote>")
+        elif line.startswith("### "):
             flush_paragraph(); flush_list()
             out.append("<h3>" + inline(line[4:]) + "</h3>")
         elif line.startswith("## "):
