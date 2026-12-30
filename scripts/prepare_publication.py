@@ -13,7 +13,7 @@ def prepare(main_preview: Path, date: str, root: Path,
     main = main_preview.read_text(encoding="utf-8")
     special = special_preview.read_text(encoding="utf-8") if special_preview and special_preview.is_file() else None
 
-    article_count = len(re.findall(r'<article id="a\\d+"', main))
+    article_count = len(re.findall(r'<article id="a\d+"', main))
     if article_count < 1:
         raise ValueError("Main preview contains no rendered article cards")
     if "UNPUBLISHED PREVIEW" not in main or "NOT PUBLISHED" not in main:
@@ -76,17 +76,17 @@ def prepare(main_preview: Path, date: str, root: Path,
     new_link = f'"{date}":"./editions/{date}-complete.html"'
     if key in index_text:
         index_text, replacements = re.subn(
-            rf'"{re.escape(date)}"\\s*:\\s*"[^"]+"', new_link, index_text, count=1
+            rf'"{re.escape(date)}"\s*:\s*"[^"]+"', new_link, index_text, count=1
         )
         if replacements != 1:
             raise ValueError(f"Calendar entry for {date} exists but could not be updated")
     else:
-        match = re.search(r'(const\\s+editions\\s*=\\s*\\{)(.*?)(\\};)', index_text, flags=re.S)
+        match = re.search(r'(const\s+editions\s*=\s*\{)(.*?)(\};)', index_text, flags=re.S)
         if not match:
             raise ValueError("Could not locate the calendar editions registry")
         body = match.group(2).rstrip()
         separator = "," if body.strip() and not body.rstrip().endswith(",") else ""
-        index_text = index_text[:match.start()] + match.group(1) + body + separator + "\\n  " + new_link + "\\n" + match.group(3) + index_text[match.end():]
+        index_text = index_text[:match.start()] + match.group(1) + body + separator + "\n  " + new_link + "\n" + match.group(3) + index_text[match.end():]
     index.write_text(index_text, encoding="utf-8")
 
     record = {
@@ -102,7 +102,7 @@ def prepare(main_preview: Path, date: str, root: Path,
     }
     record_path = root / "publication" / f"{date}-publication-record.json"
     record_path.parent.mkdir(parents=True, exist_ok=True)
-    record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return record
 
 
