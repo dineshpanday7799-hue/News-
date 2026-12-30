@@ -200,6 +200,24 @@ jobs:
           [ -f "preview-output/$DATE_NEPA.html" ] && ARGS+=(--preview "preview-output/$DATE_NEPA.html")
           python3 scripts/publication_readiness.py "${ARGS[@]}"
 
+      - name: Build free ChatGPT-ready article packet
+        if: always() && steps.extraction.outcome == 'success' && steps.input_audit.outcome == 'success' && steps.historical_audit.outcome == 'success' && steps.syllabus_candidates.outcome == 'success'
+        run: |
+          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
+          ARGS=(--extraction "collection-output/extraction-$DATE_NEPA.json")
+          ARGS+=(--audit "collection-output/analysis-input-audit.json")
+          ARGS+=(--candidates "collection-output/syllabus-candidates-$DATE_NEPA.json")
+          ARGS+=(--historical "collection-output/historical-reference-audit.json")
+          [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=(--gorkhapatra "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
+          python3 scripts/build_chatgpt_packet.py "${ARGS[@]}"
+          {
+            echo ""
+            echo "## ChatGPT-ready packet"
+            echo "A zero-cost article packet was created and included in the workflow artifact."
+            echo "Download the artifact named newspaper-source-register-${GITHUB_RUN_ID}; open chatgpt-packets/YYYY-MM-DD.md."
+            echo "This packet is not a finished analysis and is not published."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Save source, link-check and extraction reports
         if: always()
         uses: actions/upload-artifact@v4
