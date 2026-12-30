@@ -184,8 +184,8 @@ def blocked_record(article: dict, reason: str) -> dict:
 
 
 def main() -> int:
-    if len(sys.argv) < 2 or len(sys.argv) > 5:
-        print("Usage: analyse_articles.py extraction.json [link-check.json] [syllabus-candidates.json] [gorkhapatra-loksewa.json]", file=sys.stderr)
+    if len(sys.argv) < 2 or len(sys.argv) > 6:
+        print("Usage: analyse_articles.py extraction.json [link-check.json] [syllabus-candidates.json] [gorkhapatra-loksewa.json|-] [historical-reference-audit.json|-]", file=sys.stderr)
         return 2
     source_path = Path(sys.argv[1])
     if not source_path.is_file():
@@ -193,10 +193,16 @@ def main() -> int:
         return 2
 
     extraction = json.loads(source_path.read_text(encoding="utf-8"))
-    optional_reports = [json.loads(Path(arg).read_text(encoding="utf-8")) for arg in sys.argv[2:]]
+    optional_reports = [None if arg == "-" else json.loads(Path(arg).read_text(encoding="utf-8")) for arg in sys.argv[2:]]
     link_report = optional_reports[0] if len(optional_reports) > 0 else None
     candidate_report = optional_reports[1] if len(optional_reports) > 1 else None
     gorkha_report = optional_reports[2] if len(optional_reports) > 2 else None
+    historical_report = optional_reports[3] if len(optional_reports) > 3 else None
+    historical_by_url = {
+        item.get("current_url"): item
+        for item in (historical_report or {}).get("current_article_comparisons", [])
+        if item.get("current_url")
+    }
     run_date = extraction.get("run_date_nepal") or dt.datetime.now(TZ).date().isoformat()
     report_dir = Path("analysis-output") / run_date
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -238,6 +244,11 @@ def main() -> int:
                 "source_verification": article.get("source_verification", {}),
                 "syllabus_registry": registry,
                 "candidate_topics": article.get("candidate_topics", []),
+                "historical_presentation_audit": historical_by_url.get(article.get("original_article_url") or article.get("source_url"), {
+                    "historical_articles_compared": 0,
+                    "closest_historical_references": [],
+                    "audit_rule": "No historical reference record was supplied; do not invent one.",
+                }),
                 "analysis_contract": contract,
             }
             try:
