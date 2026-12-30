@@ -53,6 +53,6 @@ Return one structured object per article, using exactly these 14 sections in thi
 Return valid JSON only, matching config/analysis_contract.json. Do not wrap JSON in Markdown fences. status must be:
 - ready_for_quality_review only when the original article was accessed, sufficient text was extracted, source identity is verified, and all required analysis sections are complete.
 - blocked when source text or verification is insufficient.
-- no_direct_syllabus_match when the article is fully accessible and analysed but no defensible direct mapping exists. It may still have separately identified supplementary context.
+- no_direct_syllabus_match when the article is fully accessible but no defensible direct mapping exists. For this status, return an empty sections array and no direct connections; do not spend tokens writing the 14-part article analysis. Keep any genuinely useful supplementary context separate. Such articles are excluded from the published edition.
 
 Every direct_syllabus_connections item must copy its code, title, paper and section exactly from the supplied registry. Include a reason grounded in the article. Do not output a guessed topic.
