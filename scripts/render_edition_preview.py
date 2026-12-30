@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Render a private, non-publishing HTML preview from quality-gate-passed analyses."""
+from __future__ import annotations
+
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+
+CSS = """
+:root{--ink:#18231f;--muted:#63716b;--green:#155b43;--line:#e2e9e5;--paper:#fff;--bg:#f3f6f4;--soft:#edf5f0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 Georgia,serif}
+header{background:linear-gradient(135deg,#123e31,#1e6a4c);color:white;padding:42px 22px}
+.hero,main,footer{max-width:920px;margin:auto}.kicker{font:700 12px Arial,sans-serif;letter-spacing:.13em;color:var(--green)}
+h1{font:700 clamp(32px,6vw,52px)/1.1 Arial,sans-serif;margin:15px 0}
+.subtitle{font:16px/1.6 Arial,sans-serif;color:#e1eee7}.meta{font:12px Arial,sans-serif;margin-top:20px}
+main{padding:24px 16px}.intro,.toc,article{background:white;border:1px solid var(--line);border-radius:15px;padding:24px;margin-bottom:18px;box-shadow:0 5px 22px #183d2b08}
+.intro h2,.toc h2{font:700 21px Arial,sans-serif;margin:0 0 12px}.toc ol{padding-left:24px}.toc li{padding:7px 0;border-bottom:1px solid var(--line)}
+.toc a{font:700 15px Arial,sans-serif;color:var(--green);text-decoration:none}
+article{padding:clamp(22px,5vw,42px);margin:20px 0;scroll-margin-top:14px}
+article h2{font:700 clamp(25px,4vw,34px)/1.2 Arial,sans-serif;margin:10px 0 22px;color:#182d24}
+article h3{font:700 18px Arial,sans-serif;color:#274b3a;margin:22px 0 8px}
+.section-title{font:700 23px Arial,sans-serif;color:#1d3f31;margin:28px 0 12px}
+p{margin:0 0 15px}ul,ol{padding-left:24px;margin:6px 0 18px}li{margin:4px 0}
+strong{font-family:Arial,sans-serif}em{color:#42574c}a{color:#176548;text-underline-offset:3px}
+blockquote{margin:18px 0;padding:15px 18px;border-left:4px solid #398866;background:var(--soft);border-radius:0 9px 9px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0 22px;font:14px/1.5 Arial,sans-serif;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#edf3ef}
+.draft{background:#fff4dc;border:1px solid #e6c77e;color:#624b16;padding:14px 18px;border-radius:10px;font:14px/1.5 Arial,sans-serif}
+.back{font:13px Arial,sans-serif;border-top:1px solid var(--line);padding-top:15px;margin-top:25px}
+footer{padding:0 18px 45px;color:var(--muted);font:13px/1.6 Arial,sans-serif}
+@media(max-width:600px){header{padding:32px 20px}main{padding:20px 10px}article,.toc,.intro{padding:19px}body{font-size:15px}}
+@media print{body{background:white}header{background:white;color:#111}main{padding:0}.intro,.toc,article{box-shadow:none;break-inside:avoid}.back{display:none}}
+"""
+
+
+def inline(value: str) -> str:
+    value = html.escape(value, quote=False)
+    value = re.sub(r"\\[([^\\]]+)\\]\\((https?://[^ )]+)\\)", r'<a href="\\2" target="_blank" rel="noopener noreferrer">\\1</a>', value)
+    value = re.sub(r"\\*\\*([^*]+)\\*\\*", r"<strong>\\1</strong>", value)
+    value = re.sub(r"(?<!\\*)\\*([^*]+)\\*(?!\\*)", r"<em>\\1</em>", value)
+    return value
+
+
+def markdown_to_html(source: str) -> str:
+    lines = source.replace("\\r\\n", "\\n").split("\\n")
+    out = []
+    paragraph = []
+    list_kind = None
+    table_rows = []
+
+    def flush_paragraph():
+        if paragraph:
+            out.append("<p>" + inline(" ".join(paragraph)) + "</p>")
+            paragraph.clear()
+
+    def flush_list():
+        nonlocal list_kind
+        if list_kind:
+            out.append(f"</{list_kind}>")
+            list_kind = None
+
+    def flush_table():
+        if table_rows:
+            cells = []
+            for row_index, row in enumerate(table_rows):
+                parts = [x.strip() for x in row.strip().strip("|").split("|")]
+                if all(re.fullmatch(r":?-{3,}:?", x) for x in parts):
+                    continue
+                tag = "th" if row_index == 0 else "td"
+                cells.append("<tr>" + "".join(f"<{tag}>{inline(x)}</{tag}>" for x in parts) + "</tr>")
+            if cells:
+                out.append("<table>" + "".join(cells) + "</table>")
+            table_rows.clear()
+
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            flush_paragraph(); flush_list(); flush_table()
+            continue
+        if line.startswith("|") and line.endswith("|"):
+            flush_paragraph(); flush_list()
+            table_rows.append(line)
+            continue
+        flush_table()
+        if line.startswith("### "):
+            flush_paragraph(); flush_list()
+            out.append("<h3>" + inline(line[4:]) + "</h3>")
+        elif line.startswith("## "):
+            flush_paragraph(); flush_list()
+            out.append("<h3>" + inline(line[3:]) + "</h3>")
+        elif line.startswith("> "):
+            flush_paragraph(); flush_list()
+            out.append("<blockquote>" + inline(line[2:]) + "</blockquote>")
+        elif re.match(r"^[-*]\\s+", line):
+            flush_paragraph()
+            if list_kind != "ul":
+                flush_list(); out.append("<ul>"); list_kind = "ul"
+            out.append("<li>" + inline(re.sub(r"^[-*]\\s+", "", line)) + "</li>")
+        elif re.match(r"^\\d+[.)]\\s+", line):
+            flush_paragraph()
+            if list_kind != "ol":
+                flush_list(); out.append("<ol>"); list_kind = "ol"
+            out.append("<li>" + inline(re.sub(r"^\\d+[.)]\\s+", "", line)) + "</li>")
+        else:
+            flush_list()
+            paragraph.append(line)
+    flush_paragraph(); flush_list(); flush_table()
+    return "\\n".join(out)
+
+
+def render(folder: Path) -> tuple[str, int, list[str]]:
+    gate_path = folder / "quality-gate.json"
+    if not gate_path.is_file():
+        raise ValueError("quality-gate.json is missing; refusing to render preview")
+    gate = json.loads(gate_path.read_text(encoding="utf-8"))
+    passed = [x for x in gate.get("results", []) if x.get("status") == "passed_nonpublishing_quality_checks"]
+    failed = [x.get("file", "unknown") for x in gate.get("results", []) if x.get("status") != "passed_nonpublishing_quality_checks"]
+    if not passed:
+        raise ValueError("No article passed the automated quality gate; no preview generated")
+
+    docs = [json.loads(Path(x["file"]).read_text(encoding="utf-8")) for x in passed]
+    date = folder.name
+    nav = []
+    articles = []
+    for index, doc in enumerate(docs, 1):
+        article = doc["article"]
+        anchor = f"a{index}"
+        headline = article["headline"]
+        nav.append(f'<li><a href="#{anchor}">{html.escape(headline)}</a></li>')
+        body = [
+            f'<article id="{anchor}"><div class="kicker">ARTICLE {index:02d} · {html.escape(article["publisher"].upper())}</div>',
+            f'<h2>{html.escape(headline)}</h2>',
+            f'<p><strong>Published:</strong> {html.escape(str(article.get("publication_date") or "Date not supplied"))}<br>',
+            f'<strong>Original article:</strong> <a href="{html.escape(article["original_url"], quote=True)}" target="_blank" rel="noopener noreferrer">Open verified source</a></p>',
+        ]
+        for section in doc["sections"]:
+            body.append(f'<h2 class="section-title">{section["number"]}. {html.escape(section["title"])}</h2>')
+            body.append(markdown_to_html(section["content"]))
+        body.append('<p class="back"><a href="#contents">Back to contents ↑</a></p></article>')
+        articles.append("".join(body))
+
+    excluded_note = f"<p>Automated quality gate excluded {len(failed)} analysis file(s). They are listed in the accompanying quality-gate report.</p>" if failed else ""
+    html_doc = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>{html.escape(date)} — Loksewa Daily Preview</title>
+<style>{CSS}</style></head><body>
+<header><div class="hero"><div class="kicker" style="color:#d8eee2">LOKSEWA · DAILY NEWSPAPER INTELLIGENCE</div>
+<h1>{html.escape(date)}<br>Daily Edition Preview</h1>
+<div class="subtitle">Syllabus-first newspaper analysis · Draft for editorial review</div>
+<div class="meta">{len(docs)} ARTICLES · 14-PART ANALYSIS FORMAT · NOT PUBLISHED</div></div></header>
+<main><section class="intro"><div class="draft"><strong>UNPUBLISHED PREVIEW.</strong> Automated checks do not prove factual accuracy, completeness, legal correctness or historical-format compliance. Human review and explicit publication approval are still required.</div>
+<h2>How to use this preview</h2><p>Open the original article from each verified source link. Check facts, chronology, legal provisions, syllabus connections and the previous editions before approving publication.</p>{excluded_note}</section>
+<nav class="toc" id="contents"><h2>Contents · {len(docs)} articles</h2><ol>{"".join(nav)}</ol></nav>
+{"".join(articles)}</main><footer>Generated as a private GitHub Actions artifact. This preview is not deployed to GitHub Pages and is not published to Notion.</footer>
+</body></html>"""
+    return html_doc, len(docs), failed
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("Usage: render_edition_preview.py analysis-output/YYYY-MM-DD", file=sys.stderr)
+        return 2
+    folder = Path(sys.argv[1])
+    document, count, failed = render(folder)
+    output = Path("preview-output") / f"{folder.name}.html"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(document, encoding="utf-8")
+    print(json.dumps({"preview": str(output), "included_articles": count, "excluded_files": len(failed), "published": False}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
