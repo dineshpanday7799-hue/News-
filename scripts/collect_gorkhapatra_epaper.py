@@ -30,7 +30,7 @@ class LinkParser(HTMLParser):
                 self.current = {"href": href, "parts": []}
     def handle_data(self, data):
         if self.current is not None:
-            value = re.sub(r"\\s+", " ", data).strip()
+            value = re.sub(r"\s+", " ", data).strip()
             if value:
                 self.current["parts"].append(value)
     def handle_endtag(self, tag):
@@ -61,7 +61,7 @@ def find_latest_issue(page: str) -> dict:
     latest = links[0]
     if "बुधवार" not in latest["label"]:
         raise ValueError("Newest listed issue is not Wednesday; refusing to fall back to an older issue")
-    match = re.search(r"([०-९0-9]{1,2}\\s+(?:बैशाख|वैशाख|जेठ|असार|साउन|श्रावण|भदौ|भाद्र|असोज|आश्विन|कात्तिक|कार्तिक|मङ्सिर|मंसिर|पुस|पौष|माघ|फागुन|फाल्गुन|चैत|चैत्र)\\s+[०-९0-9]{4}\\s+बुधवार)", latest["label"])
+    match = re.search(r"([०-९0-9]{1,2}\s+(?:बैशाख|वैशाख|जेठ|असार|साउन|श्रावण|भदौ|भाद्र|असोज|आश्विन|कात्तिक|कार्तिक|मङ्सिर|मंसिर|पुस|पौष|माघ|फागुन|फाल्गुन|चैत|चैत्र)\s+[०-९0-9]{4}\s+बुधवार)", latest["label"])
     if not match:
         raise ValueError("Newest Wednesday issue link has no complete readable Bikram Sambat date")
     return {"issue_date_nepali": match.group(1), "pdf_url": latest["url"], "listing_label": latest["label"]}
@@ -73,7 +73,7 @@ def extract_pdf(pdf: bytes):
         return 0, [], "pypdf_unavailable"
     reader = PdfReader(BytesIO(pdf))
     pages = [page.extract_text() or "" for page in reader.pages]
-    text = "\\n\\n".join(f"--- Page {i + 1} ---\\n{value}" for i, value in enumerate(pages))
+    text = "\n\n".join(f"--- Page {i + 1} ---\n{value}" for i, value in enumerate(pages))
     status = "extracted" if len(text.strip()) >= 1000 else "image_only_or_thin_text_requires_manual_review"
     return len(reader.pages), pages, status
 
@@ -110,7 +110,7 @@ def main() -> int:
                 "pdf_final_url": pdf_final, "pdf_content_type": pdf_type,
                 "pdf_bytes": len(pdf), "pdf_path": str(pdf_path),
                 "page_count": page_count, "page_texts": page_texts,
-                "text": "\\n\\n".join(f"--- Page {i + 1} ---\\n{value}" for i, value in enumerate(page_texts)),
+                "text": "\n\n".join(f"--- Page {i + 1} ---\n{value}" for i, value in enumerate(page_texts)),
                 "extraction_status": extraction_status,
             })
             if extraction_status != "extracted":
@@ -119,7 +119,7 @@ def main() -> int:
             report["status"] = "failed"
             report["extraction_status"] = "failed"
             report["warnings"].append(f"{type(exc).__name__}: {exc}")
-    (out / f"gorkhapatra-epaper-{date}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (out / f"gorkhapatra-epaper-{date}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: report[k] for k in ("status", "issue_date_nepali", "page_count", "extraction_status", "pdf_path", "warnings")}, ensure_ascii=False, indent=2))
     return 1 if now.weekday() == 2 and report["status"] != "downloaded" else 0
 
