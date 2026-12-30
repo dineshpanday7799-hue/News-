@@ -19,7 +19,7 @@ def read_json(path: Path | None) -> dict:
 
 
 def index_by_url(report: dict, url_fields: tuple[str, ...]) -> dict[str, dict]:
-    rows = report.get("articles", report.get("results", []))
+    rows = report.get("articles", report.get("results", report.get("current_article_comparisons", [])))
     result = {}
     for row in rows:
         for field in url_fields:
