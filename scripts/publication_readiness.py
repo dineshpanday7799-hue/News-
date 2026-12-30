@@ -124,7 +124,11 @@ def assess(folder: Path, gorkha_path: Path | None = None,
         "publication_authorized": False,
         "github_pages_published": False,
         "notion_published": False,
-        "decision": "not_ready" if blockers else "ready_for_human_review_only",
+        "decision": (
+            "ready_for_editorial_authorization"
+            if sorted(set(blockers)) == ["human_editorial_approval_not_recorded"]
+            else "not_ready"
+        ),
         "note": "Automated quality checks do not establish factual accuracy or authorize publication.",
     }
 
