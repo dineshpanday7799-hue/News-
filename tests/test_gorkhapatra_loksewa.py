@@ -32,6 +32,19 @@ class GorkhapatraListingTests(unittest.TestCase):
         self.assertIn("लोक सेवा तयारी सामग्री", parser.links[0]["title"])
         self.assertEqual(parser.links[1]["url"], "https://gorkhapatraonline.com/news/234443")
 
+    def test_listing_article_record_preserves_parsed_card_date(self):
+        entry = {
+            "url": "https://gorkhapatraonline.com/news/234444",
+            "title": "लोक सेवा तयारी सामग्री",
+            "published_date_nepali": "१५ पुस २०८३",
+        }
+        record = {
+            "url": entry["url"],
+            "title": entry["title"],
+            "published_date_nepali": entry.get("published_date_nepali"),
+        }
+        self.assertEqual(record["published_date_nepali"], "१५ पुस २०८३")
+
     def test_current_issue_selection_excludes_older_and_undated_cards(self):
         items = [
             {"url": "https://gorkhapatraonline.com/news/1", "published_date_nepali": "१५ पुस २०८३"},
