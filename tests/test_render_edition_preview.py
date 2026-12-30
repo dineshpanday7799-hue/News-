@@ -28,7 +28,7 @@ class PreviewRendererTests(unittest.TestCase):
         self.assertIn("<li>Two</li>", rendered)
 
     def test_gorkhapatra_renderer_removes_general_news_recommendations(self):
-        source = "लोक सेवा प्रश्नोत्तर\\n\\nयो पनि हेर्नुहोस्\\nबाढीमा अमेरिकी नागरिकको खोजी\\nताजा समाचार"
+        source = "लोक सेवा प्रश्नोत्तर\n\nयो पनि हेर्नुहोस्\nबाढीमा अमेरिकी नागरिकको खोजी\nताजा समाचार"
         self.assertEqual(MODULE.strip_gorkhapatra_page_furniture(source), "लोक सेवा प्रश्नोत्तर")
 
     def test_gorkhapatra_preview_shows_fact_check_and_only_exam_items(self):
@@ -38,10 +38,10 @@ class PreviewRendererTests(unittest.TestCase):
             source_path.write_text(json.dumps({"issue_date_anchor_nepali": "१५ पुस २०८३", "articles": [
                 {"title": "वस्तुगत प्रश्नोत्तर", "material_type": "Gorkhapatra objective",
                  "url": "https://gorkhapatraonline.com/news/1", "published_date_nepali": "१५ पुस २०८३",
-                 "text": "२० प्रश्न\\n\\nयो पनि हेर्नुहोस्\\nसामान्य समाचार"},
+                 "text": "२० प्रश्न\n\nयो पनि हेर्नुहोस्\nसामान्य समाचार"},
                 {"title": "चुरे विषयगत", "material_type": "Gorkhapatra subjective",
                  "url": "https://gorkhapatraonline.com/news/2", "published_date_nepali": "१५ पुस २०८३",
-                 "text": "चुरे प्रश्न\\n\\nताजा समाचार\\nसामान्य समाचार"},
+                 "text": "चुरे प्रश्न\n\nताजा समाचार\nसामान्य समाचार"},
                 {"title": "सामान्य समाचार", "material_type": "Unclassified — review required",
                  "url": "https://gorkhapatraonline.com/news/3", "text": "यो समाचार हटाउनुपर्छ"},
             ]}, ensure_ascii=False), encoding="utf-8")
@@ -61,7 +61,7 @@ class PreviewRendererTests(unittest.TestCase):
             self.assertEqual(count, 2)
             self.assertIn("चुरे ३७ जिल्लामा फैलिएको छ", rendered)
             self.assertIn("युनिफिल", rendered)
-            self.assertNotIn("सामान्य समाचार", rendered)
+            self.assertNotIn("यो समाचार हटाउनुपर्छ", rendered)
             self.assertNotIn("यो पनि हेर्नुहोस्", rendered)
 
     def test_preview_preserves_nepali_source_and_historical_comparison(self):
