@@ -138,59 +138,6 @@ jobs:
             python3 scripts/historical_reference_audit.py "collection-output/extraction-$DATE_NEPA.json" .
           fi
 
-      - name: Run non-publishing AI article analysis
-        id: analysis
-        if: vars.ENABLE_AI_ANALYSIS == 'true' && steps.input_audit.outcome == 'success' && steps.historical_audit.outcome == 'success'
-        continue-on-error: true
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-        run: |
-          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
-          ARGS=("collection-output/extraction-$DATE_NEPA.json")
-          [ -f "collection-output/link-check-$DATE_NEPA.json" ] && ARGS+=("collection-output/link-check-$DATE_NEPA.json") || ARGS+=("-")
-          [ -f "collection-output/syllabus-candidates-$DATE_NEPA.json" ] && ARGS+=("collection-output/syllabus-candidates-$DATE_NEPA.json") || ARGS+=("-")
-          [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=("collection-output/gorkhapatra-loksewa-$DATE_NEPA.json") || ARGS+=("-")
-          ARGS+=("collection-output/historical-reference-audit.json")
-          python3 scripts/analyse_articles.py "${ARGS[@]}"
-
-      - name: Run non-publishing analysis quality gate
-        id: quality_gate
-        if: vars.ENABLE_AI_ANALYSIS == 'true' && steps.extraction.outcome == 'success' && steps.analysis.outcome == 'success'
-        continue-on-error: true
-        run: |
-          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
-          python3 scripts/quality_gate.py "analysis-output/$DATE_NEPA"
-
-      - name: Render private HTML edition preview
-        if: vars.ENABLE_AI_ANALYSIS == 'true' && steps.quality_gate.outcome == 'success'
-        continue-on-error: true
-        run: |
-          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
-          if [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ]; then
-            python3 scripts/render_edition_preview.py "analysis-output/$DATE_NEPA" "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" "collection-output/historical-reference-audit.json"
-          else
-            python3 scripts/render_edition_preview.py "analysis-output/$DATE_NEPA" "-" "collection-output/historical-reference-audit.json"
-          fi
-
-      - name: Record why AI analysis did not run
-        if: vars.ENABLE_AI_ANALYSIS != 'true'
-        run: |
-          mkdir -p analysis-output
-          python3 - <<'PY'
-          import json, os
-          reasons = []
-          if os.environ.get("ENABLE_AI_ANALYSIS") != "true":
-              reasons.append("Repository variable ENABLE_AI_ANALYSIS is not set to true; no API call was attempted.")
-          if not os.environ.get("OPENAI_API_KEY"):
-              reasons.append("OPENAI_API_KEY secret is not configured; no API call was attempted.")
-          with open("analysis-output/ai-analysis-not-run.json", "w", encoding="utf-8") as f:
-              json.dump({"stage":"ai_analysis","status":"not_run","reasons":reasons,"published":False}, f, ensure_ascii=False, indent=2)
-          PY
-        env:
-          ENABLE_AI_ANALYSIS: ${{ vars.ENABLE_AI_ANALYSIS }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-
       - name: Create non-publishing publication readiness report
         if: always() && steps.collection.outcome == 'success'
         run: |
@@ -217,6 +164,7 @@ jobs:
             echo "A zero-cost article packet was created and included in the workflow artifact."
             echo "Download the artifact named newspaper-source-register-${GITHUB_RUN_ID}; open chatgpt-packets/YYYY-MM-DD.md."
             echo "This packet is not a finished analysis and is not published."
+            echo "No paid AI API is used. Complete relevance screening and the 14-section analysis in ChatGPT, then verify sources and review before publication."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save source, link-check and extraction reports
