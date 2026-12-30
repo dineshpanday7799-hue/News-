@@ -43,6 +43,8 @@ def inspect(document: dict, registry: dict) -> list[str]:
         issues.append("verification_log_is_empty")
     elif not any(item.get("url") == original_url for item in log):
         issues.append("verification_log_does_not_include_original_article_url")
+    elif not any(item.get("url") == original_url and "reachable" in str(item.get("access_status", "")).lower() for item in log):
+        issues.append("verification_log_missing_deterministic_reachability_evidence")
     if not original_url:
         issues.append("original_article_url_missing")
     return issues
