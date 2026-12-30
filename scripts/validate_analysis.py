@@ -60,6 +60,9 @@ def validate(document: dict, registry: dict) -> list[str]:
     elif document["status"] == "blocked":
         if len(sections) not in {0, 14}:
             errors.append("Blocked analysis may contain zero or 14 sections, not a partial set")
+    elif document["status"] == "no_direct_syllabus_match":
+        if sections:
+            errors.append("no_direct_syllabus_match must not contain a full article analysis")
     elif len(sections) != 14:
         errors.append("Exactly 14 sections are required for a completed analysis")
     else:
@@ -87,6 +90,8 @@ def validate(document: dict, registry: dict) -> list[str]:
             errors.append(f"{code}: why_relevant is empty")
     if document["status"] == "no_direct_syllabus_match" and document["direct_syllabus_connections"]:
         errors.append("no_direct_syllabus_match cannot contain direct connections")
+    if document["status"] == "ready_for_quality_review" and not document["direct_syllabus_connections"]:
+        errors.append("ready_for_quality_review requires at least one genuine direct syllabus connection")
     if document["status"] == "blocked" and not document.get("blockers"):
         errors.append("blocked status requires at least one blocker")
     return errors
