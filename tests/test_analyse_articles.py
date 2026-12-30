@@ -71,6 +71,8 @@ class AnalysisEligibilityTests(unittest.TestCase):
         self.assertEqual(prepared["link_check_status"], "reachable")
         self.assertEqual(prepared["candidate_topics"][0]["syllabus_code"], "P2-1.1")
         self.assertEqual(prepared["source_verification"]["link_check_http_status"], 200)
+        self.assertEqual(prepared["source_name"], "The Kathmandu Post")
+        self.assertEqual(prepared["source_kind"], "news_article")
 
     def test_gorkhapatra_issue_date_and_publisher_identity_are_checked(self):
         row = {
