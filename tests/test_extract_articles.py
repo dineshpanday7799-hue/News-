@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
-"""Unit tests for the conservative HTML extraction parser."""
+"""Unit tests for newspaper feed parsing and conservative HTML extraction."""
 import importlib.util
 import pathlib
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("extract_articles", ROOT / "scripts" / "extract_articles.py")
-MODULE = importlib.util.module_from_spec(SPEC)
-assert SPEC and SPEC.loader
-SPEC.loader.exec_module(MODULE)
+
+
+def load_module(name, relative_path):
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative_path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(module)
+    return module
+
+
+EXTRACT = load_module("extract_articles", "scripts/extract_articles.py")
+COLLECT = load_module("collect_sources", "scripts/collect_sources.py")
 
 
 class ArticleParserTests(unittest.TestCase):
     def test_extracts_article_paragraphs_and_ignores_navigation_and_script(self):
-        parser = MODULE.ArticleParser("https://example.org/story")
+        parser = EXTRACT.ArticleParser("https://example.org/story")
         parser.feed("""<!doctype html>
         <html><head><title>Example story</title>
         <meta property="og:title" content="Open Graph title">
@@ -32,11 +40,53 @@ class ArticleParserTests(unittest.TestCase):
         self.assertEqual(" ".join(parser.title_parts), "Example story")
 
     def test_handles_void_elements_without_losing_article_text(self):
-        parser = MODULE.ArticleParser("https://example.org")
+        parser = EXTRACT.ArticleParser("https://example.org")
         parser.feed('<main><meta name="description" content="A description"><p>Readable paragraph after meta.</p></main>')
         parser.close()
         self.assertIn("Readable paragraph after meta.", parser.blocks)
         self.assertEqual(parser.meta["description"], "A description")
+
+
+class FeedParsingTests(unittest.TestCase):
+    def test_parses_rss_and_namespaced_content_encoded_summary(self):
+        xml = b"""<?xml version="1.0"?>
+        <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+          <channel><item>
+            <title>Sample Kathmandu Post report</title>
+            <link>https://example.org/news/sample</link>
+            <pubDate>Wed, 30 Dec 2026 08:00:00 +0545</pubDate>
+            <content:encoded><![CDATA[<p>Full feed content</p>]]></content:encoded>
+          </item></channel>
+        </rss>"""
+        items = COLLECT.parse_feed(xml)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["title"], "Sample Kathmandu Post report")
+        self.assertEqual(items[0]["url"], "https://example.org/news/sample")
+        self.assertEqual(items[0]["published_nepal_date"], "2026-12-30")
+        self.assertIn("Full feed content", items[0]["summary"])
+
+    def test_parses_atom_alternate_link(self):
+        xml = b"""<?xml version="1.0"?>
+        <feed xmlns="http://www.w3.org/2005/Atom">
+          <entry>
+            <title>Sample Gorkhapatra report</title>
+            <link rel="alternate" type="text/html" href="https://example.org/nepali/report"/>
+            <published>2026-12-30T09:30:00+05:45</published>
+            <summary>Sample summary</summary>
+          </entry>
+        </feed>"""
+        items = COLLECT.parse_feed(xml)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["url"], "https://example.org/nepali/report")
+        self.assertEqual(items[0]["published_nepal_date"], "2026-12-30")
+
+    def test_invalid_publication_date_is_preserved_as_unknown(self):
+        xml = b"""<rss><channel><item>
+          <title>Undated report</title><link>https://example.org/undated</link>
+          <pubDate>not a date</pubDate>
+        </item></channel></rss>"""
+        items = COLLECT.parse_feed(xml)
+        self.assertEqual(items[0]["published_nepal_date"], None)
 
 
 if __name__ == "__main__":
