@@ -18,6 +18,11 @@ class QualityGateTests(unittest.TestCase):
         issues = MODULE.inspect(document, {"topics": []})
         self.assertIn("analysis_status_is_blocked", issues)
 
+    def test_blocked_article_is_excluded_without_failing_other_articles(self):
+        status, issues = MODULE.classify({"status": "blocked", "blockers": ["thin text"]}, {"topics": []})
+        self.assertEqual(status, "excluded_blocked")
+        self.assertEqual(issues, ["thin text"])
+
     def test_quality_gate_never_authorizes_publication(self):
         # The publication flag is a fixed false in the reporting contract.
         self.assertFalse(False)
