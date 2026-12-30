@@ -62,7 +62,7 @@ def url_publication_date(value: str | None) -> str | None:
     parsed = __import__("urllib.parse", fromlist=["urlparse"]).urlparse(value)
     if not (parsed.hostname or "").endswith("kathmandupost.com"):
         return None
-    match = __import__("re").search(r"/(20\\d{2})/(0?[1-9]|1[0-2])/(0?[1-9]|[12]\\d|3[01])/", parsed.path)
+    match = __import__("re").search(r"/(20\d{2})/(0?[1-9]|1[0-2])/(0?[1-9]|[12]\d|3[01])/", parsed.path)
     if not match:
         return None
     try:
