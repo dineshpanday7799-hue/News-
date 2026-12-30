@@ -180,7 +180,7 @@ def verify_source_identity(source_url: str, final_url: str | None, feed_title: s
     if final_host != source_host:
         return False, "final_url_left_source_publisher_host"
     def normalized(value: str | None) -> str:
-        return " ".join(re.findall(r"[\\w]+", (value or "").casefold(), flags=re.UNICODE))
+        return " ".join(re.findall(r"[\w]+", (value or "").casefold(), flags=re.UNICODE))
     expected = normalized(feed_title)
     observed = normalized(page_title)
     if not expected or not observed:
