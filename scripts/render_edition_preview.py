@@ -193,6 +193,7 @@ def render(folder: Path, gorkha_source_path: Path | None = None, historical_path
 <main><section class="intro"><div class="draft"><strong>UNPUBLISHED PREVIEW.</strong> Automated checks do not prove factual accuracy, completeness, legal correctness or historical-format compliance. Human review and explicit publication approval are still required.</div>
 <h2>How to use this preview</h2><p>Open the original article from each verified source link. Check facts, chronology, legal provisions, syllabus connections and the previous editions before approving publication.</p>{excluded_note}</section>
 <nav class="toc" id="contents"><h2>Contents · {len(docs)} articles</h2><ol>{"".join(nav)}</ol></nav>
+{special_link}
 {"".join(articles)}{historical_appendix}</main><footer>Generated as a private GitHub Actions artifact. This preview is not deployed to GitHub Pages and is not published to Notion.</footer>
 </body></html>"""
     return html_doc, len(docs), failed
