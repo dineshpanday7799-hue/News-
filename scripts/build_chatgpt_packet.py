@@ -87,16 +87,6 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         "source_identity_verified_count": verified_count,
         "text_extracted_count": extracted_count,
         "gorkhapatra_special_item_count": len(special),
-        "gorkhapatra_epaper": {
-            "issue_date_nepali": (gorkha_epaper or {}).get("issue_date_nepali"),
-            "pdf_url": (gorkha_epaper or {}).get("pdf_url"),
-            "pdf_download_url": (gorkha_epaper or {}).get("pdf_download_url"),
-            "status": (gorkha_epaper or {}).get("status", "not_supplied"),
-            "extraction_status": (gorkha_epaper or {}).get("extraction_status", "not_supplied"),
-            "page_count": (gorkha_epaper or {}).get("page_count", 0),
-            "text": (gorkha_epaper or {}).get("text", ""),
-            "warnings": (gorkha_epaper or {}).get("warnings", []),
-        },
         "articles": articles,
         "gorkhapatra_special_material": special,
         "historical_audit_summary": {
@@ -152,20 +142,6 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
             lines += ["", "**Possible historical references (verify manually):**"]
             for ref in article["historical_references"][:3]:
                 lines.append(f"- {ref.get('edition','')} — {ref.get('article_title','')} — similarity is only a navigation clue.")
-    epaper = packet["gorkhapatra_epaper"]
-    lines += [
-        "",
-        "## Gorkhapatra Wednesday print e-paper (separate full issue)",
-        "",
-        f"- Issue date as printed: {epaper['issue_date_nepali'] or 'not supplied'}",
-        f"- Official PDF viewer: {epaper['pdf_url'] or 'not supplied'}",
-        f"- Direct PDF download: {epaper['pdf_download_url'] or 'not supplied'}",
-        f"- Download status: {epaper['status']}",
-        f"- Text extraction: {epaper['extraction_status']} ({epaper['page_count']} pages)",
-    ]
-    if epaper["warnings"]:
-        lines.extend(f"- Warning: {warning}" for warning in epaper["warnings"])
-    lines += ["", "**Full extracted e-paper text:**", epaper["text"] or "[No e-paper text supplied; open the preserved original PDF and review pages manually.]"]
     lines += ["", "## Gorkhapatra online Loksewa special material (separate from news)", ""]
     if special:
         for item in special:

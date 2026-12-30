@@ -257,14 +257,27 @@ def main() -> int:
         collected = collected[:MAX_ARTICLES]
         # Use dates attached to listing cards before downloading article pages.
         # This prevents old archive entries from inheriting the current site header date.
-        issue_items, anchor_date, excluded_count = select_current_issue_items(collected)
+        issue_items, anchor_date, dated_excluded_count = select_current_issue_items(collected)
+        # Keep ONLY the dedicated weekly Loksewa preparation material.
+        # General news cards on the same listing page are excluded.
+        loksewa_items = [item for item in issue_items
+                         if classify_material_type(item.get("title", "")) in {
+                             "Gorkhapatra objective", "Gorkhapatra subjective"
+                         }]
+        excluded_general = [item for item in issue_items if item not in loksewa_items]
         report["issue_date_anchor_nepali"] = anchor_date
         report["issue_date_anchor_verified"] = bool(anchor_date)
-        report["older_or_unmatched_date_count"] = excluded_count
+        report["older_or_unmatched_date_count"] = dated_excluded_count
+        report["non_loksewa_items_excluded_count"] = len(excluded_general)
+        report["non_loksewa_items_excluded"] = [
+            {"title": item.get("title"), "url": item.get("url")}
+            for item in excluded_general
+        ]
+        report["dedicated_section_filter"] = "publisher_labelled_objective_or_subjective_only"
         if not anchor_date:
             report["date_filter_status"] = "not_applied_latest_listing_item_undated"
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-            fetched = list(pool.map(fetch_article, issue_items))
+            fetched = list(pool.map(fetch_article, loksewa_items))
         report["articles"] = fetched
         report["listing_status"] = "ok" if collected and not errors else ("partial" if collected else "error")
         report["listing_errors"] = errors

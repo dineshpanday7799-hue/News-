@@ -97,6 +97,18 @@ class GorkhapatraListingTests(unittest.TestCase):
             "Unclassified — review required",
         )
 
+    def test_only_publisher_labelled_objective_and_subjective_items_are_kept(self):
+        items = [
+            {"title": "लोक सेवा तयारी सामग्री : वस्तुगत प्रश्नोत्तर", "url": "https://gorkhapatraonline.com/news/1"},
+            {"title": "चुरे क्षेत्रका चुनौती : विषयगत प्रश्नोत्तर", "url": "https://gorkhapatraonline.com/news/2"},
+            {"title": "पोखरा एसियाका उत्कृष्ट पर्यटकीय गन्तव्यमा", "url": "https://gorkhapatraonline.com/news/3"},
+            {"title": "स्वास्थ्य संस्थामा गर्भपतन गराउनेको सङ्ख्या बढ्दो", "url": "https://gorkhapatraonline.com/news/4"},
+        ]
+        kept = [x for x in items if MODULE.classify_material_type(x["title"]) in {
+            "Gorkhapatra objective", "Gorkhapatra subjective"
+        }]
+        self.assertEqual([x["url"] for x in kept], [items[0]["url"], items[1]["url"]])
+
     def test_extracts_bikram_sambat_date_without_conversion(self):
         page = "<html><body><time>१५ पुस २०८३, बुधबार</time></body></html>"
         self.assertEqual(MODULE.extract_nepali_date(page), "१५ पुस २०८३")
