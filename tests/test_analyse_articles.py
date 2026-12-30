@@ -20,6 +20,7 @@ class AnalysisEligibilityTests(unittest.TestCase):
             "text": "A" * 1200,
             "word_count": 200,
             "original_article_url": "https://kathmandupost.com/news/story",
+            "link_check_status": "reachable",
         }
 
     def test_verified_extracted_article_is_eligible_for_draft(self):
@@ -49,6 +50,41 @@ class AnalysisEligibilityTests(unittest.TestCase):
     def test_publisher_is_derived_from_source_host(self):
         self.assertEqual(MODULE.publisher_for_url("https://gorkhapatraonline.com/news/1"), "Gorkhapatra Online")
         self.assertEqual(MODULE.publisher_for_url("https://kathmandupost.com/news/1"), "The Kathmandu Post")
+
+    def test_unreachable_article_url_is_blocked(self):
+        article = self.good_article()
+        article["link_check_status"] = "unreachable"
+        allowed, reason = MODULE.eligible_for_analysis(article)
+        self.assertFalse(allowed)
+        self.assertEqual(reason, "original_article_url_not_confirmed_reachable")
+
+    def test_candidate_topics_and_link_evidence_are_merged(self):
+        url = "https://kathmandupost.com/news/story"
+        extraction = {"articles": [{**self.good_article(), "source_url": url, "title_from_feed": "Headline"}]}
+        links = {"checks": [{"url": url, "status": "reachable", "http_status": 200, "final_url": url}]}
+        candidates = {"articles": [{"article_url": url, "candidate_topics": [{"syllabus_code": "P2-1.1"}]}]}
+        prepared = MODULE.prepare_articles(extraction, links, candidates, None)[0]
+        self.assertEqual(prepared["link_check_status"], "reachable")
+        self.assertEqual(prepared["candidate_topics"][0]["syllabus_code"], "P2-1.1")
+        self.assertEqual(prepared["source_verification"]["link_check_http_status"], 200)
+
+    def test_gorkhapatra_issue_date_and_publisher_identity_are_checked(self):
+        row = {
+            "title": "शीर्षक", "page_title": "शीर्षक",
+            "url": "https://gorkhapatraonline.com/news/1",
+            "final_url": "https://gorkhapatraonline.com/news/1",
+            "published_date_nepali": "१५ पुस २०८३",
+            "article_page_header_date_nepali": "१५ पुस २०८३",
+            "listing_http_status": 200, "http_status": 200,
+            "extraction_status": "extracted", "text": "क" * 1200,
+        }
+        prepared = MODULE.prepare_articles({"articles": []}, None, None, {"articles": [row]})[0]
+        self.assertTrue(prepared["source_identity_verified"])
+        self.assertEqual(prepared["original_article_url"], row["url"])
+        row["article_page_header_date_nepali"] = "१४ पुस २०८३"
+        rejected = MODULE.prepare_articles({"articles": []}, None, None, {"articles": [row]})[0]
+        self.assertFalse(rejected["source_identity_verified"])
+        self.assertEqual(rejected["original_article_url"], "")
 
     def test_missing_original_url_is_blocked(self):
         article = self.good_article()
