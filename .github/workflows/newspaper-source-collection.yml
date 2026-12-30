@@ -22,6 +22,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Run extraction parser tests
+        run: python3 -m unittest discover -s tests -v
+
       - name: Collect scheduled newspaper feeds
         id: collection
         continue-on-error: true
