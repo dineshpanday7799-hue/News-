@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Asia/Kathmandu")
 BASE = "https://gorkhapatraonline.com"
 CATEGORY = BASE + "/categories/loksewa"
-MAX_PAGES = 3
+MAX_PAGES = 1
 MAX_ARTICLES = 45
 TIMEOUT = 20
 MAX_BYTES = 2_000_000
@@ -99,6 +99,7 @@ def fetch_article(item: dict) -> dict:
         "final_url": None,
         "page_title": None,
         "canonical_url": None,
+        "published_date_nepali": None,
         "text": "",
         "word_count": 0,
         "extraction_status": "failed",
@@ -107,6 +108,14 @@ def fetch_article(item: dict) -> dict:
     try:
         page, status, final_url = request_text(item["url"])
         result["final_url"] = final_url
+        # Preserve the publisher's Bikram Sambat date exactly; never guess a conversion.
+        visible_page = clean(re.sub(r"<[^>]+>", " ", html.unescape(page)))
+        bs_date = re.search(
+            r"([०-९0-9]{1,2}\\s+(?:बैशाख|वैशाख|जेठ|असार|साउन|श्रावण|भदौ|भाद्र|असोज|आश्विन|कात्तिक|कार्तिक|मङ्सिर|मंसिर|पुस|पौष|माघ|फागुन|फाल्गुन|चैत|चैत्र)\\s+[०-९0-9]{4})",
+            visible_page
+        )
+        if bs_date:
+            result["published_date_nepali"] = bs_date.group(1)
         title = re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S)
         result["page_title"] = clean(re.sub(r"<[^>]+>", " ", title.group(1))) if title else None
         canonical = re.search(r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)', page, re.I)
@@ -145,7 +154,8 @@ def main() -> int:
         "limitations": [
             "This is the official online Loksewa category, not a page-by-page scan of the print newspaper.",
             "Bikram Sambat dates are preserved verbatim; no Gregorian conversion is guessed.",
-            "Listing order is treated as the publisher's order, not as proof every item was published today.",
+            "Only the newest category listing page is scanned; older archive pages are not exhaustively screened.",
+            "The current issue is date-filtered only when a Bikram Sambat publication date can be extracted from the first dated article; otherwise all candidates remain explicitly unfiltered for review.",
             "Extracted text is a candidate and must be checked against the original page.",
         ],
     }
@@ -183,7 +193,18 @@ def main() -> int:
                 break
         collected = collected[:MAX_ARTICLES]
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-            report["articles"] = list(pool.map(fetch_article, collected))
+            fetched = list(pool.map(fetch_article, collected))
+        # The category mixes multiple Wednesday dates. Anchor this issue to the
+        # first listing item only when its original article exposes a BS date.
+        anchor_date = next((x.get("published_date_nepali") for x in fetched if x.get("published_date_nepali")), None)
+        report["issue_date_anchor_nepali"] = anchor_date
+        report["issue_date_anchor_verified"] = bool(anchor_date)
+        if anchor_date:
+            report["articles"] = [x for x in fetched if x.get("published_date_nepali") == anchor_date]
+            report["older_or_unmatched_date_count"] = len(fetched) - len(report["articles"])
+        else:
+            report["articles"] = fetched
+            report["date_filter_status"] = "not_applied_no_article_date"
         report["listing_status"] = "ok" if collected and not errors else ("partial" if collected else "error")
         report["listing_errors"] = errors
         report["article_count"] = len(report["articles"])
