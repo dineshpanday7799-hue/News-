@@ -72,8 +72,12 @@ class ListingParser(HTMLParser):
         if self.skip:
             return
         href = attrs.get("href", "")
-        if tag == "a" and re.match(r"^/(?:news|article)/", href):
-            self.current = {"url": urljoin(BASE, href), "parts": []}
+        if tag == "a" and href:
+            resolved = urljoin(BASE, html.unescape(href))
+            parsed = urlparse(resolved)
+            same_publisher = (parsed.hostname or "").lower() in {"gorkhapatraonline.com", "www.gorkhapatraonline.com"}
+            if same_publisher and re.match(r"^/(?:news|article)/", parsed.path):
+                self.current = {"url": resolved, "parts": []}
 
     def handle_endtag(self, tag):
         if tag in self.skip_tags and self.skip:
