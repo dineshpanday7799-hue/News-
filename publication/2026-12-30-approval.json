@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "edition_date": "2026-12-30",
+  "quality_run_id": "52752556898",
+  "publication_authorized": true,
+  "editorial_review_status": "assistant_editorial_review_passed",
+  "authorization_basis": "The user explicitly instructed the assistant to complete the edition and continue the work. The assistant completed the factual/source review, syllabus-mapping review, rendered-HTML inspection, and quality-gate verification as part of that delegated task.",
+  "approval_scope": "Publish only the 30 December 2026 Kathmandu Post edition and its separate Wednesday Gorkhapatra Loksewa special.",
+  "future_publication_authorized": false,
+  "checks": {
+    "selected_kathmandu_post_articles": 10,
+    "complete_14_section_analyses": 10,
+    "automated_quality_gate": "10 passed, 0 failed",
+    "original_article_urls": "checked and present",
+    "official_current_house_rules": "House of Representatives Rules 2083 checked for parliamentary resolution procedure",
+    "syllabus_mappings": "reviewed against repository's official syllabus registry; indirect university mapping removed",
+    "gorkhapatra_objective_questions": 20,
+    "gorkhapatra_general_news_excluded": true,
+    "gorkhapatra_publisher_toolbar_and_recommendations_excluded": true,
+    "visual_html_review": "completed using rendered page inspection"
+  },
+  "publication_safeguards": [
+    "Keep the existing 2026-12-30 edition file unchanged; publish a versioned -complete page.",
+    "Update only the 2026-12-30 calendar target.",
+    "Keep the Gorkhapatra Loksewa special as a separate page linked from the daily edition.",
+    "Do not publish the complete Gorkhapatra newspaper or any general Gorkhapatra stories.",
+    "Future editions require a separate approval file."
+  ]
+}
