@@ -209,61 +209,58 @@ def main() -> int:
     api_calls = 0
     for index, article in enumerate(rows, start=1):
         allowed, reason = eligible_for_analysis(article)
+        document = None
         if not allowed:
             document = blocked_record(article, reason)
-            output_rows.append({"file": None, "headline": document["article"]["headline"], "status": "blocked", "reason": reason})
-            continue
-        if not api_key:
+        elif not api_key:
             document = blocked_record(article, "OPENAI_API_KEY_not_configured; no paid API call was attempted")
-            output_rows.append({"file": None, "headline": document["article"]["headline"], "status": "blocked", "reason": "missing_api_key"})
-            continue
-
-        input_data = {
-            "article": {
-                "headline": article.get("title_from_feed") or article.get("page_title"),
-                "publisher": article.get("source_name") or article.get("publisher") or publisher_for_url(article.get("source_url") or ""),
-                "publication_date": article.get("published_nepal_date"),
-                "original_url": article.get("original_article_url"),
-                "source_identity_verified": True,
-                "full_text_accessed": True,
-                "extracted_text": (article.get("text") or "")[:MAX_ARTICLE_CHARS],
-                "extracted_word_count": article.get("word_count"),
-                "extraction_quality": article.get("quality"),
-                "canonical_url": article.get("canonical_url"),
-                "canonical_url_status": article.get("canonical_url_status"),
+            reason = "missing_api_key"
+        else:
+            input_data = {
+                "article": {
+                    "headline": article.get("title_from_feed") or article.get("page_title"),
+                    "publisher": article.get("source_name") or article.get("publisher") or publisher_for_url(article.get("source_url") or ""),
+                    "publication_date": article.get("published_nepal_date"),
+                    "original_url": article.get("original_article_url"),
+                    "source_identity_verified": True,
+                    "full_text_accessed": True,
+                    "extracted_text": (article.get("text") or "")[:MAX_ARTICLE_CHARS],
+                    "extracted_word_count": article.get("word_count"),
+                    "extraction_quality": article.get("quality"),
+                    "canonical_url": article.get("canonical_url"),
+                    "canonical_url_status": article.get("canonical_url_status"),
+                    "source_verification": article.get("source_verification", {}),
+                    "source_kind": article.get("source_kind", "news_article"),
+                },
                 "source_verification": article.get("source_verification", {}),
-                "source_kind": article.get("source_kind", "news_article"),
-            },
-            "source_verification": article.get("source_verification", {}),
-            "syllabus_registry": registry,
-            "candidate_topics": article.get("candidate_topics", []),
-            "analysis_contract": contract,
-        }
-        try:
-            document = call_openai(api_key, model, instructions, input_data)
-            # Add the deterministic source reachability evidence supplied by the collector.
-            verification = article.get("source_verification", {})
-            original_url = article.get("original_article_url")
-            if original_url:
-                log = document.setdefault("verification_log", [])
-                if not any(item.get("url") == original_url and "reachable" in str(item.get("access_status", "")).lower() for item in log):
-                    log.append({
-                        "source": article.get("source_name") or publisher_for_url(original_url),
-                        "url": original_url,
-                        "access_status": f"reachable; HTTP {verification.get('link_check_http_status') or verification.get('http_status') or 200}",
-                        "supports": "Publisher host, headline and original article URL identity were checked by the collection workflow; full text was extracted. Automated extraction remains heuristic.",
-                    })
-            errors = validate(document, registry)
-            if errors:
-                document["status"] = "blocked"
-                document["sections"] = document.get("sections", []) if len(document.get("sections", [])) in {0, 14} else []
-                document["blockers"] = list(document.get("blockers", [])) + ["schema_or_registry_validation_failed"] + errors
-                errors_after = validate(document, registry)
-                if errors_after:
-                    document = blocked_record(article, "AI output failed structural validation: " + "; ".join(errors_after[:8]))
-            api_calls += 1
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as exc:
-            document = blocked_record(article, f"AI analysis request or response failed: {type(exc).__name__}: {exc}")
+                "syllabus_registry": registry,
+                "candidate_topics": article.get("candidate_topics", []),
+                "analysis_contract": contract,
+            }
+            try:
+                document = call_openai(api_key, model, instructions, input_data)
+                verification = article.get("source_verification", {})
+                original_url = article.get("original_article_url")
+                if original_url:
+                    log = document.setdefault("verification_log", [])
+                    if not any(item.get("url") == original_url and "reachable" in str(item.get("access_status", "")).lower() for item in log):
+                        log.append({
+                            "source": article.get("source_name") or publisher_for_url(original_url),
+                            "url": original_url,
+                            "access_status": f"reachable; HTTP {verification.get('link_check_http_status') or verification.get('http_status') or 200}",
+                            "supports": "Publisher host, headline and original article URL identity were checked by the collection workflow; full text was extracted. Automated extraction remains heuristic.",
+                        })
+                errors = validate(document, registry)
+                if errors:
+                    document["status"] = "blocked"
+                    document["sections"] = document.get("sections", []) if len(document.get("sections", [])) in {0, 14} else []
+                    document["blockers"] = list(document.get("blockers", [])) + ["schema_or_registry_validation_failed"] + errors
+                    errors_after = validate(document, registry)
+                    if errors_after:
+                        document = blocked_record(article, "AI output failed structural validation: " + "; ".join(errors_after[:8]))
+                api_calls += 1
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as exc:
+                document = blocked_record(article, f"AI analysis request or response failed: {type(exc).__name__}: {exc}")
 
         filename = f"{index:02d}-{slug(document.get('article', {}).get('headline', 'article'))}.json"
         path = report_dir / filename
@@ -274,6 +271,7 @@ def main() -> int:
             "status": document.get("status"),
             "direct_syllabus_connections": len(document.get("direct_syllabus_connections", [])),
             "blockers": document.get("blockers", []),
+            "reason": reason if not allowed or not api_key else None,
         })
 
     summary = {
