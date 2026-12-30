@@ -23,7 +23,7 @@ class AnalysisInputAuditTests(unittest.TestCase):
             "title_from_feed": "Headline", "page_title": "Headline",
             "source_url": url, "original_article_url": url,
             "source_identity_verified": True, "extraction_status": "extracted",
-            "text": "word " * 200, "word_count": 200,
+            "text": "word " * 250, "word_count": 200,
         }]}
         links = {"checks": [{"url": url, "status": "reachable", "http_status": 200, "final_url": url}]}
         gorkha = {"articles": [{
