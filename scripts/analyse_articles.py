@@ -38,6 +38,15 @@ def eligible_for_analysis(article: dict) -> tuple[bool, str]:
     return True, "eligible_for_ai_draft_not_publication"
 
 
+def publisher_for_url(url: str) -> str:
+    host = (url.split("/")[2].lower() if "://" in url else "").removeprefix("www.")
+    if host == "gorkhapatraonline.com":
+        return "Gorkhapatra Online"
+    if host == "kathmandupost.com":
+        return "The Kathmandu Post"
+    return "Unknown publisher"
+
+
 def slug(value: str) -> str:
     stem = re.sub(r"[^a-zA-Z0-9]+", "-", value).strip("-").lower()[:48] or "article"
     digest = hashlib.sha256(value.encode("utf-8")).hexdigest()[:10]
@@ -86,7 +95,7 @@ def blocked_record(article: dict, reason: str) -> dict:
         "status": "blocked",
         "article": {
             "headline": article.get("title_from_feed") or article.get("page_title") or "Untitled article",
-            "publisher": article.get("source_name") or article.get("publisher") or "Unknown publisher",
+            "publisher": article.get("source_name") or article.get("publisher") or publisher_for_url(article.get("source_url") or ""),
             "publication_date": article.get("published_nepal_date"),
             "original_url": article.get("original_article_url") or article.get("source_url") or "https://example.invalid/unverified",
             "source_identity_verified": article.get("source_identity_verified") is True,
@@ -109,10 +118,10 @@ def main() -> int:
         print(f"Extraction report not found: {source_path}", file=sys.stderr)
         return 2
 
-    run_date = dt.datetime.now(TZ).date().isoformat()
+    extraction = json.loads(source_path.read_text(encoding="utf-8"))
+    run_date = extraction.get("run_date_nepal") or dt.datetime.now(TZ).date().isoformat()
     report_dir = Path("analysis-output") / run_date
     report_dir.mkdir(parents=True, exist_ok=True)
-    extraction = json.loads(source_path.read_text(encoding="utf-8"))
     registry = json.loads(Path("config/syllabus_topics.json").read_text(encoding="utf-8"))
     contract = json.loads(Path("config/analysis_contract.json").read_text(encoding="utf-8"))
     instructions = Path("prompts/article_analysis.md").read_text(encoding="utf-8")
@@ -136,7 +145,7 @@ def main() -> int:
         input_data = {
             "article": {
                 "headline": article.get("title_from_feed") or article.get("page_title"),
-                "publisher": article.get("source_name") or article.get("publisher") or "The Kathmandu Post",
+                "publisher": article.get("source_name") or article.get("publisher") or publisher_for_url(article.get("source_url") or ""),
                 "publication_date": article.get("published_nepal_date"),
                 "original_url": article.get("original_article_url"),
                 "source_identity_verified": True,
