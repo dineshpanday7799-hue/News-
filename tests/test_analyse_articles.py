@@ -80,11 +80,14 @@ class AnalysisEligibilityTests(unittest.TestCase):
             "published_date_nepali": "१५ पुस २०८३",
             "article_page_header_date_nepali": "१५ पुस २०८३",
             "listing_http_status": 200, "http_status": 200,
-            "extraction_status": "extracted", "text": "क" * 1200,
+            "extraction_status": "extracted_candidate", "text": ("शब्द " * 200),
         }
         prepared = MODULE.prepare_articles({"articles": []}, None, None, {"articles": [row]})[0]
         self.assertTrue(prepared["source_identity_verified"])
         self.assertEqual(prepared["original_article_url"], row["url"])
+        self.assertEqual(prepared["extraction_status"], "extracted")
+        allowed, reason = MODULE.eligible_for_analysis(prepared)
+        self.assertTrue(allowed, reason)
         row["article_page_header_date_nepali"] = "१४ पुस २०८३"
         rejected = MODULE.prepare_articles({"articles": []}, None, None, {"articles": [row]})[0]
         self.assertFalse(rejected["source_identity_verified"])
