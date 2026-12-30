@@ -55,6 +55,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Enforce downstream stage results
+        if: always() && steps.collection.outcome == 'success'
+        run: |
+          if [ "${{ steps.link_check.outcome }}" != "success" ]; then
+            echo "Article URL reachability stage failed; inspect the saved artifact."
+            exit 1
+          fi
+          if [ "${{ steps.extraction.outcome }}" != "success" ]; then
+            echo "Article extraction stage failed; inspect the saved artifact."
+            exit 1
+          fi
+
       - name: Enforce required source availability
         if: steps.collection.outcome == 'failure'
         run: |
