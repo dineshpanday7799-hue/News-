@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "edition_date": "2026-12-30",
+  "publisher_scope": "The Kathmandu Post daily candidates; Wednesday Gorkhapatra preparation material is separate",
+  "candidate_count": 27,
+  "decision_counts": {
+    "selected_direct": 10,
+    "analysed": 6,
+    "selected_pending_analysis": 4,
+    "contextual_only": 7,
+    "rejected": 10,
+    "blocked": 0
+  },
+  "note": "Decision labels are editorial. 'Selected direct' includes six complete analysis drafts and four selected items still awaiting analysis; nothing in this register authorises publication.",
+  "candidates": [
+    {
+      "candidate_number": 1,
+      "headline": "Bangladesh launches security crackdown after Sheikh Hasina’s failed return from India",
+      "decision": "contextual_only",
+      "reason": "Important regional political development, but the story concerns Bangladesh's domestic security response; no direct Nepal policy or Nepal–Bangladesh relationship is established."
+    },
+    {
+      "candidate_number": 2,
+      "headline": "Entertainment in 2026: Horror hits, Hollywood flops and Britain’s rising music stars",
+      "decision": "rejected",
+      "reason": "Year-end entertainment roundup without a defensible substantive connection to the Section Officer syllabus."
+    },
+    {
+      "candidate_number": 3,
+      "headline": "Sajha Yatayat rolls out across five local units in Parsa and Bara",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "A 16-bus public transport service across five local units is a concrete public-service delivery issue; exact fit: P2-3.2 Public service delivery."
+    },
+    {
+      "candidate_number": 4,
+      "headline": "Mushrooms take centre stage at Bhrikutimandap",
+      "decision": "rejected",
+      "reason": "A fair/visual feature about mushrooms; no sufficiently substantive public policy, agriculture-sector reform or development issue in the candidate text."
+    },
+    {
+      "candidate_number": 5,
+      "headline": "Asian shares eke out gains as cyber fears and Cuba tensions weigh",
+      "decision": "contextual_only",
+      "reason": "International market movement, but no direct Nepal market or economic transmission is established in the article."
+    },
+    {
+      "candidate_number": 6,
+      "headline": "Gurung community celebrates Tamu Lhosar",
+      "decision": "rejected",
+      "reason": "A visual festival report without enough policy or analytical substance for a full Loksewa article analysis."
+    },
+    {
+      "candidate_number": 7,
+      "headline": "Chand-led Maoists march to US embassy over Cuba strikes",
+      "decision": "contextual_only",
+      "reason": "A short visual report on a protest; it does not provide substantive analysis of Nepal's foreign policy or multilateral engagement."
+    },
+    {
+      "candidate_number": 8,
+      "headline": "APF rout Sudurpashchim by 129 runs in Jay Trophy",
+      "decision": "rejected",
+      "reason": "A match result alone does not justify a full analysis; no broader sports policy or institutional development is reported."
+    },
+    {
+      "candidate_number": 9,
+      "headline": "German police suspect blast that killed eight was deliberate",
+      "decision": "contextual_only",
+      "reason": "International crime/safety news, but no defensible Nepal-specific syllabus connection or wider Nepal implication is developed."
+    },
+    {
+      "candidate_number": 10,
+      "headline": "Chitwan’s hills set to host cross-border New Year ride",
+      "decision": "rejected",
+      "reason": "An event announcement with limited policy depth; not a substantive tourism or cross-border cooperation story."
+    },
+    {
+      "candidate_number": 11,
+      "headline": "Pakhribas mayor wants EV project contractor punished over delays",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "A delayed local electric-vehicle charging project raises concrete questions about project monitoring, coordination, contractor performance and infrastructure delivery; exact fit: P4-1.4 and P3-3.2."
+    },
+    {
+      "candidate_number": 12,
+      "headline": "Heavy snowfall blocks Mid-Hill Highway in Rukum East",
+      "decision": "contextual_only",
+      "reason": "A short-lived road closure and transport disruption; the available report is too narrow for a full disaster-management analysis without broader response or risk-management evidence."
+    },
+    {
+      "candidate_number": 13,
+      "headline": "Trump pressured to justify Cuba attack as US vows to drive out communism",
+      "decision": "contextual_only",
+      "reason": "Major international development, but no direct Nepal foreign-policy or Nepal-related multilateral connection is established in the report."
+    },
+    {
+      "candidate_number": 14,
+      "headline": "Eleven years after quake, Dalit families in Barpak still live in makeshift shelters",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "Long-term post-disaster housing failure affecting Dalit families and a Supreme Court-directed remedy; direct links to social marginalisation and disaster recovery: P3-1.4 and P3-4.6. Original-page access needs a final visual check."
+    },
+    {
+      "candidate_number": 15,
+      "headline": "Vice-chancellor resigns after government agreement with Dr Govinda KC",
+      "decision": "selected_direct_analysed",
+      "reason": "Public-university statutory authority, institutional autonomy, leadership and administrative continuity; P2-2.3.3 and P4-1.4. Full 14-section draft created."
+    },
+    {
+      "candidate_number": 16,
+      "headline": "Nepal puts Nepse ownership changes on hold, prioritises internal reforms",
+      "decision": "selected_direct_analysed",
+      "reason": "State ownership, private-sector participation and capital-market institutional reform; P3-2.3. Full 14-section draft created."
+    },
+    {
+      "candidate_number": 17,
+      "headline": "For most Cubans, day-to-day survival remains the priority",
+      "decision": "rejected",
+      "reason": "International human-interest feature without a direct Nepal syllabus connection."
+    },
+    {
+      "candidate_number": 18,
+      "headline": "France, UK make rare break with NATO-ally US over Cuba strikes at UN",
+      "decision": "contextual_only",
+      "reason": "UN diplomacy is relevant in general, but the report does not establish a Nepal role or a direct Nepal-related multilateral issue."
+    },
+    {
+      "candidate_number": 19,
+      "headline": "A mythological tale turns a mirror on the realities of power",
+      "decision": "rejected",
+      "reason": "Arts/culture review, not a substantive current-affairs or syllabus issue."
+    },
+    {
+      "candidate_number": 20,
+      "headline": "Parbat Chapagai revisits home through the lens of cinema via ‘Portrait of a Young Criminal’",
+      "decision": "rejected",
+      "reason": "Film profile without a defensible direct syllabus connection."
+    },
+    {
+      "candidate_number": 21,
+      "headline": "Allegations of verdict brokering demand action to restore the judiciary’s credibility",
+      "decision": "contextual_only",
+      "reason": "Editorial comment on the same judicial-integrity issue covered by the reported investigation; use as a supplementary viewpoint, not a second full analysis."
+    },
+    {
+      "candidate_number": 22,
+      "headline": "Fewer jobs and low pay at home are pushing more youths abroad",
+      "decision": "selected_direct_analysed",
+      "reason": "Direct coverage of foreign employment, labour-market absorption, poverty/unemployment and returnee reintegration; P3-2.2, P3-2.9 and P3-1.7. Full 14-section draft created."
+    },
+    {
+      "candidate_number": 23,
+      "headline": "Pokhara tourism operators look to add Rukum East to travel packages",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "Substantive regional tourism development, inter-provincial partnerships, local enterprise and community benefit; P3-2.2 and P3-3.8."
+    },
+    {
+      "candidate_number": 24,
+      "headline": "The geometry of Shankar Nath Rimal's wisdom",
+      "decision": "contextual_only",
+      "reason": "Potential cultural/heritage relevance, but this reflective profile is not sufficiently tied to a major current policy issue for this edition."
+    },
+    {
+      "candidate_number": 25,
+      "headline": "I-voting: When, if not now?",
+      "decision": "selected_direct_analysed",
+      "reason": "Digital electoral participation and secure public digital systems; direct connection to P2-3.8 E-governance. Full 14-section draft created; opinion claims are clearly labelled."
+    },
+    {
+      "candidate_number": 26,
+      "headline": "Parliament, Judicial Council face test over probe into judges linked to Inam–Cholendra case",
+      "decision": "selected_direct_analysed",
+      "reason": "Constitutional powers, Judicial Council jurisdiction, judicial accountability and Parliament's role; P2-2.3.1, P2-2.3.3, P2-2.7 and P4-5.5. Full 14-section draft created."
+    },
+    {
+      "candidate_number": 27,
+      "headline": "Ruling side rides roughshod over parliamentary process",
+      "decision": "selected_direct_analysed",
+      "reason": "Constitutional session-requisition mechanism, executive–legislative relations and opposition scrutiny; P4-5.6 and P2-2.3.1. Full 14-section draft created."
+    }
+  ]
+}
