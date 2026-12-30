@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Unit tests for Gorkhapatra Loksewa listing discovery."""
+import importlib.util
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "collect_gorkhapatra_loksewa",
+    ROOT / "scripts" / "collect_gorkhapatra_loksewa.py",
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(MODULE)
+
+
+class GorkhapatraListingTests(unittest.TestCase):
+    def test_finds_official_news_links_and_preserves_devanagari(self):
+        parser = MODULE.ListingParser()
+        parser.feed("""
+        <html><body>
+          <nav><a href="/news/not-an-article">Navigation</a></nav>
+          <div class="card">
+            <a href="/news/234444">लोक सेवा तयारी सामग्री : वस्तुगत प्रश्नोत्तर</a>
+            <p>८ पुस २०८३, बुधबार</p>
+          </div>
+          <div><a href="/news/234443">चुरे क्षेत्रले सामना गर्नु परेका चुनौती</a></div>
+        </body></html>
+        """)
+        self.assertEqual(len(parser.links), 2)
+        self.assertEqual(parser.links[0]["url"], "https://gorkhapatraonline.com/news/234444")
+        self.assertIn("लोक सेवा तयारी सामग्री", parser.links[0]["title"])
+        self.assertEqual(parser.links[1]["url"], "https://gorkhapatraonline.com/news/234443")
+
+    def test_ignores_script_content(self):
+        parser = MODULE.ListingParser()
+        parser.feed('<script><a href="/news/123">Fake story</a></script><a href="/news/234444">साँचो समाचार</a>')
+        self.assertEqual(len(parser.links), 1)
+        self.assertIn("साँचो समाचार", parser.links[0]["title"])
+
+
+if __name__ == "__main__":
+    unittest.main()
