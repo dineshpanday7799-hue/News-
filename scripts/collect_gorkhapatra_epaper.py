@@ -9,7 +9,7 @@ import urllib.request
 from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Asia/Kathmandu")
@@ -66,6 +66,14 @@ def find_latest_issue(page: str) -> dict:
         raise ValueError("Newest Wednesday issue link has no complete readable Bikram Sambat date")
     return {"issue_date_nepali": match.group(1), "pdf_url": latest["url"], "listing_label": latest["label"]}
 
+def resolve_pdf_download_url(viewer_url: str) -> str:
+    """Use the direct PDF path in the viewer's file= parameter when present."""
+    query = parse_qs(urlparse(viewer_url).query)
+    file_path = query.get("file", [None])[0]
+    if file_path and file_path.lower().endswith(".pdf"):
+        return urljoin(LISTING, file_path)
+    return viewer_url
+
 def extract_pdf(pdf: bytes):
     try:
         from pypdf import PdfReader
@@ -99,7 +107,9 @@ def main() -> int:
             report.update(issue)
             report["listing_http_status"] = listing_status
             report["listing_final_url"] = listing_final
-            pdf, pdf_status, pdf_final, pdf_type = fetch(issue["pdf_url"], "application/pdf,*/*", MAX_PDF)
+            download_url = resolve_pdf_download_url(issue["pdf_url"])
+            report["pdf_download_url"] = download_url
+            pdf, pdf_status, pdf_final, pdf_type = fetch(download_url, "application/pdf,*/*", MAX_PDF)
             if not pdf.startswith(b"%PDF"):
                 raise ValueError(f"Downloaded file is not a PDF (content type {pdf_type})")
             pdf_path = out / f"gorkhapatra-epaper-{date}.pdf"
