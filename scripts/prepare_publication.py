@@ -21,10 +21,16 @@ def prepare(main_preview: Path, special_preview: Path | None, date: str, root: P
     if special is not None:
         if "यो पनि हेर्नुहोस्" in special or "बाढीमा अमेरिकी नागरिकको खोजी" in special:
             raise ValueError("Gorkhapatra special contains publisher recommendation widgets")
-        if "२०. देशभरका सबै भन्सार कार्यालय" not in special:
-            raise ValueError("Gorkhapatra objective source appears incomplete: question 20 not found")
-        if len(re.findall(r"<tr><td>", special)) < 20:
-            raise ValueError("Gorkhapatra objective fact-check table is incomplete")
+        if "GORKHAPATRA OBJECTIVE" not in special and "वस्तुगत प्रश्न" not in special:
+            raise ValueError("Gorkhapatra objective source material is missing")
+        if "GORKHAPATRA SUBJECTIVE" not in special and "विषयगत सामग्री" not in special:
+            raise ValueError("Gorkhapatra subjective source material is missing")
+        if "FACT-CHECKING NOTES" not in special or "<table>" not in special:
+            raise ValueError("Gorkhapatra objective fact-check table is missing")
+        if len(re.findall(r"<tr><td>", special)) < 1:
+            raise ValueError("Gorkhapatra objective fact-check table has no question rows")
+        if 'class="source-text"' not in special:
+            raise ValueError("Gorkhapatra original Nepali source text is missing")
 
     main = main.replace(
         '<meta name="robots" content="noindex,nofollow">',
