@@ -157,6 +157,19 @@ def structured_article_data(page: str) -> dict:
     return found
 
 
+def canonical_identity(source_url: str, canonical_url: str | None) -> tuple[str, bool | None]:
+    """Compare canonical and source hosts without treating foreign canonicals as originals."""
+    if not canonical_url:
+        return "not_provided", None
+    source_host = (urlparse(source_url).hostname or "").lower().removeprefix("www.")
+    canonical_host = (urlparse(canonical_url).hostname or "").lower().removeprefix("www.")
+    if not source_host or not canonical_host:
+        return "invalid_canonical_url", False
+    if source_host == canonical_host:
+        return "same_publisher_host", True
+    return "foreign_or_placeholder_host_review_required", False
+
+
 def clean_text(value: str) -> str:
     value = html.unescape(value or "")
     return re.sub(r"\s+", " ", value).strip()
@@ -228,14 +241,9 @@ def extract_one(item: dict) -> dict:
             result["canonical_url"] = entity_page if isinstance(entity_page, str) else (
                 entity_page.get("@id") if isinstance(entity_page, dict) else None
             )
-        if result["canonical_url"]:
-            source_host = (urlparse(url).hostname or "").lower().removeprefix("www.")
-            canonical_host = (urlparse(result["canonical_url"]).hostname or "").lower().removeprefix("www.")
-            result["canonical_matches_source_host"] = bool(source_host and source_host == canonical_host)
-            result["canonical_url_status"] = (
-                "same_publisher_host" if result["canonical_matches_source_host"]
-                else "foreign_or_placeholder_host_review_required"
-            )
+        result["canonical_url_status"], result["canonical_matches_source_host"] = canonical_identity(
+            url, result["canonical_url"]
+        )
         result["page_title"] = clean_text(" ".join(parser.title_parts)) or parser.meta.get("og:title") or clean_text(str(structured.get("headline") or ""))
         result["description"] = parser.meta.get("description") or parser.meta.get("og:description") or clean_text(str(structured.get("description") or ""))
         text = clean_text(str(structured.get("articleBody") or "")) or "\n\n".join(parser.blocks)
