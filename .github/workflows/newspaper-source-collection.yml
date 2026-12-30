@@ -34,7 +34,14 @@ jobs:
         run: |
           python3 scripts/check_article_links.py "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
 
-      - name: Save source and link-check reports
+      - name: Extract candidate article text
+        id: extraction
+        if: steps.collection.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python3 scripts/extract_articles.py "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
+
+      - name: Save source, link-check and extraction reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
