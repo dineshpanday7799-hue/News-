@@ -45,6 +45,26 @@ class SyllabusCandidateTests(unittest.TestCase):
         self.assertIn("public", result)
         self.assertIn("agencies", result)
 
+    def test_single_common_word_does_not_create_a_false_syllabus_match(self):
+        topics = [
+            {"code": f"P1-{i}", "title": f"Government and Nepal topic {i}", "paper": "P1", "section": "A"}
+            for i in range(1, 6)
+        ]
+        candidates = MODULE.build_candidates({"nepal"}, {"nepal"}, topics)
+        self.assertEqual(candidates, [])
+
+    def test_distinctive_single_term_can_still_surface_a_candidate(self):
+        topics = [
+            {"code": "P3-1", "title": "Climate adaptation resilience", "paper": "P3", "section": "A"},
+            {"code": "P1-1", "title": "History and geography of Nepal", "paper": "P1", "section": "B"},
+            {"code": "P2-1", "title": "Law and governance in Nepal", "paper": "P2", "section": "C"},
+            {"code": "P4-1", "title": "Public administration in Nepal", "paper": "P4", "section": "D"},
+        ]
+        candidates = MODULE.build_candidates({"climate"}, {"climate"}, topics)
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["syllabus_code"], "P3-1")
+        self.assertEqual(candidates[0]["distinctive_terms"], ["climate"])
+
     def test_extraction_report_title_from_feed_is_preserved(self):
         article = {
             "title_from_feed": "A Kathmandu Post headline",
