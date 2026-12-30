@@ -1,0 +1,113 @@
+name: Newspaper - Editorial Quality and Preview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "analysis-output/**"
+      - "scripts/quality_gate.py"
+      - "scripts/validate_analysis.py"
+      - "scripts/render_edition_preview.py"
+      - "scripts/publication_readiness.py"
+      - ".github/workflows/newspaper-analysis-quality.yml"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "GitHub Actions source-collection run ID containing the packet artifact"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: newspaper-editorial-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-preview:
+    name: Validate analyses and create private previews
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Resolve source packet run
+        id: source
+        shell: bash
+        env:
+          INPUT_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_RUN_ID:-}" ]; then
+            RUN_ID="$INPUT_RUN_ID"
+          else
+            RUN_ID="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("analysis-output/2026-12-30/analysis-summary.json").read_text())
+          print(data["source_run_id"])
+          PY
+          )"
+          fi
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download exact source packet artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: newspaper-source-register-${{ steps.source.outputs.run_id }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source-packet
+
+      - name: Verify source packet contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s source-packet/collection-output/historical-reference-audit.json
+          test -s source-packet/collection-output/gorkhapatra-loksewa-2026-12-30.json
+          test -s source-packet/collection-output/link-check-2026-12-30.json
+
+      - name: Check Python syntax and configuration
+        run: |
+          python3 -m compileall -q scripts tests
+          python3 -m json.tool config/syllabus_topics.json > /dev/null
+          python3 -m json.tool config/analysis_contract.json > /dev/null
+
+      - name: Run repository unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run non-publishing article quality gate
+        run: python3 scripts/quality_gate.py analysis-output/2026-12-30
+
+      - name: Render private Kathmandu Post and Gorkhapatra previews
+        run: |
+          python3 scripts/render_edition_preview.py \
+            analysis-output/2026-12-30 \
+            source-packet/collection-output/gorkhapatra-loksewa-2026-12-30.json \
+            source-packet/collection-output/historical-reference-audit.json
+
+      - name: Assess publication readiness without publishing
+        run: |
+          python3 scripts/publication_readiness.py \
+            analysis-output/2026-12-30 \
+            --gorkhapatra source-packet/collection-output/gorkhapatra-loksewa-2026-12-30.json \
+            --historical source-packet/collection-output/historical-reference-audit.json \
+            --preview preview-output/2026-12-30.html
+
+      - name: Upload quality report and private previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newspaper-editorial-quality-${{ github.run_id }}
+          path: |
+            analysis-output/2026-12-30/quality-gate.json
+            analysis-output/2026-12-30/publication-readiness.json
+            analysis-output/2026-12-30/screening-register.json
+            preview-output/2026-12-30.html
+            preview-output/specials/gorkhapatra-loksewa-2026-12-30.html
+          if-no-files-found: warn
+          retention-days: 14
