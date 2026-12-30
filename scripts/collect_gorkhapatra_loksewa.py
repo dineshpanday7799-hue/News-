@@ -241,8 +241,12 @@ def main() -> int:
                             "url": url,
                             "listing_page": final_url,
                             "listing_http_status": status,
-                            "published_date_nepali": None,
-                            "date_note": "Date not yet reliably extracted from the listing; verify original article.",
+                            "published_date_nepali": entry.get("published_date_nepali"),
+                            "date_note": (
+                                "Copied from this article's listing card."
+                                if entry.get("published_date_nepali")
+                                else "Date not reliably extracted from this listing card; verify original article."
+                            ),
                         })
                 # Two consecutive empty pages indicate pagination may have ended.
                 if not parser.links:
