@@ -27,6 +27,43 @@ class PreviewRendererTests(unittest.TestCase):
         self.assertIn("<ul>", rendered)
         self.assertIn("<li>Two</li>", rendered)
 
+    def test_gorkhapatra_renderer_removes_general_news_recommendations(self):
+        source = "लोक सेवा प्रश्नोत्तर\\n\\nयो पनि हेर्नुहोस्\\nबाढीमा अमेरिकी नागरिकको खोजी\\nताजा समाचार"
+        self.assertEqual(MODULE.strip_gorkhapatra_page_furniture(source), "लोक सेवा प्रश्नोत्तर")
+
+    def test_gorkhapatra_preview_shows_fact_check_and_only_exam_items(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source_path = root / "gorkhapatra-loksewa-2026-12-30.json"
+            source_path.write_text(json.dumps({"issue_date_anchor_nepali": "१५ पुस २०८३", "articles": [
+                {"title": "वस्तुगत प्रश्नोत्तर", "material_type": "Gorkhapatra objective",
+                 "url": "https://gorkhapatraonline.com/news/1", "published_date_nepali": "१५ पुस २०८३",
+                 "text": "२० प्रश्न\\n\\nयो पनि हेर्नुहोस्\\nसामान्य समाचार"},
+                {"title": "चुरे विषयगत", "material_type": "Gorkhapatra subjective",
+                 "url": "https://gorkhapatraonline.com/news/2", "published_date_nepali": "१५ पुस २०८३",
+                 "text": "चुरे प्रश्न\\n\\nताजा समाचार\\nसामान्य समाचार"},
+                {"title": "सामान्य समाचार", "material_type": "Unclassified — review required",
+                 "url": "https://gorkhapatraonline.com/news/3", "text": "यो समाचार हटाउनुपर्छ"},
+            ]}, ensure_ascii=False), encoding="utf-8")
+            evidence = root / "source-evidence" / "2026-12-30"
+            evidence.mkdir(parents=True)
+            (evidence / "gorkhapatra-objective-verification.json").write_text(json.dumps({
+                "items": [{"question_number": 1, "publisher_answer": "युनिफिल",
+                           "verification_status": "verified", "editorial_note": "स्रोतबाट पुष्टि"}]
+            }, ensure_ascii=False), encoding="utf-8")
+            (evidence / "gorkhapatra-subjective-verification.json").write_text(json.dumps({
+                "verification": {"verified_facts": [{"claim": "चुरे ३७ जिल्लामा फैलिएको छ"}],
+                                 "editorial_caveats": ["उचाइका तथ्यको दायरा स्पष्ट राख्नुहोस्"]}
+            }, ensure_ascii=False), encoding="utf-8")
+            output = root / "special.html"
+            count = MODULE.render_gorkhapatra_special(source_path, output, evidence)
+            rendered = output.read_text(encoding="utf-8")
+            self.assertEqual(count, 2)
+            self.assertIn("चुरे ३७ जिल्लामा फैलिएको छ", rendered)
+            self.assertIn("युनिफिल", rendered)
+            self.assertNotIn("सामान्य समाचार", rendered)
+            self.assertNotIn("यो पनि हेर्नुहोस्", rendered)
+
     def test_preview_preserves_nepali_source_and_historical_comparison(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "2026-12-30"
