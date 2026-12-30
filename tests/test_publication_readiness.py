@@ -21,6 +21,8 @@ class PublicationReadinessTests(unittest.TestCase):
             self.assertFalse(report["notion_published"])
             self.assertIn("quality_gate_report_missing", report["blockers"])
             self.assertIn("human_editorial_approval_not_recorded", report["blockers"])
+            self.assertNotIn("automatic_github_pages_publication_not_implemented", report["blockers"])
+            self.assertNotIn("automatic_notion_publication_not_implemented", report["blockers"])
 
     def test_quality_gate_failure_is_a_blocker(self):
         with tempfile.TemporaryDirectory() as tmp:
