@@ -10,11 +10,11 @@ On Wednesdays only, the separate Gorkhapatra collector runs for the dedicated Lo
 
 The collection workflow is not an editorial decision-maker. A successful run means the packet was prepared; it does not mean an edition was analysed or published.
 
-## Daily operator workflow
+## Daily scheduled workflow and fallback
 
-1. Open the repository's Actions tab and run **Newspaper - Daily Source Collection** with **Run workflow**, or use the scheduled run.
-2. Download the artifact named `newspaper-source-register-RUN_ID`. Open `chatgpt-packets/YYYY-MM-DD.md` and `chatgpt-packets/YYYY-MM-DD.json`.
-3. In ChatGPT, attach the packet and the repository prompt `prompts/article_analysis.md`. Also attach `prompts/zero_cost_editorial_handoff.md` and follow it exactly.
+1. GitHub Actions is scheduled to run **Newspaper - Daily Source Collection** at approximately 08:05 Nepal time. It uploads an artifact named `newspaper-source-register-RUN_ID`.
+2. ChatGPT's separate **Daily Loksewa Newspaper** automation is scheduled flexibly for approximately 08:30 Nepal time. It is instructed to retrieve that same Nepal-local day's artifact, read the packet and repository instructions, perform the editorial work, and return a visible stage-by-stage run receipt. The task is enabled, but unattended end-to-end success is not yet proven; verify its actual run and result rather than assuming the schedule guarantees completion.
+3. If the ChatGPT task does not produce a run receipt, or reports that the artifact/connector is unavailable, use the manual fallback: open the repository's Actions tab, inspect or manually run **Newspaper - Daily Source Collection**, download `newspaper-source-register-RUN_ID`, and attach `chatgpt-packets/YYYY-MM-DD.md` and `chatgpt-packets/YYYY-MM-DD.json` in ChatGPT with `prompts/article_analysis.md` and `prompts/zero_cost_editorial_handoff.md`.
 4. Screen every Kathmandu Post candidate. Select only stories with a defensible connection to the original Section Officer syllabus. Do not impose a quota. Reject weak matches and record why.
 5. Analyse selected articles one at a time or in small batches. Open the actual original article URL. Verify the article text, date, reporter, names, figures and any claims used. For legal, statistical or institutional claims, seek authoritative primary sources where available. If unavailable, label the gap.
 6. On Wednesdays, separately process only the dedicated Gorkhapatra Loksewa objective and subjective material. Preserve Nepali source wording. Verify factual answers; mark disputed or time-sensitive claims. Never mix this special into the Kathmandu Post article list.
@@ -26,9 +26,10 @@ The collection workflow is not an editorial decision-maker. A successful run mea
 
 ## What the user should expect
 
-- The user does not need to keep their phone on during collection.
+- The user does not need to keep their phone on during GitHub collection or the scheduled ChatGPT attempt.
 - No OpenAI API key or paid API credits are required.
-- The editorial stage is ChatGPT-assisted and requires a deliberate ChatGPT run. It is not unattended automation.
+- ChatGPT's own scheduled automation is configured as the editorial trigger. GitHub does not directly invoke the ChatGPT app. A schedule is not proof of successful execution; inspect the run receipt and actual outputs.
+- Until several complete unattended runs succeed, retain the manual packet-to-ChatGPT fallback described above.
 - Notion archive updates are performed through the connected Notion integration, not a GitHub-stored Notion API secret.
 - Never say “published” until the GitHub Pages live URL and the matching Notion embed have both been verified.
 
