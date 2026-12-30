@@ -128,6 +128,15 @@ def request_text(url: str) -> tuple[str, int, str]:
             return raw.decode("utf-8", errors="replace"), response.status, response.geturl()
 
 
+def select_current_issue_items(items: list[dict]) -> tuple[list[dict], str | None, int]:
+    """Select only listing cards dated like the newest card, when that date exists."""
+    issue_date = items[0].get("published_date_nepali") if items else None
+    if not issue_date:
+        return items, None, 0
+    selected = [item for item in items if item.get("published_date_nepali") == issue_date]
+    return selected, issue_date, len(items) - len(selected)
+
+
 def fetch_article(item: dict) -> dict:
     result = {
         **item,
@@ -226,21 +235,17 @@ def main() -> int:
                 errors.append({"page": page_no, "error": f"{type(exc).__name__}: {exc}"})
                 break
         collected = collected[:MAX_ARTICLES]
-        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-            fetched = list(pool.map(fetch_article, collected))
-        # The category mixes multiple Wednesday dates. Anchor this issue to the
-        # first listing item only when its original article exposes a BS date.
-        # Only the newest listing item may anchor the issue date. If that
-        # exact item is undated, do not borrow a later item's date.
-        anchor_date = fetched[0].get("published_date_nepali") if fetched else None
+        # Use dates attached to listing cards before downloading article pages.
+        # This prevents old archive entries from inheriting the current site header date.
+        issue_items, anchor_date, excluded_count = select_current_issue_items(collected)
         report["issue_date_anchor_nepali"] = anchor_date
         report["issue_date_anchor_verified"] = bool(anchor_date)
-        if anchor_date:
-            report["articles"] = [x for x in fetched if x.get("published_date_nepali") == anchor_date]
-            report["older_or_unmatched_date_count"] = len(fetched) - len(report["articles"])
-        else:
-            report["articles"] = fetched
+        report["older_or_unmatched_date_count"] = excluded_count
+        if not anchor_date:
             report["date_filter_status"] = "not_applied_latest_listing_item_undated"
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+            fetched = list(pool.map(fetch_article, issue_items))
+        report["articles"] = fetched
         report["listing_status"] = "ok" if collected and not errors else ("partial" if collected else "error")
         report["listing_errors"] = errors
         report["article_count"] = len(report["articles"])
