@@ -24,6 +24,21 @@ main{max-width:1120px;margin:auto;padding:26px 18px 52px}.section-head{display:f
 footer{max-width:1120px;margin:auto;padding:0 18px 34px;color:var(--muted);font-size:12px}
 @media(max-width:760px){.feature,.special,.small,.wide{grid-column:1/-1}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.issue-list{grid-template-columns:1fr}.hero{padding:27px 18px 34px}main{padding:18px 12px 40px}.card{padding:17px}.section-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.calendar-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.calendar-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.calendar-month{font-size:clamp(22px,3vw,30px);font-weight:850;letter-spacing:-.04em;margin:0}
+.calendar-nav{display:flex;gap:8px}.cal-nav{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--green);font-size:20px;cursor:pointer}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal-weekday{text-align:center;color:var(--muted);font-size:12px;font-weight:800;padding:8px 0}
+.cal-day{min-height:92px;border:1px solid var(--line);border-radius:12px;background:#fbfdfb;padding:10px;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-decoration:none;transition:border-color .15s,background .15s}
+.cal-day .num{font-size:17px;font-weight:750}.cal-day .edition-mark{font-size:10px;font-weight:800;color:var(--green);background:#e8f4ec;border-radius:6px;padding:4px 6px}
+a.cal-day:hover{border-color:var(--green);background:#f0f8f2;text-decoration:none;transform:translateY(-1px)}
+.cal-day.today{outline:2px solid #7bb995;outline-offset:-2px}.cal-day.empty{background:transparent;border-color:transparent}
+.cal-day.unpublished{color:#9aa69f;background:#f8faf8}
+.calendar-foot{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--muted);font-size:12px}
+.cal-key{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
+@media(max-width:600px){.calendar-card{padding:13px}.calendar-grid{gap:4px}.cal-day{min-height:66px;padding:7px 5px;border-radius:8px}.cal-day .num{font-size:14px}.cal-day .edition-mark{font-size:8px;padding:3px 4px}.cal-weekday{font-size:10px;padding:5px 0}.calendar-top{margin-bottom:12px}.cal-nav{width:36px;height:36px}}
 </style>
 </head>
 <body>
@@ -33,7 +48,14 @@ footer{max-width:1120px;margin:auto;padding:0 18px 34px;color:var(--muted);font-
 <p class="lead">A syllabus-first reading desk for Nepal Administration Service — General Administration. Read the latest edition, open the Wednesday Gorkhapatra special, revisit archives and inspect the automation pipeline.</p>
 <div class="hero-meta"><span>📚 14-part article analysis</span><span>🎯 Relevance-based syllabus mapping</span><span>🇳🇵 Nepal-focused</span><span>📱 Mobile-ready</span></div>
 </div></header>
-<main>
+<main>\n
+<div class="section-head"><h2>Edition calendar</h2><p>Select a published date to open that day's webpage</p></div>
+<section class="calendar-card" aria-label="Newspaper edition calendar">
+  <div class="calendar-top"><h3 class="calendar-month" id="calendar-month">December 2026</h3><div class="calendar-nav"><button class="cal-nav" id="cal-prev" type="button" aria-label="Previous month">‹</button><button class="cal-nav" id="cal-next" type="button" aria-label="Next month">›</button></div></div>
+  <div class="calendar-grid" id="calendar-grid" aria-live="polite"></div>
+  <div class="calendar-foot"><span class="cal-key"></span> Published edition — tap the date to read</div>
+</section>
+
 <div class="section-head"><h2>Today's reading desk</h2><p>Latest published material · 30 December 2026</p></div>
 <div class="grid">
 <section class="card feature">
@@ -88,4 +110,37 @@ footer{max-width:1120px;margin:auto;padding:0 18px 34px;color:var(--muted);font-
 </div>
 </main>
 <footer><div class="wrap">Loksewa Daily Newspaper Intelligence · Existing editions are preserved in the archive. Dashboard status describes the implemented system, not an assumption that unfinished automation is complete.</div></footer>
+
+<script>
+(()=>{
+ const editions={
+  "2026-12-29":{url:"./archive/2026-12-29.html",label:"Daily edition"},
+  "2026-12-30":{url:"./editions/2026-12-30.html",label:"Daily edition"}
+ };
+ let shown=new Date(2026,11,1);
+ const grid=document.getElementById("calendar-grid"),monthLabel=document.getElementById("calendar-month");
+ const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+ function render(){
+  const y=shown.getFullYear(),m=shown.getMonth();
+  monthLabel.textContent=new Intl.DateTimeFormat("en",{month:"long",year:"numeric"}).format(shown);
+  grid.innerHTML="";
+  weekdays.forEach(day=>{const el=document.createElement("div");el.className="cal-weekday";el.textContent=day;grid.appendChild(el)});
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++){const blank=document.createElement("div");blank.className="cal-day empty";blank.setAttribute("aria-hidden","true");grid.appendChild(blank)}
+  for(let d=1;d<=days;d++){
+   const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),edition=editions[key];
+   const el=edition?document.createElement("a"):document.createElement("div");
+   el.className="cal-day "+(edition?"published":"unpublished");
+   if(key==="2026-12-30")el.classList.add("today");
+   if(edition){el.href=edition.url;el.setAttribute("aria-label",d+" "+monthLabel.textContent+", open "+edition.label)}
+   const num=document.createElement("span");num.className="num";num.textContent=d;el.appendChild(num);
+   if(edition){const mark=document.createElement("span");mark.className="edition-mark";mark.textContent="Published";el.appendChild(mark)}
+   grid.appendChild(el);
+  }
+ }
+ document.getElementById("cal-prev").addEventListener("click",()=>{shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render()});
+ document.getElementById("cal-next").addEventListener("click",()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render()});
+ render();
+})();
+</script>
 </body></html>
