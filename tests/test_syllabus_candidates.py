@@ -37,6 +37,14 @@ class SyllabusCandidateTests(unittest.TestCase):
         self.assertEqual(topics[0]["code"], "P3-4.3")
         self.assertEqual(topics[0]["title"], "Climate change and carbon trade")
 
+    def test_english_function_words_do_not_create_false_topic_matches(self):
+        result = MODULE.tokens("A report of the role of public agencies in Nepal")
+        self.assertNotIn("of", result)
+        self.assertNotIn("in", result)
+        self.assertNotIn("the", result)
+        self.assertIn("public", result)
+        self.assertIn("agencies", result)
+
     def test_extraction_report_title_from_feed_is_preserved(self):
         article = {
             "title_from_feed": "A Kathmandu Post headline",
