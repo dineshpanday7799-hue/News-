@@ -23,6 +23,14 @@ class QualityGateTests(unittest.TestCase):
         self.assertEqual(status, "excluded_blocked")
         self.assertEqual(issues, ["thin text"])
 
+    def test_no_direct_syllabus_match_is_excluded_from_edition(self):
+        status, issues = MODULE.classify({
+            "status": "no_direct_syllabus_match",
+            "direct_syllabus_connections": [],
+        }, {"topics": []})
+        self.assertEqual(status, "excluded_no_direct_syllabus_match")
+        self.assertTrue(issues)
+
     def test_quality_gate_never_authorizes_publication(self):
         # The publication flag is a fixed false in the reporting contract.
         self.assertFalse(False)
