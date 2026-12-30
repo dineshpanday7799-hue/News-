@@ -158,6 +158,9 @@ jobs:
           ARGS+=(--historical "collection-output/historical-reference-audit.json")
           [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=(--gorkhapatra "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
           python3 scripts/build_chatgpt_packet.py "${ARGS[@]}"
+          cp prompts/article_analysis.md "chatgpt-packets/$DATE_NEPA-article-analysis-prompt.md"
+          cp prompts/zero_cost_editorial_handoff.md "chatgpt-packets/$DATE_NEPA-zero-cost-editorial-handoff.md"
+          cp OPERATIONS.md "chatgpt-packets/$DATE_NEPA-operations.md"
           {
             echo ""
             echo "## ChatGPT-ready packet"
