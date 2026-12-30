@@ -2,8 +2,9 @@
 """Create a truthful, non-publishing publication-readiness manifest.
 
 This stage never deploys to GitHub Pages or writes to Notion. It records which
-production prerequisites are met and which still require human approval or
-credentials. A quality-gate pass is not publication authorization.
+production prerequisites are met and whether explicit editorial authorization
+is still outstanding. A quality-gate pass is not publication authorization;
+approved publishing is handled by the separate controlled GitHub workflow.
 """
 from __future__ import annotations
 
@@ -107,11 +108,7 @@ def assess(folder: Path, gorkha_path: Path | None = None,
     if len(source_urls) != len(set(source_urls)):
         blockers.append("duplicate_original_article_urls_in_approved_candidate_set")
 
-    blockers.extend([
-        "human_editorial_approval_not_recorded",
-        "automatic_github_pages_publication_not_implemented",
-        "automatic_notion_publication_not_implemented",
-    ])
+    blockers.append("human_editorial_approval_not_recorded")
     return {
         "schema_version": 1,
         "stage": "publication_readiness_preflight",
