@@ -43,7 +43,7 @@
     {
       "number": 7,
       "title": "Evidence, Data and Verification",
-      "content": "| Claim or figure | Verification |\\n|---|---|\\n| 189,471 new approvals in first five months FY 2026/27 | Attributed by the newspaper to the Department of Foreign Employment; official monthly report listing located, exact table not independently extracted. |\\n| 7.9% increase from 175,591 | Arithmetic is consistent with the two reported figures, but both require primary-table confirmation. |\\n| 367,185 total including renewals | Reported by the newspaper; do not interpret as 367,185 unique first-time departures. |\\n| 177,714 renewals versus 163,924 last year | Reported by the newspaper; primary table not independently checked. |\\n| 500,000–600,000 new labour-market entrants annually | Expert estimate attributed to Ganesh Gurung; not independently verified as an official projection. |\\n| 74 subsidised loans versus 397 | Attributed to Nepal Rastra Bank data in the newspaper; primary NRB dataset not retrieved. |\\n| Individual wage examples | Attributed to interviewees; illustrative cases, not a representative wage survey. |"
+      "content": "| Claim or figure | Verification |\\n|---|---|\\n| 189,471 new approvals in first five months FY 2026/27 | Attributed by the newspaper to the Department of Foreign Employment; official monthly report page located and its publication date confirmed; the underlying PDF tables were not directly extracted, so exact figures remain attributed to the newspaper. |\\n| 7.9% increase from 175,591 | Arithmetic is consistent with the two reported figures, but both require primary-table confirmation. |\\n| 367,185 total including renewals | Reported by the newspaper; do not interpret as 367,185 unique first-time departures. |\\n| 177,714 renewals versus 163,924 last year | Reported by the newspaper; primary table not independently checked. |\\n| 500,000–600,000 new labour-market entrants annually | Expert estimate attributed to Ganesh Gurung; not independently verified as an official projection. |\\n| 74 subsidised loans versus 397 | Attributed to Nepal Rastra Bank data in the newspaper; primary NRB dataset not retrieved. |\\n| Individual wage examples | Attributed to interviewees; illustrative cases, not a representative wage survey. |"
     },
     {
       "number": 8,
@@ -117,6 +117,12 @@
       "url": "https://dofe.gov.np/category/monthly/",
       "access_status": "official report listing page accessed; Mangsir 2083 report listed but attachment not opened",
       "supports": "Confirms existence and publication of the official monthly progress report relevant to the article's reporting period; does not independently verify exact figures."
+    },
+    {
+      "source": "Department of Foreign Employment — Mangsir 2083 Monthly Progress Report",
+      "url": "https://dofe.gov.np/content/384/monthly-progress-report-for-the-month-of/",
+      "access_status": "official report page located; listing confirms publication on 1 Poush 2083; attachment contents not directly extracted",
+      "supports": "Confirms availability of the official monthly report for the period. Exact article statistics remain labelled as newspaper-attributed until primary report tables are inspected."
     }
   ],
   "blockers": []
