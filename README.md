@@ -14,6 +14,6 @@ The system uses a zero-cost, ChatGPT-assisted workflow. No paid OpenAI API key o
 
 ## Automation boundary
 
-GitHub Actions automates collection, extraction, source-evidence checks, syllabus-topic discovery, historical comparison and packet preparation. ChatGPT performs the editorial screening and analysis in a deliberate user-initiated session. Publication occurs only after quality review; GitHub Pages and Notion must both be checked after publishing.
+GitHub Actions automates collection, extraction, source-evidence checks, syllabus-topic discovery, historical comparison and packet preparation. A separately scheduled ChatGPT Automation is configured to retrieve that day's packet and perform editorial screening and analysis without a user-initiated chat. The scheduled run must return a visible stage-by-stage receipt, including blockers; its successful unattended operation is not yet proven. Publication occurs only after quality review; GitHub Pages and Notion must both be checked after publishing.
 
-A green collection workflow is not a published newspaper edition.
+A green collection workflow is not a published newspaper edition. A scheduled ChatGPT task is not proof that an edition was analysed or published.
