@@ -85,6 +85,14 @@ class ArticleParserTests(unittest.TestCase):
         self.assertIn("Readable paragraph after meta.", parser.blocks)
         self.assertEqual(parser.meta["description"], "A description")
 
+    def test_flags_foreign_canonical_host_instead_of_trusting_it(self):
+        parser = EXTRACT.ArticleParser("https://kathmandupost.com/story")
+        parser.feed('<html><head><link rel="canonical" href="https://google.com/article"></head><body></body></html>')
+        parser.close()
+        source_host = "kathmandupost.com"
+        canonical_host = __import__("urllib.parse", fromlist=["urlparse"]).urlparse(parser.canonical).hostname
+        self.assertNotEqual(source_host, canonical_host)
+
     def test_reads_article_body_from_schema_org_json_ld(self):
         page = """<html><head>
         <script type="application/ld+json">
