@@ -72,7 +72,7 @@ def main() -> int:
     registry = json.loads(Path("config/syllabus_topics.json").read_text(encoding="utf-8"))
     results = []
     for path in sorted(folder.glob("*.json")):
-        if path.name == "analysis-summary.json":
+        if path.name in {"analysis-summary.json", "screening-register.json"}:
             continue
         try:
             document = json.loads(path.read_text(encoding="utf-8"))
