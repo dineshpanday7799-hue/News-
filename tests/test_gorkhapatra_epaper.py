@@ -1,5 +1,5 @@
 import unittest
-from scripts.collect_gorkhapatra_epaper import find_latest_issue
+from scripts.collect_gorkhapatra_epaper import find_latest_issue, resolve_pdf_download_url
 
 class GorkhapatraEpaperTests(unittest.TestCase):
     def test_latest_wednesday_issue_date_and_pdf_url_are_preserved(self):
@@ -11,6 +11,13 @@ class GorkhapatraEpaperTests(unittest.TestCase):
         html = '<a href="/pdf/5075">२०८३ पुष १६ बिहीबार</a><a href="/pdf/5074">२०८३ पुष १५ बुधवार</a>'
         with self.assertRaisesRegex(ValueError, "Newest listed issue"):
             find_latest_issue(html)
+    def test_resolves_direct_pdf_path_from_viewer_file_parameter(self):
+        viewer = "https://epaper.gorkhapatraonline.com/pdf/5074?file=%2Fuploads%2Ffile%2F2026%2F12%2Fissue.pdf"
+        self.assertEqual(
+            resolve_pdf_download_url(viewer),
+            "https://epaper.gorkhapatraonline.com/uploads/file/2026/12/issue.pdf",
+        )
+
     def test_missing_pdf_link_is_blocked(self):
         with self.assertRaisesRegex(ValueError, "No dated PDF"):
             find_latest_issue("<html>No issue link</html>")
