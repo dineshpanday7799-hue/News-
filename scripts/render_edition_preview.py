@@ -228,12 +228,9 @@ def render_gorkhapatra_special(
 
     audit_sections = []
     if evidence_dir:
-        objective_path = evidence_dir / f"gorkhapatra-objective-verification-{source_path.stem.rsplit('-', 1)[-1]}.json"
-        subjective_path = evidence_dir / f"gorkhapatra-subjective-verification-{source_path.stem.rsplit('-', 1)[-1]}.json"
-        # Current repository convention uses ISO date in the audit filename.
         date_key = source_path.stem.replace("gorkhapatra-loksewa-", "")
-        objective_path = evidence_dir / f"gorkhapatra-objective-verification-{date_key}.json"
-        subjective_path = evidence_dir / f"gorkhapatra-subjective-verification-{date_key}.json"
+        objective_path = evidence_dir / "gorkhapatra-objective-verification.json"
+        subjective_path = evidence_dir / "gorkhapatra-subjective-verification.json"
         if objective_path.is_file():
             audit = json.loads(objective_path.read_text(encoding="utf-8"))
             rows = []
