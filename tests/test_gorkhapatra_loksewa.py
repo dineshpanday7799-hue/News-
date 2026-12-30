@@ -32,6 +32,15 @@ class GorkhapatraListingTests(unittest.TestCase):
         self.assertIn("लोक सेवा तयारी सामग्री", parser.links[0]["title"])
         self.assertEqual(parser.links[1]["url"], "https://gorkhapatraonline.com/news/234443")
 
+    def test_accepts_absolute_same_publisher_article_links_and_rejects_external_links(self):
+        parser = MODULE.ListingParser()
+        parser.feed("""
+        <a href="https://gorkhapatraonline.com/news/234444">वस्तुगत प्रश्नोत्तर</a>
+        <a href="https://example.org/news/999">External fake link</a>
+        """)
+        self.assertEqual(len(parser.links), 1)
+        self.assertEqual(parser.links[0]["url"], "https://gorkhapatraonline.com/news/234444")
+
     def test_classifies_publisher_labelled_objective_and_subjective_material(self):
         self.assertEqual(
             MODULE.classify_material_type("लोक सेवा तयारी सामग्री : वस्तुगत प्रश्नोत्तर"),
