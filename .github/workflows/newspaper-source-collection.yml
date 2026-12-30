@@ -11,6 +11,7 @@ on:
   # Verifies source identity independently of misleading foreign canonical tags.
   # Audits merged Kathmandu Post and Wednesday Gorkhapatra source evidence before any AI call.
   # Current-source audit writes per-article eligibility, link evidence and source identity decisions to the artifact.
+  # Historical audit compares each current article with every prior article in all available edition HTML files.
   push:
     branches: [main]
     paths:
@@ -97,9 +98,20 @@ jobs:
           [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=("collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
           python3 scripts/audit_analysis_inputs.py "${ARGS[@]}"
 
+      - name: Compare every article with historical editions
+        id: historical_audit
+        if: steps.extraction.outcome == 'success' && steps.input_audit.outcome == 'success'
+        run: |
+          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
+          if [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ]; then
+            python3 scripts/historical_reference_audit.py "collection-output/extraction-$DATE_NEPA.json" . "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json"
+          else
+            python3 scripts/historical_reference_audit.py "collection-output/extraction-$DATE_NEPA.json" .
+          fi
+
       - name: Run non-publishing AI article analysis
         id: analysis
-        if: vars.ENABLE_AI_ANALYSIS == 'true' && steps.input_audit.outcome == 'success'
+        if: vars.ENABLE_AI_ANALYSIS == 'true' && steps.input_audit.outcome == 'success' && steps.historical_audit.outcome == 'success'
         continue-on-error: true
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -107,9 +119,10 @@ jobs:
         run: |
           DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
           ARGS=("collection-output/extraction-$DATE_NEPA.json")
-          [ -f "collection-output/link-check-$DATE_NEPA.json" ] && ARGS+=("collection-output/link-check-$DATE_NEPA.json")
-          [ -f "collection-output/syllabus-candidates-$DATE_NEPA.json" ] && ARGS+=("collection-output/syllabus-candidates-$DATE_NEPA.json")
-          [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=("collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
+          [ -f "collection-output/link-check-$DATE_NEPA.json" ] && ARGS+=("collection-output/link-check-$DATE_NEPA.json") || ARGS+=("-")
+          [ -f "collection-output/syllabus-candidates-$DATE_NEPA.json" ] && ARGS+=("collection-output/syllabus-candidates-$DATE_NEPA.json") || ARGS+=("-")
+          [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=("collection-output/gorkhapatra-loksewa-$DATE_NEPA.json") || ARGS+=("-")
+          ARGS+=("collection-output/historical-reference-audit.json")
           python3 scripts/analyse_articles.py "${ARGS[@]}"
 
       - name: Run non-publishing analysis quality gate
@@ -179,6 +192,10 @@ jobs:
           fi
           if [ "${{ steps.input_audit.outcome }}" != "success" ]; then
             echo "Pre-AI source evidence audit failed; no AI analysis may run."
+            exit 1
+          fi
+          if [ "${{ steps.historical_audit.outcome }}" != "success" ]; then
+            echo "Historical edition comparison failed; no AI analysis may run."
             exit 1
           fi
           if [ "${{ steps.gorkhapatra_loksewa.outcome }}" = "failure" ]; then
