@@ -58,7 +58,7 @@ def main() -> int:
     }
     output = Path("collection-output") / "analysis-input-audit.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "article_count": report["article_count"],
         "eligible_count": report["eligible_count"],
