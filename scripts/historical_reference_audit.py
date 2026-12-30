@@ -110,6 +110,7 @@ def load_historical_editions(root: Path) -> tuple[list[dict], list[dict]]:
     files.extend(sorted(root.glob("loksewa-daily-edition*.html")))
     historical = []
     edition_summaries = []
+    seen_articles = set()
     for path in sorted(set(files)):
         parser = EditionParser()
         parser.feed(path.read_text(encoding="utf-8", errors="replace"))
@@ -122,11 +123,16 @@ def load_historical_editions(root: Path) -> tuple[list[dict], list[dict]]:
             "heading_patterns": [x["headings"] for x in parser.articles],
         })
         for article in parser.articles:
+            source_url = next((x["url"] for x in article["links"] if x.get("url")), None)
+            unique_key = (article["title"].casefold(), source_url or article["text"][:500])
+            if unique_key in seen_articles:
+                continue
+            seen_articles.add(unique_key)
             historical.append({
                 **article,
                 "edition": date_label,
                 "source_file": str(path),
-                "source_url": next((x["url"] for x in article["links"] if x.get("url")), None),
+                "source_url": source_url,
             })
     return historical, edition_summaries
 
@@ -176,7 +182,8 @@ def main() -> int:
     report = {
         "schema_version": 1,
         "stage": "historical_edition_presentation_reference_audit",
-        "historical_edition_count": len(editions),
+        "historical_edition_count": len({item["edition"] for item in editions}),
+        "historical_html_file_count": len(editions),
         "historical_article_count": len(historical),
         "current_article_count": len(results),
         "editions": editions,
@@ -193,6 +200,7 @@ def main() -> int:
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "historical_edition_count": report["historical_edition_count"],
+        "historical_html_file_count": report["historical_html_file_count"],
         "historical_article_count": report["historical_article_count"],
         "current_article_count": report["current_article_count"],
         "articles_compared_against_every_historical_article": len(results),
