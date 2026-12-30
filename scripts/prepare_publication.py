@@ -8,8 +8,7 @@ import re
 from pathlib import Path
 
 
-def prepare(main_preview: Path, date: str, root: Path,
-            special_preview: Path | None = None) -> dict:
+def prepare(main_preview: Path, special_preview: Path | None, date: str, root: Path) -> dict:
     main = main_preview.read_text(encoding="utf-8")
     special = special_preview.read_text(encoding="utf-8") if special_preview and special_preview.is_file() else None
 
@@ -113,7 +112,7 @@ def main() -> int:
     parser.add_argument("--special", type=Path)
     parser.add_argument("--root", type=Path, default=Path("."))
     args = parser.parse_args()
-    record = prepare(args.preview, args.date, args.root, args.special)
+    record = prepare(args.preview, args.special, args.date, args.root)
     print(json.dumps(record, ensure_ascii=False, indent=2))
     return 0
 
