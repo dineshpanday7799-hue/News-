@@ -1,5 +1,5 @@
 import unittest
-from scripts.collect_gorkhapatra_epaper import find_latest_issue, resolve_pdf_download_url
+from scripts.collect_gorkhapatra_epaper import classify_text_layer, find_latest_issue, resolve_pdf_download_url
 
 class GorkhapatraEpaperTests(unittest.TestCase):
     def test_latest_wednesday_issue_date_and_pdf_url_are_preserved(self):
@@ -17,6 +17,19 @@ class GorkhapatraEpaperTests(unittest.TestCase):
             resolve_pdf_download_url(viewer),
             "https://epaper.gorkhapatraonline.com/uploads/file/2026/12/issue.pdf",
         )
+
+    def test_rejects_legacy_font_gibberish_as_unreadable(self):
+        legacy_text = ("This is Latin-encoded legacy font text " * 200) + "नेपाली"
+        status, ratio, count = classify_text_layer(legacy_text)
+        self.assertEqual(status, "legacy_font_encoding_unreadable_requires_manual_review")
+        self.assertGreater(count, 1000)
+        self.assertLess(ratio, 0.20)
+
+    def test_accepts_searchable_devanagari_text(self):
+        nepali_text = "नेपालको संविधान, संघीयता र सार्वजनिक प्रशासन। " * 100
+        status, ratio, count = classify_text_layer(nepali_text)
+        self.assertEqual(status, "extracted")
+        self.assertGreater(ratio, 0.20)
 
     def test_missing_pdf_link_is_blocked(self):
         with self.assertRaisesRegex(ValueError, "No dated PDF"):

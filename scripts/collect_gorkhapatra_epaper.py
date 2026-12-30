@@ -74,16 +74,30 @@ def resolve_pdf_download_url(viewer_url: str) -> str:
         return urljoin(LISTING, file_path)
     return viewer_url
 
+def classify_text_layer(text: str) -> tuple[str, float, int]:
+    """Reject legacy-font output that looks non-Devanagari despite a large text layer."""
+    letters = [char for char in text if char.isalpha()]
+    devanagari = [char for char in letters if 0x0900 <= ord(char) <= 0x097f]
+    ratio = len(devanagari) / max(1, len(letters))
+    if len(text.strip()) < 1000:
+        return "image_only_or_thin_text_requires_manual_review", ratio, len(text)
+    if ratio < 0.20:
+        return "legacy_font_encoding_unreadable_requires_manual_review", ratio, len(text)
+    return "extracted", ratio, len(text)
+
+
 def extract_pdf(pdf: bytes):
     try:
         from pypdf import PdfReader
     except ImportError:
-        return 0, [], "pypdf_unavailable"
+        return 0, [], "pypdf_unavailable", 0.0, 0
     reader = PdfReader(BytesIO(pdf))
-    pages = [page.extract_text() or "" for page in reader.pages]
-    text = "\n\n".join(f"--- Page {i + 1} ---\n{value}" for i, value in enumerate(pages))
-    status = "extracted" if len(text.strip()) >= 1000 else "image_only_or_thin_text_requires_manual_review"
-    return len(reader.pages), pages, status
+    raw_pages = [page.extract_text() or "" for page in reader.pages]
+    raw_text = "\n\n".join(f"--- Page {i + 1} ---\n{value}" for i, value in enumerate(raw_pages))
+    status, ratio, char_count = classify_text_layer(raw_text)
+    pages = raw_pages if status == "extracted" else []
+    return len(reader.pages), pages, status, ratio, char_count
+
 
 def main() -> int:
     now = dt.datetime.now(TZ)
@@ -114,7 +128,7 @@ def main() -> int:
                 raise ValueError(f"Downloaded file is not a PDF (content type {pdf_type})")
             pdf_path = out / f"gorkhapatra-epaper-{date}.pdf"
             pdf_path.write_bytes(pdf)
-            page_count, page_texts, extraction_status = extract_pdf(pdf)
+            page_count, page_texts, extraction_status, devanagari_ratio, raw_text_characters = extract_pdf(pdf)
             report.update({
                 "status": "downloaded", "pdf_http_status": pdf_status,
                 "pdf_final_url": pdf_final, "pdf_content_type": pdf_type,
@@ -122,9 +136,13 @@ def main() -> int:
                 "page_count": page_count, "page_texts": page_texts,
                 "text": "\n\n".join(f"--- Page {i + 1} ---\n{value}" for i, value in enumerate(page_texts)),
                 "extraction_status": extraction_status,
+                "devanagari_character_ratio": round(devanagari_ratio, 4),
+                "raw_text_layer_character_count": raw_text_characters,
             })
-            if extraction_status != "extracted":
-                report["warnings"].append("PDF downloaded, but text layer is thin or unavailable; review the preserved PDF manually.")
+            if extraction_status == "legacy_font_encoding_unreadable_requires_manual_review":
+                report["warnings"].append("The PDF contains a large text layer, but its legacy font encoding is not readable Nepali Unicode. The text was withheld from the ChatGPT packet; use the preserved original PDF for visual review or OCR.")
+            elif extraction_status != "extracted":
+                report["warnings"].append("PDF downloaded, but its searchable text is thin or unavailable. The original PDF is preserved for manual page review/OCR.")
         except Exception as exc:
             report["status"] = "failed"
             report["extraction_status"] = "failed"
