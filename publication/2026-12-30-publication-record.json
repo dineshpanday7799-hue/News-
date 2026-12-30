@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "edition_date": "2026-12-30",
+  "published_article_count": 10,
+  "main_page": "editions/2026-12-30-complete.html",
+  "gorkhapatra_special": "specials/gorkhapatra-loksewa-2026-12-30.html",
+  "calendar_updated": true,
+  "previous_edition_preserved": true,
+  "publication_mode": "versioned_static_site_deployment",
+  "note": "The previous edition file was not overwritten. Gorkhapatra includes only its dedicated Loksewa objective/subjective material."
+}
