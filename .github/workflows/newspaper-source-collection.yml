@@ -85,7 +85,7 @@ jobs:
           fi
 
       - name: Run non-publishing AI article analysis
-        if: vars.ENABLE_AI_ANALYSIS == 'true' && secrets.OPENAI_API_KEY != ''
+        if: vars.ENABLE_AI_ANALYSIS == 'true'
         continue-on-error: true
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -95,7 +95,7 @@ jobs:
           python3 scripts/analyse_articles.py "collection-output/extraction-$DATE_NEPA.json"
 
       - name: Record why AI analysis did not run
-        if: vars.ENABLE_AI_ANALYSIS != 'true' || secrets.OPENAI_API_KEY == ''
+        if: vars.ENABLE_AI_ANALYSIS != 'true'
         run: |
           mkdir -p analysis-output
           python3 - <<'PY'
