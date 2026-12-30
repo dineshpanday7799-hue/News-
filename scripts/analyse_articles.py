@@ -53,7 +53,7 @@ def host(url: str) -> str:
 def prepare_articles(extraction: dict, link_report: dict | None, candidate_report: dict | None, gorkha_report: dict | None) -> list[dict]:
     link_by_url = {item.get("url"): item for item in (link_report or {}).get("checks", []) if item.get("url")}
     candidates_by_url = {item.get("article_url"): item.get("candidate_topics", []) for item in (candidate_report or {}).get("articles", []) if item.get("article_url")}
-    prepared = []
+    prepared_by_url = {}
     for original in extraction.get("articles", []):
         article = dict(original)
         url = article.get("original_article_url") or article.get("source_url") or ""
@@ -72,7 +72,9 @@ def prepare_articles(extraction: dict, link_report: dict | None, candidate_repor
             "link_check_final_url": (link or {}).get("final_url"),
             "canonical_url_status": article.get("canonical_url_status"),
         }
-        prepared.append(article)
+        if url:
+            article["source_labels"] = [article["source_name"]]
+            prepared_by_url[url] = article
 
     for original in (gorkha_report or {}).get("articles", []):
         article = dict(original)
@@ -94,8 +96,8 @@ def prepare_articles(extraction: dict, link_report: dict | None, candidate_repor
             "word_count": article.get("word_count") or len((article.get("text") or "").split()),
             "quality": "heuristic_review_required",
             "link_check_status": "reachable" if article.get("http_status") == 200 and final_url else "not_reachable",
-            "candidate_topics": [],
-            "source_kind": "gorkhapatra_loksewa_objective" if "objective" in (article.get("material_type") or "").casefold() else "gorkhapatra_loksewa_article",
+            "candidate_topics": candidates_by_url.get(url, []),
+            "source_kind": "gorkhapatra_loksewa_objective" if "objective" in (article.get("material_type") or "").casefold() else "gorkhapatra_loksewa_subjective" if "subjective" in (article.get("material_type") or "").casefold() else "gorkhapatra_loksewa_news_candidate",
             "material_type": article.get("material_type"),
             "source_verification": {
                 "original_url": url,
@@ -110,8 +112,19 @@ def prepare_articles(extraction: dict, link_report: dict | None, candidate_repor
                 "original_nepali_text_preserved": True,
             },
         })
-        prepared.append(article)
-    return prepared
+        if article["source_kind"] in {"gorkhapatra_loksewa_objective", "gorkhapatra_loksewa_subjective"}:
+            # Exam question collections are preserved for the separate Nepali special, not analysed as news.
+            continue
+        existing = prepared_by_url.get(url)
+        if existing:
+            existing.setdefault("source_labels", []).append(article["source_name"])
+            existing.setdefault("additional_source_verification", []).append(article["source_verification"])
+            if not existing.get("candidate_topics"):
+                existing["candidate_topics"] = article.get("candidate_topics", [])
+        else:
+            article["source_labels"] = [article["source_name"]]
+            prepared_by_url[url] = article
+    return list(prepared_by_url.values())
 
 
 def publisher_for_url(url: str) -> str:
