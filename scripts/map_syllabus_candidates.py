@@ -53,6 +53,37 @@ def tokens(value: str) -> set[str]:
     return set(found)
 
 
+def build_candidates(article_tokens: set[str], title_tokens: set[str], topics: list[dict]) -> list[dict]:
+    """Rank only meaningful lexical overlaps; common syllabus words have low weight."""
+    topic_token_sets = [tokens(topic.get("title", "")) for topic in topics]
+    frequency = Counter(token for token_set in topic_token_sets for token in token_set)
+    candidates = []
+    for topic, topic_tokens in zip(topics, topic_token_sets):
+        overlap = sorted(article_tokens & topic_tokens)
+        title_overlap = sorted(title_tokens & topic_tokens)
+        if not overlap:
+            continue
+        distinctive = [term for term in overlap if frequency[term] <= 3]
+        # A single word shared by dozens of syllabus topics is not a useful signal.
+        if len(overlap) < 2 and not distinctive:
+            continue
+        score = sum(1 / frequency[term] for term in overlap)
+        score += 1.5 * sum(1 / frequency[term] for term in title_overlap)
+        candidates.append({
+            "syllabus_code": topic["code"],
+            "official_title": topic["title"],
+            "paper": topic["paper"],
+            "section": topic["section"],
+            "matched_terms": overlap,
+            "distinctive_terms": distinctive,
+            "headline_matched_terms": title_overlap,
+            "lexical_score": round(score, 3),
+            "review_required": True,
+        })
+    candidates.sort(key=lambda x: (-x["lexical_score"], x["syllabus_code"]))
+    return candidates
+
+
 def load_articles(path: Path) -> list[dict]:
     data = json.loads(path.read_text(encoding="utf-8"))
     if isinstance(data, dict) and isinstance(data.get("articles"), list):
@@ -102,26 +133,7 @@ def main() -> int:
         body = article.get("text") or article.get("summary") or ""
         article_tokens = tokens(title + " " + body)
         title_tokens = tokens(title)
-        candidates = []
-        for topic in topics:
-            topic_tokens = tokens(topic.get("title", ""))
-            overlap = sorted(article_tokens & topic_tokens)
-            title_overlap = sorted(title_tokens & topic_tokens)
-            if not overlap:
-                continue
-            # Explainable lexical signal only; no semantic inference.
-            score = len(overlap) + 1.5 * len(title_overlap)
-            candidates.append({
-                "syllabus_code": topic["code"],
-                "official_title": topic["title"],
-                "paper": topic["paper"],
-                "section": topic["section"],
-                "matched_terms": overlap,
-                "headline_matched_terms": title_overlap,
-                "lexical_score": round(score, 2),
-                "review_required": True,
-            })
-        candidates.sort(key=lambda x: (-x["lexical_score"], x["syllabus_code"]))
+        candidates = build_candidates(article_tokens, title_tokens, topics)
         results.append({
             "headline": title,
             "source": article.get("source_name") or article.get("source"),
