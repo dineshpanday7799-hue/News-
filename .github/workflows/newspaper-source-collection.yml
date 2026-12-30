@@ -85,6 +85,7 @@ jobs:
           fi
 
       - name: Run non-publishing AI article analysis
+        id: analysis
         if: vars.ENABLE_AI_ANALYSIS == 'true'
         continue-on-error: true
         env:
@@ -93,6 +94,13 @@ jobs:
         run: |
           DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
           python3 scripts/analyse_articles.py "collection-output/extraction-$DATE_NEPA.json"
+
+      - name: Run non-publishing analysis quality gate
+        if: vars.ENABLE_AI_ANALYSIS == 'true' && steps.extraction.outcome == 'success' && steps.analysis.outcome == 'success'
+        continue-on-error: true
+        run: |
+          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
+          python3 scripts/quality_gate.py "analysis-output/$DATE_NEPA"
 
       - name: Record why AI analysis did not run
         if: vars.ENABLE_AI_ANALYSIS != 'true'
