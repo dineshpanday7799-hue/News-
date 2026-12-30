@@ -170,6 +170,26 @@ def canonical_identity(source_url: str, canonical_url: str | None) -> tuple[str,
     return "foreign_or_placeholder_host_review_required", False
 
 
+def verify_source_identity(source_url: str, final_url: str | None, feed_title: str | None, page_title: str | None) -> tuple[bool, str]:
+    """Verify the supplied article URL remains on the publisher and identifies the same story."""
+    allowed_hosts = {"kathmandupost.com", "gorkhapatraonline.com"}
+    source_host = (urlparse(source_url).hostname or "").lower().removeprefix("www.")
+    final_host = (urlparse(final_url).hostname or "").lower().removeprefix("www.") if final_url else ""
+    if source_host not in allowed_hosts:
+        return False, "unrecognised_source_publisher_host"
+    if final_host != source_host:
+        return False, "final_url_left_source_publisher_host"
+    def normalized(value: str | None) -> str:
+        return " ".join(re.findall(r"[\\w]+", (value or "").casefold(), flags=re.UNICODE))
+    expected = normalized(feed_title)
+    observed = normalized(page_title)
+    if not expected or not observed:
+        return False, "article_title_missing_for_identity_check"
+    if expected != observed and expected not in observed and observed not in expected:
+        return False, "feed_and_page_titles_do_not_match"
+    return True, "publisher_host_and_article_title_match"
+
+
 def clean_text(value: str) -> str:
     value = html.unescape(value or "")
     return re.sub(r"\s+", " ", value).strip()
@@ -199,6 +219,9 @@ def extract_one(item: dict) -> dict:
         "canonical_url": None,
         "canonical_url_status": "not_provided",
         "canonical_matches_source_host": None,
+        "source_identity_verified": False,
+        "source_identity_status": "not_checked",
+        "original_article_url": None,
         "page_title": None,
         "description": None,
         "published_nepal_date": item.get("published_nepal_date"),
@@ -246,6 +269,11 @@ def extract_one(item: dict) -> dict:
         )
         result["page_title"] = clean_text(" ".join(parser.title_parts)) or parser.meta.get("og:title") or clean_text(str(structured.get("headline") or ""))
         result["description"] = parser.meta.get("description") or parser.meta.get("og:description") or clean_text(str(structured.get("description") or ""))
+        result["source_identity_verified"], result["source_identity_status"] = verify_source_identity(
+            url, result["final_url"], result["title_from_feed"], result["page_title"]
+        )
+        if result["source_identity_verified"]:
+            result["original_article_url"] = url
         text = clean_text(str(structured.get("articleBody") or "")) or "\n\n".join(parser.blocks)
         words = re.findall(r"\b[\w’'-]+\b", text, flags=re.UNICODE)
         result["text"] = text
