@@ -1,0 +1,37 @@
+name: Repository Regression Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tests/**"
+      - "scripts/**"
+      - "config/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-regression-tests
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run all repository regression tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Compile Python scripts
+        run: python3 -m compileall -q scripts tests
