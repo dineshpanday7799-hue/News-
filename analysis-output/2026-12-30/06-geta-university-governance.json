@@ -63,7 +63,7 @@
     {
       "number": 11,
       "title": "Loksewa Syllabus Connections",
-      "content": "**Paper II — Section B — Constitution and Law**\\n\\n<callout blue_bg>**P2-2.3.3 — Functions and jurisdiction of constitutional and statutory bodies**\\n\\n**Why relevant:** The article concerns the legal powers of a public university's statutory office-holders and the procedures established by its governing Act. The dispute is about the scope of the pro-chancellor's authority and the university assembly's role in leadership changes.</callout>\\n\\n**Paper IV — Section A — Public Management**\\n\\n<callout green_bg>**P4-1.4 — Directing, controlling, hierarchy, decision-making, leadership, coordination, delegation and devolution of authority, supervision, monitoring and evaluation**\\n\\n**Why relevant:** The issue concerns ministerial direction, delegation of university authority, leadership succession, administrative continuity and the relationship between oversight and institutional autonomy.</callout>"
+      "content": "**Paper IV — Section A — Public Management**\n\n<callout green_bg>**P4-1.4 — Directing, controlling, hierarchy, decision-making, leadership, coordination, delegation and devolution of authority, supervision, monitoring and evaluation**\n\n**Why relevant:** The issue concerns ministerial direction, delegation of university authority, leadership succession, administrative continuity and the relationship between oversight and institutional autonomy.</callout>"
     },
     {
       "number": 12,
@@ -82,13 +82,6 @@
     }
   ],
   "direct_syllabus_connections": [
-    {
-      "code": "P2-2.3.3",
-      "official_title": "Functions and jurisdiction of constitutional and statutory bodies",
-      "paper": "Paper II",
-      "section": "Section B — Constitution and Law",
-      "why_relevant": "The dispute concerns the legal powers of a public university's statutory office-holders and the procedures established by its governing Act."
-    },
     {
       "code": "P4-1.4",
       "official_title": "Directing, controlling, hierarchy, decision-making, leadership, coordination, delegation and devolution of authority, supervision, monitoring and evaluation",
