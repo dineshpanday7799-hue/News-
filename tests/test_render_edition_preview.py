@@ -49,10 +49,12 @@ class PreviewRendererTests(unittest.TestCase):
             }), encoding="utf-8")
             source_path = Path(temp) / "gorkha.json"
             nepali = "लोक सेवा तयारी सामग्री : वस्तुगत प्रश्नोत्तर"
-            source_path.write_text(json.dumps({"articles": [{
-                "title": "लोक सेवा तयारी सामग्री", "url": "https://gorkhapatraonline.com/news/1",
-                "published_date_nepali": "१५ पुस २०८३", "text": nepali,
-            }]}, ensure_ascii=False), encoding="utf-8")
+            source_path.write_text(json.dumps({"issue_date_anchor_nepali": "१५ पुस २०८३", "articles": [
+                {"title": "लोक सेवा तयारी सामग्री", "material_type": "Gorkhapatra objective",
+                 "url": "https://gorkhapatraonline.com/news/1", "published_date_nepali": "१५ पुस २०८३", "text": nepali},
+                {"title": "चुरे क्षेत्र", "material_type": "Gorkhapatra subjective",
+                 "url": "https://gorkhapatraonline.com/news/2", "published_date_nepali": "१५ पुस २०८३", "text": "चुरे क्षेत्रको मूल पाठ"},
+            ]}, ensure_ascii=False), encoding="utf-8")
             history_path = Path(temp) / "history.json"
             history_path.write_text(json.dumps({"current_article_comparisons": [{
                 "current_headline": "Example",
@@ -71,6 +73,7 @@ class PreviewRendererTests(unittest.TestCase):
             self.assertIn("Historical Edition Comparison", rendered)
             self.assertIn("Prior example", rendered)
             self.assertIn(nepali, special_html)
+            self.assertIn("चुरे क्षेत्रको मूल पाठ", special_html)
             self.assertIn("गोरखापत्र लोकसेवा विशेष", special_html)
             self.assertEqual(count, 1)
             self.assertEqual(special_count, 2)
