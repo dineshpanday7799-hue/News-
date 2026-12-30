@@ -62,10 +62,11 @@ class ListingParser(HTMLParser):
         self.current = None
         self.skip = 0
         self.visible = []
+        self.skip_tags = {"script", "style", "noscript", "svg", "nav", "header", "footer"}
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag in {"script", "style", "noscript", "svg"}:
+        if tag in self.skip_tags:
             self.skip += 1
             return
         if self.skip:
@@ -75,7 +76,7 @@ class ListingParser(HTMLParser):
             self.current = {"url": urljoin(BASE, href), "parts": []}
 
     def handle_endtag(self, tag):
-        if tag in {"script", "style", "noscript", "svg"} and self.skip:
+        if tag in self.skip_tags and self.skip:
             self.skip -= 1
             return
         if tag == "a" and self.current is not None:
