@@ -191,7 +191,7 @@ def main() -> int:
         return 2
 
     extraction = json.loads(source_path.read_text(encoding="utf-8"))
-    optional_reports = [json.loads(Path(arg).read_text(encoding="utf-8")) if len(sys.argv) > index + 1 and Path(sys.argv[index + 1]).is_file() else None for index, arg in enumerate(sys.argv[2:])]
+    optional_reports = [json.loads(Path(arg).read_text(encoding="utf-8")) for arg in sys.argv[2:]]
     link_report = optional_reports[0] if len(optional_reports) > 0 else None
     candidate_report = optional_reports[1] if len(optional_reports) > 1 else None
     gorkha_report = optional_reports[2] if len(optional_reports) > 2 else None
