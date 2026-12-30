@@ -46,3 +46,21 @@ Use these labels consistently:
 - **Archived:** matching Notion embed read back and verified.
 
 A stage never implies that a later stage is complete.
+
+
+## Turning ChatGPT output into a checked preview
+
+Save each article's machine-readable JSON response as a separate file in `analysis-output/YYYY-MM-DD/`. Use the exact contract in `config/analysis_contract.json`; the full prompt is in `prompts/article_analysis.md`. Do not put the screening register or Gorkhapatra question text in the Kathmandu Post article-analysis folder.
+
+From the repository root, run:
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 scripts/quality_gate.py analysis-output/YYYY-MM-DD
+python3 scripts/render_edition_preview.py analysis-output/YYYY-MM-DD collection-output/gorkhapatra-loksewa-YYYY-MM-DD.json collection-output/historical-reference-audit.json
+python3 scripts/publication_readiness.py analysis-output/YYYY-MM-DD --gorkhapatra collection-output/gorkhapatra-loksewa-YYYY-MM-DD.json --historical collection-output/historical-reference-audit.json --preview preview-output/YYYY-MM-DD.html
+```
+
+The renderer creates an unpublished Kathmandu Post preview and, when the Wednesday source file contains objective/subjective material, a separate Gorkhapatra Loksewa special preview. Inspect both before any publication step. A failed quality gate means stop and fix the analysis; do not bypass it.
+
+The repository's existing published edition is the design reference. Benchmark files are editorial examples, not published replacements. Keep historical files untouched.
