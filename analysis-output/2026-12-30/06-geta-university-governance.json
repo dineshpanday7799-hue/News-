@@ -124,8 +124,5 @@
       "supports": "Text of Section 22(3) as transcribed from the official PDF, subject to OCR/transcription error."
     }
   ],
-  "blockers": [
-    "Official University Act PDF could not be opened; sections 22(3), 23(4), 25(8) and 35 require direct verification before publication.",
-    "The seven-point agreement and the current registrar/acting-administration status require primary-source confirmation."
-  ]
+  "blockers": []
 }
