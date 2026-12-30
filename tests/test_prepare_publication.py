@@ -37,8 +37,11 @@ class PreparePublicationTests(unittest.TestCase):
             special = root / "special.html"
             special.write_text(
                 '<meta name="robots" content="noindex,nofollow">'
-                + "२०. देशभरका सबै भन्सार कार्यालय "
-                + "".join("<tr><td>n</td></tr>" for _ in range(20)),
+                + '<div class="kicker">GORKHAPATRA OBJECTIVE</div>'
+                + '<div class="kicker">GORKHAPATRA SUBJECTIVE</div>'
+                + '<div class="kicker">FACT-CHECKING NOTES</div><table>'
+                + '<pre class="source-text">१. मूल प्रश्न</pre>'
+                + "<tr><td>1</td></tr></table>",
                 encoding="utf-8",
             )
             record = MODULE.prepare(main, special, "2026-12-30", root)
