@@ -53,6 +53,10 @@ def inspect(document: dict, registry: dict) -> list[str]:
 def classify(document: dict, registry: dict) -> tuple[str, list[str]]:
     if document.get("status") == "blocked":
         return "excluded_blocked", list(document.get("blockers", [])) or ["analysis_status_is_blocked"]
+    if document.get("status") == "no_direct_syllabus_match":
+        return "excluded_no_direct_syllabus_match", ["No defensible direct syllabus connection; not selected for the edition."]
+    if document.get("status") != "ready_for_quality_review":
+        return "failed", ["Unexpected analysis status."]
     issues = inspect(document, registry)
     return ("passed_nonpublishing_quality_checks", []) if not issues else ("failed", issues)
 
@@ -88,6 +92,7 @@ def main() -> int:
         "passed_count": sum(x["status"] == "passed_nonpublishing_quality_checks" for x in results),
         "failed_count": sum(x["status"] == "failed" for x in results),
         "excluded_blocked_count": sum(x["status"] == "excluded_blocked" for x in results),
+        "excluded_no_direct_match_count": sum(x["status"] == "excluded_no_direct_syllabus_match" for x in results),
         "publication_authorized": False,
         "results": results,
         "limitations": [
@@ -102,6 +107,7 @@ def main() -> int:
         "passed_count": report["passed_count"],
         "failed_count": report["failed_count"],
         "excluded_blocked_count": report["excluded_blocked_count"],
+        "excluded_no_direct_match_count": report["excluded_no_direct_match_count"],
         "publication_authorized": False,
     }, ensure_ascii=False, indent=2))
     return 1 if report["failed_count"] else 0
