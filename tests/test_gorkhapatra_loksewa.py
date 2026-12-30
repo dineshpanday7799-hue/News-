@@ -32,6 +32,20 @@ class GorkhapatraListingTests(unittest.TestCase):
         self.assertIn("लोक सेवा तयारी सामग्री", parser.links[0]["title"])
         self.assertEqual(parser.links[1]["url"], "https://gorkhapatraonline.com/news/234443")
 
+    def test_classifies_publisher_labelled_objective_and_subjective_material(self):
+        self.assertEqual(
+            MODULE.classify_material_type("लोक सेवा तयारी सामग्री : वस्तुगत प्रश्नोत्तर"),
+            "Gorkhapatra objective",
+        )
+        self.assertEqual(
+            MODULE.classify_material_type("चुरे क्षेत्रले सामना गर्नु परेका चुनौती : विषयगत प्रश्नोत्तर"),
+            "Gorkhapatra subjective",
+        )
+        self.assertEqual(
+            MODULE.classify_material_type("लोकसेवा सामग्री"),
+            "Unclassified — review required",
+        )
+
     def test_extracts_bikram_sambat_date_without_conversion(self):
         page = "<html><body><time>१५ पुस २०८३, बुधबार</time></body></html>"
         self.assertEqual(MODULE.extract_nepali_date(page), "१५ पुस २०८३")
