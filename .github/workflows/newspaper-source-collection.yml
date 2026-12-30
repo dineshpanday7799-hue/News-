@@ -8,6 +8,7 @@ on:
   # This confirms live publisher date cards and original article text after parser changes.
   # Also validates the latest syllabus-candidate precision changes.
   # Verifies that each Gorkhapatra listing-card date reaches the issue filter.
+  # Verifies source identity independently of misleading foreign canonical tags.
   push:
     branches: [main]
     paths:
