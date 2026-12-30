@@ -81,14 +81,10 @@ jobs:
         continue-on-error: true
         run: |
           DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
-          if [ "$(TZ=Asia/Kathmandu date +%u)" = "3" ]; then
-            python3 scripts/map_syllabus_candidates.py \
-              "collection-output/extraction-$DATE_NEPA.json" \
-              "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json"
-          else
-            python3 scripts/map_syllabus_candidates.py \
-              "collection-output/extraction-$DATE_NEPA.json"
-          fi
+          # Only Kathmandu Post news enters syllabus-candidate discovery.
+          # Gorkhapatra Loksewa questions are a separate preparation product, not news articles.
+          python3 scripts/map_syllabus_candidates.py \
+            "collection-output/extraction-$DATE_NEPA.json"
 
       - name: Audit merged article evidence before AI
         id: input_audit
