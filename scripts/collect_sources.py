@@ -55,6 +55,22 @@ def local_date(value: str | None) -> str | None:
             return None
 
 
+def url_publication_date(value: str | None) -> str | None:
+    """Use the date segment in Kathmandu Post article URLs when RSS omits pubDate."""
+    if not value:
+        return None
+    parsed = __import__("urllib.parse", fromlist=["urlparse"]).urlparse(value)
+    if not (parsed.hostname or "").endswith("kathmandupost.com"):
+        return None
+    match = __import__("re").search(r"/(20\\d{2})/(0?[1-9]|1[0-2])/(0?[1-9]|[12]\\d|3[01])/", parsed.path)
+    if not match:
+        return None
+    try:
+        return dt.date(int(match.group(1)), int(match.group(2)), int(match.group(3))).isoformat()
+    except ValueError:
+        return None
+
+
 def child_text(element: ET.Element, names: tuple[str, ...]) -> str | None:
     for child in list(element):
         tag = child.tag.rsplit("}", 1)[-1].lower()
@@ -94,7 +110,8 @@ def parse_feed(data: bytes) -> list[dict]:
                 "title": title,
                 "url": link,
                 "published_raw": published,
-                "published_nepal_date": local_date(published),
+                "published_nepal_date": local_date(published) or url_publication_date(link),
+                "published_nepal_date_source": "feed_timestamp" if local_date(published) else ("article_url_date_path" if url_publication_date(link) else "unknown"),
                 "summary": summary,
             })
     return output
