@@ -67,6 +67,7 @@ class ChatGPTPacketTests(unittest.TestCase):
             "status": "downloaded",
             "issue_date_nepali": "२०८३ पुष १५ बुधवार",
             "pdf_url": "https://epaper.gorkhapatraonline.com/pdf/5074",
+            "pdf_download_url": "https://epaper.gorkhapatraonline.com/uploads/file/issue.pdf",
             "page_count": 24,
             "extraction_status": "extracted",
             "text": "Page one of the official print issue.",
@@ -75,6 +76,7 @@ class ChatGPTPacketTests(unittest.TestCase):
         markdown, packet = build_packet(extraction, {}, {}, {}, None, epaper)
         self.assertEqual(packet["gorkhapatra_epaper"]["issue_date_nepali"], "२०८३ पुष १५ बुधवार")
         self.assertIn("Gorkhapatra Wednesday print e-paper", markdown)
+        self.assertIn("Direct PDF download: https://epaper.gorkhapatraonline.com/uploads/file/issue.pdf", markdown)
         self.assertIn("Page one of the official print issue.", markdown)
         self.assertFalse(packet["published"])
 
