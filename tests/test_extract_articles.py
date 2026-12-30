@@ -19,6 +19,27 @@ EXTRACT = load_module("extract_articles", "scripts/extract_articles.py")
 COLLECT = load_module("collect_sources", "scripts/collect_sources.py")
 
 
+class ExtractionSummaryTests(unittest.TestCase):
+    def test_all_failed_articles_block_the_extraction_stage(self):
+        summary = EXTRACT.extraction_summary(
+            [{"extraction_status": "failed"}, {"extraction_status": "thin_or_blocked"}],
+            candidate_count=2,
+            truncated=False,
+        )
+        self.assertEqual(summary["stage_status"], "blocked_no_usable_text")
+        self.assertEqual(summary["extracted_count"], 0)
+
+    def test_partial_extraction_is_visible_and_keeps_review_counts(self):
+        summary = EXTRACT.extraction_summary(
+            [{"extraction_status": "extracted"}, {"extraction_status": "failed"}],
+            candidate_count=2,
+            truncated=False,
+        )
+        self.assertEqual(summary["stage_status"], "passed_with_review_items")
+        self.assertEqual(summary["extracted_count"], 1)
+        self.assertEqual(summary["failed_count"], 1)
+
+
 class ArticleParserTests(unittest.TestCase):
     def test_extracts_article_paragraphs_and_ignores_navigation_and_script(self):
         parser = EXTRACT.ArticleParser("https://example.org/story")
