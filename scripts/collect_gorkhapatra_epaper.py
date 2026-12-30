@@ -61,7 +61,7 @@ def find_latest_issue(page: str) -> dict:
     latest = links[0]
     if "बुधवार" not in latest["label"]:
         raise ValueError("Newest listed issue is not Wednesday; refusing to fall back to an older issue")
-    match = re.search(r"([०-९0-9]{1,2}\s+(?:बैशाख|वैशाख|जेठ|असार|साउन|श्रावण|भदौ|भाद्र|असोज|आश्विन|कात्तिक|कार्तिक|मङ्सिर|मंसिर|पुस|पौष|पुष|माघ|फागुन|फाल्गुन|चैत|चैत्र)\s+[०-९0-9]{4}\s+बुधवार)", latest["label"])
+    match = re.search(r"([०-९0-9]{4}\s+(?:बैशाख|वैशाख|जेठ|असार|साउन|श्रावण|भदौ|भाद्र|असोज|आश्विन|कात्तिक|कार्तिक|मङ्सिर|मंसिर|पुस|पौष|पुष|माघ|फागुन|फाल्गुन|चैत|चैत्र)\s+[०-९0-9]{1,2}\s+बुधवार)", latest["label"])
     if not match:
         raise ValueError("Newest Wednesday issue link has no complete readable Bikram Sambat date")
     return {"issue_date_nepali": match.group(1), "pdf_url": latest["url"], "listing_label": latest["label"]}
