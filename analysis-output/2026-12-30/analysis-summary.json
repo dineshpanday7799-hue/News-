@@ -6,8 +6,8 @@
   "selected_count": 10,
   "analysed_count": 6,
   "analysis_pending_count": 4,
-  "contextual_only_count": 7,
-  "rejected_count": 10,
+  "contextual_only_count": 9,
+  "rejected_count": 8,
   "blocked_count": 0,
   "analysis_files": [
     "01-parliamentary-session.json",
