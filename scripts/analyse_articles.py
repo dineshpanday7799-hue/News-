@@ -98,7 +98,7 @@ def blocked_record(article: dict, reason: str) -> dict:
             "headline": article.get("title_from_feed") or article.get("page_title") or "Untitled article",
             "publisher": article.get("source_name") or article.get("publisher") or publisher_for_url(article.get("source_url") or ""),
             "publication_date": article.get("published_nepal_date"),
-            "original_url": article.get("original_article_url") or article.get("source_url") or "https://example.invalid/unverified",
+            "original_url": article.get("original_article_url") or article.get("source_url") or "",
             "source_identity_verified": article.get("source_identity_verified") is True,
             "full_text_accessed": False,
         },
