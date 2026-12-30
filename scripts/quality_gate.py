@@ -50,6 +50,13 @@ def inspect(document: dict, registry: dict) -> list[str]:
     return issues
 
 
+def classify(document: dict, registry: dict) -> tuple[str, list[str]]:
+    if document.get("status") == "blocked":
+        return "excluded_blocked", list(document.get("blockers", [])) or ["analysis_status_is_blocked"]
+    issues = inspect(document, registry)
+    return ("passed_nonpublishing_quality_checks", []) if not issues else ("failed", issues)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("Usage: quality_gate.py analysis-output/YYYY-MM-DD", file=sys.stderr)
@@ -65,11 +72,11 @@ def main() -> int:
             continue
         try:
             document = json.loads(path.read_text(encoding="utf-8"))
-            issues = inspect(document, registry)
+            status, issues = classify(document, registry)
             results.append({
                 "file": str(path),
                 "headline": document.get("article", {}).get("headline"),
-                "status": "passed_nonpublishing_quality_checks" if not issues else "failed",
+                "status": status,
                 "issues": issues,
             })
         except (OSError, ValueError, TypeError) as exc:
@@ -80,6 +87,7 @@ def main() -> int:
         "analysis_file_count": len(results),
         "passed_count": sum(x["status"] == "passed_nonpublishing_quality_checks" for x in results),
         "failed_count": sum(x["status"] == "failed" for x in results),
+        "excluded_blocked_count": sum(x["status"] == "excluded_blocked" for x in results),
         "publication_authorized": False,
         "results": results,
         "limitations": [
@@ -93,6 +101,7 @@ def main() -> int:
         "analysis_file_count": report["analysis_file_count"],
         "passed_count": report["passed_count"],
         "failed_count": report["failed_count"],
+        "excluded_blocked_count": report["excluded_blocked_count"],
         "publication_authorized": False,
     }, ensure_ascii=False, indent=2))
     return 1 if report["failed_count"] else 0
