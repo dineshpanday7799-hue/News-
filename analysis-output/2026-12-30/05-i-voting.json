@@ -33,7 +33,7 @@
     {
       "number": 5,
       "title": "Concepts and Important Terms",
-      "content": "**Internet voting (i-voting)** *(casting a vote remotely through an internet-connected device).*\\n\\n**End-to-end verifiability** *(a system property that allows voters and observers to check that votes were recorded and counted correctly without revealing individual choices).*\\n\\n**Ballot secrecy** *(the protection of information about which candidate or party a person voted for).*\\n\\n**Single point of failure** *(one system component whose failure or compromise can disrupt or corrupt the entire service).*\\n\\n**Open-source software** *(software whose source code is available for inspection, testing and modification under its licence).*\\n\\n**Coercion resistance** *(protection against someone forcing or pressuring a voter to cast a particular vote).*"
+      "content": "**Internet voting (i-voting)** *(casting a vote remotely through an internet-connected device)*.\\n\\n**End-to-end verifiability** *(a system property that allows voters and observers to check that votes were recorded and counted correctly without revealing individual choices)*.\\n\\n**Ballot secrecy** *(the protection of information about which candidate or party a person voted for)*.\\n\\n**Single point of failure** *(one system component whose failure or compromise can disrupt or corrupt the entire service)*.\\n\\n**Open-source software** *(software whose source code is available for inspection, testing and modification under its licence)*.\\n\\n**Coercion resistance** *(protection against someone forcing or pressuring a voter to cast a particular vote)*."
     },
     {
       "number": 6,
