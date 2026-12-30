@@ -47,6 +47,10 @@ class AnalysisEligibilityTests(unittest.TestCase):
         record = MODULE.blocked_record({"title_from_feed": "Unverified", "source_url": None}, "missing source")
         self.assertEqual(record["article"]["original_url"], "")
 
+    def test_blocked_record_preserves_actual_full_text_access_status(self):
+        record = MODULE.blocked_record({"title_from_feed": "Verified text", "extraction_status": "extracted", "text": "Collected source text"}, "missing API key")
+        self.assertTrue(record["article"]["full_text_accessed"])
+
     def test_publisher_is_derived_from_source_host(self):
         self.assertEqual(MODULE.publisher_for_url("https://gorkhapatraonline.com/news/1"), "Gorkhapatra Online")
         self.assertEqual(MODULE.publisher_for_url("https://kathmandupost.com/news/1"), "The Kathmandu Post")
