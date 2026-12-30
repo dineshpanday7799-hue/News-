@@ -190,6 +190,16 @@ jobs:
           ENABLE_AI_ANALYSIS: ${{ vars.ENABLE_AI_ANALYSIS }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
+      - name: Create non-publishing publication readiness report
+        if: always() && steps.collection.outcome == 'success'
+        run: |
+          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
+          ARGS=("analysis-output/$DATE_NEPA")
+          [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=(--gorkhapatra "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
+          [ -f "collection-output/historical-reference-audit.json" ] && ARGS+=(--historical "collection-output/historical-reference-audit.json")
+          [ -f "preview-output/$DATE_NEPA.html" ] && ARGS+=(--preview "preview-output/$DATE_NEPA.html")
+          python3 scripts/publication_readiness.py "${ARGS[@]}"
+
       - name: Save source, link-check and extraction reports
         if: always()
         uses: actions/upload-artifact@v4
