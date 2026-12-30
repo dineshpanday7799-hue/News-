@@ -5,13 +5,13 @@
   "candidate_count": 27,
   "decision_counts": {
     "selected_direct": 10,
-    "analysed": 6,
-    "selected_pending_analysis": 4,
+    "analysed": 10,
+    "selected_pending_analysis": 0,
     "contextual_only": 9,
     "rejected": 8,
     "blocked": 0
   },
-  "note": "Decision labels are editorial. 'Selected direct' includes six complete analysis drafts and four selected items still awaiting analysis; nothing in this register authorises publication.",
+  "note": "All 27 candidates have a recorded editorial decision. Ten direct matches have complete 14-section analysis drafts; nine are contextual-only and eight are rejected. The automated gate is non-publishing; human editorial approval and factual/legal checks remain required.",
   "candidates": [
     {
       "candidate_number": 1,
@@ -28,7 +28,7 @@
     {
       "candidate_number": 3,
       "headline": "Sajha Yatayat rolls out across five local units in Parsa and Bara",
-      "decision": "selected_direct_pending_analysis",
+      "decision": "selected_direct_analysed",
       "reason": "A 16-bus public transport service across five local units is a concrete public-service delivery issue; exact fit: P2-3.2 Public service delivery."
     },
     {
@@ -76,7 +76,7 @@
     {
       "candidate_number": 11,
       "headline": "Pakhribas mayor wants EV project contractor punished over delays",
-      "decision": "selected_direct_pending_analysis",
+      "decision": "selected_direct_analysed",
       "reason": "A delayed local electric-vehicle charging project raises concrete questions about project monitoring, coordination, contractor performance and infrastructure delivery; exact fit: P4-1.4 and P3-3.2."
     },
     {
@@ -94,7 +94,7 @@
     {
       "candidate_number": 14,
       "headline": "Eleven years after quake, Dalit families in Barpak still live in makeshift shelters",
-      "decision": "selected_direct_pending_analysis",
+      "decision": "selected_direct_analysed",
       "reason": "Long-term post-disaster housing failure affecting Dalit families and a Supreme Court-directed remedy; direct links to social marginalisation and disaster recovery: P3-1.4 and P3-4.6. Original-page access needs a final visual check."
     },
     {
@@ -148,7 +148,7 @@
     {
       "candidate_number": 23,
       "headline": "Pokhara tourism operators look to add Rukum East to travel packages",
-      "decision": "selected_direct_pending_analysis",
+      "decision": "selected_direct_analysed",
       "reason": "Substantive regional tourism development, inter-provincial partnerships, local enterprise and community benefit; P3-2.2 and P3-3.8."
     },
     {
