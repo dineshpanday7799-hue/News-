@@ -96,11 +96,19 @@ jobs:
           python3 scripts/analyse_articles.py "collection-output/extraction-$DATE_NEPA.json"
 
       - name: Run non-publishing analysis quality gate
+        id: quality_gate
         if: vars.ENABLE_AI_ANALYSIS == 'true' && steps.extraction.outcome == 'success' && steps.analysis.outcome == 'success'
         continue-on-error: true
         run: |
           DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
           python3 scripts/quality_gate.py "analysis-output/$DATE_NEPA"
+
+      - name: Render private HTML edition preview
+        if: vars.ENABLE_AI_ANALYSIS == 'true' && steps.quality_gate.outcome == 'success'
+        continue-on-error: true
+        run: |
+          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
+          python3 scripts/render_edition_preview.py "analysis-output/$DATE_NEPA"
 
       - name: Record why AI analysis did not run
         if: vars.ENABLE_AI_ANALYSIS != 'true'
@@ -129,6 +137,7 @@ jobs:
             collection-output/*.json
             collection-output/summary.md
             analysis-output/**
+            preview-output/**
           if-no-files-found: error
           retention-days: 14
 
