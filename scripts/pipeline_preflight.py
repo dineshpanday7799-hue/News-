@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
-"""Read-only readiness checks for the Loksewa newspaper pipeline.
-
-Never prints credential values. This stage does not publish or modify editions.
-"""
+"""Read-only readiness checks for the zero-cost ChatGPT-assisted workflow."""
 from __future__ import annotations
-
 import datetime as dt
 import json
 import os
@@ -14,98 +10,77 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Asia/Kathmandu")
 ROOT = Path(".")
 OUT = Path("collection-output")
-
+REQUIRED_FILES = {
+    "source_collector": "scripts/collect_sources.py",
+    "article_extractor": "scripts/extract_articles.py",
+    "article_link_checker": "scripts/check_article_links.py",
+    "syllabus_candidate_builder": "scripts/map_syllabus_candidates.py",
+    "source_evidence_audit": "scripts/audit_analysis_inputs.py",
+    "chatgpt_packet_builder": "scripts/build_chatgpt_packet.py",
+    "analysis_prompt": "prompts/article_analysis.md",
+    "syllabus_registry": "config/syllabus_topics.json",
+    "analysis_contract": "config/analysis_contract.json",
+    "reference_edition": "archive/2026-12-29.html",
+    "current_edition": "editions/2026-12-30.html",
+    "website_entry": "index.html",
+    "pages_deployment_workflow": ".github/workflows/deploy-pages.yml",
+    "source_collection_workflow": ".github/workflows/newspaper-source-collection.yml",
+}
 
 def main() -> int:
     now = dt.datetime.now(TZ)
-    checks = {
-        "source_collector": (ROOT / "scripts/collect_sources.py").is_file(),
-        "reference_edition": (ROOT / "archive/2026-12-29.html").is_file(),
-        "current_edition": (ROOT / "editions/2026-12-30.html").is_file(),
-        "website_entry": (ROOT / "index.html").is_file(),
-        "pages_deployment_workflow": (ROOT / ".github/workflows/deploy-pages.yml").is_file(),
-    }
-
-    credentials = {
-        "OPENAI_API_KEY": bool(os.environ.get("OPENAI_API_KEY", "").strip()),
-        "NOTION_API_KEY": bool(os.environ.get("NOTION_API_KEY", "").strip()),
-        "NOTION_PARENT_PAGE_ID": bool(os.environ.get("NOTION_PARENT_PAGE_ID", "").strip()),
-    }
-    missing = [name for name, present in credentials.items() if not present]
-    local_failures = [name for name, passed in checks.items() if not passed]
-
-    if local_failures:
-        status = "failed_local_preflight"
-    elif missing:
-        status = "waiting_for_external_credentials"
-    else:
-        status = "local_preflight_passed_credentials_present"
-
+    checks = {name: (ROOT / path).is_file() for name, path in REQUIRED_FILES.items()}
+    failures = [name for name, passed in checks.items() if not passed]
+    status = "failed_local_preflight" if failures else "zero_cost_chatgpt_assisted_mode_ready"
     report = {
-        "schema_version": 1,
+        "schema_version": 2,
         "stage": "pipeline_preflight",
         "checked_at_nepal": now.isoformat(),
         "status": status,
+        "mode": "zero_cost_chatgpt_assisted",
         "local_checks": checks,
-        "local_failures": local_failures,
-        "credential_presence": credentials,
-        "missing_credentials": missing,
-        "credential_values_logged": False,
-        "safety": {
-            "editions_modified": False,
-            "pages_published": False,
-            "notion_modified": False,
+        "local_failures": failures,
+        "external_credentials": {
+            "paid_openai_api_key_required": False,
+            "notion_api_secret_required_in_github": False,
+            "note": "ChatGPT-assisted analysis is initiated in ChatGPT; the user's ChatGPT connection is separate from GitHub Actions secrets."
         },
-        "next_stage": (
-            "AI-assisted article screening and analysis, followed by per-article "
-            "source/link checks, syllabus verification, quality gates, and controlled publishing."
-        ),
+        "safety": {"editions_modified": False, "pages_published": False, "notion_modified": False},
+        "next_stage": "Run source collection; inspect the dated ChatGPT packet; screen genuine syllabus relevance; complete analysis and source/legal verification; review the HTML edition; deploy Pages; then archive it in Notion.",
         "limitations": [
-            "Presence checks do not prove that credentials are valid or have sufficient permissions.",
-            "The ChatGPT subscription does not automatically provide an OpenAI API key or API credits.",
-            "A GitHub Actions secret is separate from the Notion connection inside ChatGPT.",
-            "No AI analysis or Notion publishing is attempted by this preflight.",
+            "This checks repository files only, not live publisher reachability.",
+            "It does not prove article completeness, syllabus relevance, legal correctness or URL validity.",
+            "It does not perform ChatGPT analysis, independent source verification, Notion updates or publication.",
+            "The workflow is ChatGPT-assisted and reviewed, not an unattended end-to-end publisher."
         ],
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "pipeline-preflight.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
-    )
-
+    (OUT / "pipeline-preflight.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = [
-        "# Newspaper pipeline preflight",
-        "",
-        f"**Status:** {status}",
-        "",
-        "## Local repository checks",
-        "",
-        "| Check | Result |",
-        "|---|---|",
+        "# Newspaper pipeline preflight", "", f"**Status:** {status}", "",
+        "**Mode:** Zero-cost ChatGPT-assisted production", "",
+        "## Repository prerequisites", "", "| Check | Result |", "|---|---|",
     ]
-    lines.extend(f"| {name} | {'PASS' if passed else 'FAIL'} |" for name, passed in checks.items())
-    lines += ["", "## External credential presence", "", "| Credential | Present |", "|---|---|"]
-    lines.extend(f"| {name} | {'Yes' if present else 'Not configured'} |" for name, present in credentials.items())
+    lines.extend(f"| {name} ({REQUIRED_FILES[name]}) | {'PASS' if passed else 'FAIL'} |" for name, passed in checks.items())
     lines += [
-        "",
-        "Credential values are never printed or included in the report.",
-        "",
-        "This is a readiness check only. It does not analyse articles or publish editions.",
+        "", "## External services", "",
+        "- Paid OpenAI API key: not required and not used.",
+        "- Notion API secret in GitHub Actions: not required for the current connected/manual workflow.",
+        "- No analysis, Notion write or publication is attempted by this preflight.", "",
+        "This checks repository prerequisites only. It is not a daily edition completion certificate."
     ]
-    summary = "\\n".join(lines) + "\\n"
+    summary = "\n".join(lines) + "\n"
     (OUT / "preflight-summary.md").write_text(summary, encoding="utf-8")
     step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if step_summary:
         with open(step_summary, "a", encoding="utf-8") as handle:
             handle.write(summary)
-
     print(json.dumps({
-        "status": status,
-        "local_failures": local_failures,
-        "missing_credentials": missing,
-        "credential_values_logged": False,
-    }, indent=2))
-    return 1 if local_failures else 0
-
+        "status": status, "local_failures": failures,
+        "paid_openai_api_key_required": False,
+        "notion_api_secret_required_in_github": False
+    }, ensure_ascii=False, indent=2))
+    return 1 if failures else 0
 
 if __name__ == "__main__":
     raise SystemExit(main())
