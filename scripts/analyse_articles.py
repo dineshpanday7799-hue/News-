@@ -57,6 +57,8 @@ def prepare_articles(extraction: dict, link_report: dict | None, candidate_repor
     for original in extraction.get("articles", []):
         article = dict(original)
         url = article.get("original_article_url") or article.get("source_url") or ""
+        article["source_name"] = article.get("source_name") or publisher_for_url(url)
+        article["source_kind"] = article.get("source_kind") or "news_article"
         link = link_by_url.get(url) or link_by_url.get(article.get("source_url"))
         article["link_check_status"] = (link or {}).get("status", "not_checked")
         article["link_check_http_status"] = (link or {}).get("http_status")
