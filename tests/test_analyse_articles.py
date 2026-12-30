@@ -38,6 +38,10 @@ class AnalysisEligibilityTests(unittest.TestCase):
         self.assertFalse(allowed)
         self.assertEqual(reason, "extracted_text_below_minimum_review_threshold")
 
+    def test_publisher_is_derived_from_source_host(self):
+        self.assertEqual(MODULE.publisher_for_url("https://gorkhapatraonline.com/news/1"), "Gorkhapatra Online")
+        self.assertEqual(MODULE.publisher_for_url("https://kathmandupost.com/news/1"), "The Kathmandu Post")
+
     def test_missing_original_url_is_blocked(self):
         article = self.good_article()
         article["original_article_url"] = None
