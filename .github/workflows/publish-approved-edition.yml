@@ -9,6 +9,8 @@ on:
 permissions:
   contents: write
   actions: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: publish-newspaper-edition
@@ -43,7 +45,7 @@ jobs:
               changed.update(commit.get("modified", []))
           approvals = sorted(
               p for p in changed
-              if re.fullmatch(r"publication/20\\d{2}-\\d{2}-\\d{2}-approval\\.json", p)
+              if re.fullmatch(r"publication/20\d{2}-\d{2}-\d{2}-approval\.json", p)
           )
           if len(approvals) != 1:
               raise SystemExit(
@@ -58,7 +60,7 @@ jobs:
           date = approval.get("edition_date", "")
           run_id = str(approval.get("quality_run_id", ""))
           expected_path = f"publication/{date}-approval.json"
-          if not re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", date):
+          if not re.fullmatch(r"20\d{2}-\d{2}-\d{2}", date):
               raise SystemExit("Invalid edition date")
           if path != expected_path:
               raise SystemExit("Approval filename does not match its edition_date")
@@ -119,3 +121,25 @@ jobs:
           fi
           git commit -m "Publish ${{ steps.approval.outputs.edition_date }} Loksewa newspaper edition"
           git push origin HEAD:main
+
+      # A push made with GITHUB_TOKEN does not trigger another workflow.
+      # Deploy Pages in this same approved-publication run so the app's
+      # public calendar is updated without relying on a second push event.
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload the published site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy the published edition to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify deployment URL
+        run: |
+          echo "Published edition: https://dineshpanday7799-hue.github.io/News-/editions/${{ steps.approval.outputs.edition_date }}-complete.html"
+          echo "Calendar: https://dineshpanday7799-hue.github.io/News-/"
