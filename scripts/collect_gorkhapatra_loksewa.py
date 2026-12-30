@@ -111,7 +111,7 @@ def fetch_article(item: dict) -> dict:
         # Preserve the publisher's Bikram Sambat date exactly; never guess a conversion.
         visible_page = clean(re.sub(r"<[^>]+>", " ", html.unescape(page)))
         bs_date = re.search(
-            r"([०-९0-9]{1,2}\\s+(?:बैशाख|वैशाख|जेठ|असार|साउन|श्रावण|भदौ|भाद्र|असोज|आश्विन|कात्तिक|कार्तिक|मङ्सिर|मंसिर|पुस|पौष|माघ|फागुन|फाल्गुन|चैत|चैत्र)\\s+[०-९0-9]{4})",
+            r"([०-९0-9]{1,2}\s+(?:बैशाख|वैशाख|जेठ|असार|साउन|श्रावण|भदौ|भाद्र|असोज|आश्विन|कात्तिक|कार्तिक|मङ्सिर|मंसिर|पुस|पौष|माघ|फागुन|फाल्गुन|चैत|चैत्र)\s+[०-९0-9]{4})",
             visible_page
         )
         if bs_date:
