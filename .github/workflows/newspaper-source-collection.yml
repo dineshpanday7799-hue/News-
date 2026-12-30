@@ -139,9 +139,9 @@ jobs:
         run: |
           DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
           if [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ]; then
-            python3 scripts/render_edition_preview.py "analysis-output/$DATE_NEPA" "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json"
+            python3 scripts/render_edition_preview.py "analysis-output/$DATE_NEPA" "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" "collection-output/historical-reference-audit.json"
           else
-            python3 scripts/render_edition_preview.py "analysis-output/$DATE_NEPA"
+            python3 scripts/render_edition_preview.py "analysis-output/$DATE_NEPA" "-" "collection-output/historical-reference-audit.json"
           fi
 
       - name: Record why AI analysis did not run
