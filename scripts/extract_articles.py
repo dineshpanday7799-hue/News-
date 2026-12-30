@@ -114,7 +114,7 @@ class ArticleParser(HTMLParser):
             self.blocks = self.fallback_blocks
 
     def _flush_fallback(self):
-        value = re.sub(r"\\s+", " ", " ".join(self.fallback_current)).strip()
+        value = re.sub(r"\s+", " ", " ".join(self.fallback_current)).strip()
         if value and (not self.fallback_blocks or value != self.fallback_blocks[-1]):
             self.fallback_blocks.append(value)
         self.fallback_current = []
