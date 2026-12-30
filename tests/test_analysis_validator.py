@@ -81,6 +81,26 @@ class AnalysisValidatorTests(unittest.TestCase):
         errors = MODULE.validate(doc, self.registry)
         self.assertEqual(errors, [])
 
+    def test_no_direct_match_returns_no_full_analysis_sections(self):
+        doc = valid_document(self.registry)
+        doc["status"] = "no_direct_syllabus_match"
+        doc["sections"] = []
+        doc["direct_syllabus_connections"] = []
+        self.assertEqual(MODULE.validate(doc, self.registry), [])
+
+    def test_no_direct_match_cannot_include_full_article_analysis(self):
+        doc = valid_document(self.registry)
+        doc["status"] = "no_direct_syllabus_match"
+        doc["direct_syllabus_connections"] = []
+        errors = MODULE.validate(doc, self.registry)
+        self.assertTrue(any("must not contain a full article analysis" in e for e in errors))
+
+    def test_ready_status_requires_direct_syllabus_connection(self):
+        doc = valid_document(self.registry)
+        doc["direct_syllabus_connections"] = []
+        errors = MODULE.validate(doc, self.registry)
+        self.assertTrue(any("requires at least one genuine direct" in e for e in errors))
+
     def test_blocked_analysis_requires_blocker_reason(self):
         doc = valid_document(self.registry)
         doc["status"] = "blocked"
