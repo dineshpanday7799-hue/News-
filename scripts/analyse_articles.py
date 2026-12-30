@@ -65,7 +65,7 @@ def response_text(payload: dict) -> str:
                 chunks.append(part["text"])
     if not chunks:
         raise ValueError("Responses API returned no output text")
-    return "\\n".join(chunks)
+    return "\n".join(chunks)
 
 
 def call_openai(api_key: str, model: str, instructions: str, input_data: dict) -> dict:
@@ -177,7 +177,7 @@ def main() -> int:
 
         filename = f"{index:02d}-{slug(document.get('article', {}).get('headline', 'article'))}.json"
         path = report_dir / filename
-        path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         output_rows.append({
             "file": str(path),
             "headline": document.get("article", {}).get("headline"),
@@ -205,7 +205,7 @@ def main() -> int:
             "No Notion or GitHub Pages publication is attempted.",
         ],
     }
-    (report_dir / "analysis-summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (report_dir / "analysis-summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "stage": summary["stage"],
         "input_article_count": len(rows),
