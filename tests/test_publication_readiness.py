@@ -1,5 +1,6 @@
 import json
 import sys
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +40,18 @@ class PublicationReadinessTests(unittest.TestCase):
             self.assertIn("one_or_more_analysis_records_failed_quality_checks", report["blockers"])
             self.assertIn("no_article_passed_non_publishing_quality_checks", report["blockers"])
             self.assertFalse(report["publication_authorized"])
+
+
+    def test_cli_writes_strictly_parseable_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "2026-12-30"
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).resolve().parents[1] / "scripts" / "publication_readiness.py"), str(folder)],
+                check=True, capture_output=True, text=True,
+            )
+            saved = json.loads((folder / "publication-readiness.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["decision"], "not_ready")
+            self.assertFalse(saved["publication_authorized"])
 
 
 if __name__ == "__main__":
