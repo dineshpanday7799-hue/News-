@@ -24,6 +24,13 @@ STOP = {
     "being", "were", "was", "are", "is", "its", "not", "but", "than", "then",
     "also", "such", "through", "between", "among", "within", "without", "across",
     "नेपाल", "तथा", "र", "मा", "का", "की", "को", "ले", "बाट", "पछि", "अघि",
+    "in", "of", "to", "at", "on", "by", "as", "or", "an", "a", "be", "do",
+    "does", "did", "it", "we", "you", "he", "she", "they", "our", "your",
+    "his", "her", "them", "who", "why", "how", "all", "any", "each", "both",
+    "few", "more", "most", "other", "some", "nor", "so", "too", "very",
+    "can", "may", "might", "must", "shall", "is", "are", "was", "were",
+    "related", "existing", "provisions", "major", "current", "affairs",
+    "importance", "concept", "scope",
     "एक", "यो", "यी", "त्यो", "ती", "गर्ने", "भएको", "गरेको", "सम्बन्धी",
 }
 def tokens(value: str) -> set[str]:
