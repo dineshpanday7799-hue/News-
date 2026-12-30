@@ -112,7 +112,7 @@ def markdown_to_html(source: str) -> str:
     return "\n".join(out)
 
 
-def render(folder: Path, gorkha_source_path: Path | None = None) -> tuple[str, int, list[str]]:
+def render(folder: Path, gorkha_source_path: Path | None = None, historical_path: Path | None = None) -> tuple[str, int, list[str]]:
     gate_path = folder / "quality-gate.json"
     if not gate_path.is_file():
         raise ValueError("quality-gate.json is missing; refusing to render preview")
@@ -167,6 +167,36 @@ def render(folder: Path, gorkha_source_path: Path | None = None) -> tuple[str, i
                 + "".join(gorkha_articles) + '</section>'
             )
 
+    historical_appendix = ""
+    if historical_path and historical_path.is_file():
+        history_report = json.loads(historical_path.read_text(encoding="utf-8"))
+        history_items = []
+        for comparison in history_report.get("current_article_comparisons", []):
+            headline = html.escape(comparison.get("current_headline") or "Untitled current article")
+            candidates = comparison.get("closest_historical_references", [])
+            rows = []
+            for item in candidates:
+                edition = html.escape(str(item.get("edition") or "Unknown edition"))
+                old_title = html.escape(item.get("article_title") or "Untitled historical article")
+                file_name = html.escape(item.get("source_file") or "")
+                score = f"text overlap {item.get('text_overlap', 0):.2f} · title similarity {item.get('title_similarity', 0):.2f}"
+                headings = html.escape(" → ".join(x.get("text", "") for x in item.get("heading_sequence", [])))
+                rows.append(f'<li><strong>{edition} — {old_title}</strong><br><span>{html.escape(score)}</span><br><small>{file_name}</small><br><small>{headings}</small></li>')
+            if not rows:
+                rows.append("<li>No historical article reference was found.</li>")
+            history_items.append(
+                f'<section class="intro"><h3>{headline}</h3>'
+                f'<p>Compared against {comparison.get("historical_articles_compared", 0)} historical articles. Similarity is only a shortlist, not proof of factual continuity.</p>'
+                f'<ol>{"".join(rows)}</ol></section>'
+            )
+        if history_items:
+            historical_appendix = (
+                '<section class="intro"><div class="kicker">EDITORIAL REFERENCE AUDIT</div>'
+                '<h2>Historical Edition Comparison</h2>'
+                '<p>Every current article was compared against all archived and published edition articles available in this repository. Use matches for presentation patterns only; never reuse historical facts.</p>'
+                + "".join(history_items) + '</section>'
+            )
+
     html_doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>{html.escape(date)} — Loksewa Daily Preview</title>
@@ -178,18 +208,19 @@ def render(folder: Path, gorkha_source_path: Path | None = None) -> tuple[str, i
 <main><section class="intro"><div class="draft"><strong>UNPUBLISHED PREVIEW.</strong> Automated checks do not prove factual accuracy, completeness, legal correctness or historical-format compliance. Human review and explicit publication approval are still required.</div>
 <h2>How to use this preview</h2><p>Open the original article from each verified source link. Check facts, chronology, legal provisions, syllabus connections and the previous editions before approving publication.</p>{excluded_note}</section>
 <nav class="toc" id="contents"><h2>Contents · {len(docs)} articles</h2><ol>{"".join(nav)}</ol></nav>
-{"".join(articles)}{gorkha_appendix}</main><footer>Generated as a private GitHub Actions artifact. This preview is not deployed to GitHub Pages and is not published to Notion.</footer>
+{"".join(articles)}{historical_appendix}{gorkha_appendix}</main><footer>Generated as a private GitHub Actions artifact. This preview is not deployed to GitHub Pages and is not published to Notion.</footer>
 </body></html>"""
     return html_doc, len(docs), failed
 
 
 def main() -> int:
-    if len(sys.argv) not in {2, 3}:
-        print("Usage: render_edition_preview.py analysis-output/YYYY-MM-DD [gorkhapatra-loksewa.json]", file=sys.stderr)
+    if len(sys.argv) not in {2, 3, 4}:
+        print("Usage: render_edition_preview.py analysis-output/YYYY-MM-DD [gorkhapatra-loksewa.json|-] [historical-reference-audit.json]", file=sys.stderr)
         return 2
     folder = Path(sys.argv[1])
-    gorkha_path = Path(sys.argv[2]) if len(sys.argv) == 3 else None
-    document, count, failed = render(folder, gorkha_path)
+    gorkha_path = Path(sys.argv[2]) if len(sys.argv) >= 3 and sys.argv[2] != "-" else None
+    historical_path = Path(sys.argv[3]) if len(sys.argv) == 4 and sys.argv[3] != "-" else None
+    document, count, failed = render(folder, gorkha_path, historical_path)
     output = Path("preview-output") / f"{folder.name}.html"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(document, encoding="utf-8")
