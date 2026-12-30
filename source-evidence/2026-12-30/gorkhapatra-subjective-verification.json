@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "Gorkhapatra Online",
+    "title": "चुरे क्षेत्रले सामना गर्नु परेका चुनौती : विषयगत प्रश्नोत्तर",
+    "date_bs": "१५ पुस २०८३",
+    "url": "https://gorkhapatraonline.com/news/234443"
+  },
+  "question": "नेपालको चुरे क्षेत्रको परिचय दिँदै यसको महत्व र यसले सामना गर्नु परेका चुनौती उल्लेख गर्नुहोस् ।",
+  "verification": {
+    "status": "core_geography_verified; model_answer_requires_citation_and_current_data",
+    "verified_facts": [
+      {
+        "claim": "Chure extends from Ilam to Kanchanpur, across 37 districts, covering 12.78% of Nepal's land area.",
+        "source": "President Chure-Tarai Madhesh Conservation Development Board",
+        "url": "https://blog.chureboard.gov.np/page/Introduction"
+      },
+      {
+        "claim": "The Chure range is approximately 800 km long and is geologically fragile, with weakly consolidated sedimentary formations.",
+        "source": "President Chure-Tarai Madhesh Conservation Development Board",
+        "url": "https://butwal.chureboard.gov.np/cms-page/about-us"
+      },
+      {
+        "claim": "Chure plays an important role in recharging groundwater in the Bhabar and Terai and is ecologically sensitive.",
+        "source": "President Chure-Tarai Madhesh Conservation Development Board",
+        "url": "https://butwal.chureboard.gov.np/cms-page/about-us"
+      }
+    ],
+    "challenges_supported_by_official_sources": [
+      "Deforestation and encroachment",
+      "Unplanned road construction and cultivation on steep slopes",
+      "Uncontrolled extraction of sand, gravel and stones from river systems",
+      "Soil erosion, landslides, floods and riverbank instability",
+      "Climate-change impacts and pressure on biodiversity",
+      "Weak coordination among multiple agencies and local stakeholders"
+    ],
+    "editorial_caveats": [
+      "Distinguish Chure Conservation Area statistics from the wider Chure-Terai programme area; sources sometimes use different geographical scopes.",
+      "Use updated board reports for extraction, forest-cover and population figures; do not repeat old annual figures as current without a date.",
+      "The Chure Board's current official description gives 37 districts and 12.78% of Nepal's land area; 800 km is approximate."
+    ]
+  }
+}
