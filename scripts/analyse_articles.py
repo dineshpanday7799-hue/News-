@@ -88,12 +88,13 @@ def prepare_articles(extraction: dict, link_report: dict | None, candidate_repor
             "published_nepal_date": article.get("published_date_nepali"),
             "source_identity_verified": identity_verified,
             "source_identity_status": "publisher_host_title_and_issue_date_match" if identity_verified else "publisher_title_or_issue_date_check_failed",
-            "extraction_status": "extracted" if article.get("extraction_status") == "extracted" else article.get("extraction_status"),
+            "extraction_status": "extracted" if article.get("extraction_status") in {"extracted", "extracted_candidate"} else article.get("extraction_status"),
             "word_count": article.get("word_count") or len((article.get("text") or "").split()),
             "quality": "heuristic_review_required",
             "link_check_status": "reachable" if article.get("http_status") == 200 and final_url else "not_reachable",
             "candidate_topics": [],
-            "source_kind": "gorkhapatra_loksewa_compilation",
+            "source_kind": "gorkhapatra_loksewa_objective" if "objective" in (article.get("material_type") or "").casefold() else "gorkhapatra_loksewa_article",
+            "material_type": article.get("material_type"),
             "source_verification": {
                 "original_url": url,
                 "publisher_host": host(url),
@@ -103,7 +104,8 @@ def prepare_articles(extraction: dict, link_report: dict | None, candidate_repor
                 "issue_date_match": date_match,
                 "listing_http_status": article.get("listing_http_status"),
                 "identity_verified": identity_verified,
-                "source_kind": "Gorkhapatra Loksewa compilation; original Nepali text preserved",
+                "source_kind": article.get("material_type") or "Gorkhapatra Loksewa article",
+                "original_nepali_text_preserved": True,
             },
         })
         prepared.append(article)
@@ -231,6 +233,7 @@ def main() -> int:
                     "canonical_url_status": article.get("canonical_url_status"),
                     "source_verification": article.get("source_verification", {}),
                     "source_kind": article.get("source_kind", "news_article"),
+                    "material_type": article.get("material_type"),
                 },
                 "source_verification": article.get("source_verification", {}),
                 "syllabus_registry": registry,
