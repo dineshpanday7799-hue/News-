@@ -7,6 +7,7 @@ on:
   # Updating this workflow runs a fresh, non-publishing end-to-end source smoke test.
   # This confirms live publisher date cards and original article text after parser changes.
   # Also validates the latest syllabus-candidate precision changes.
+  # Verifies that each Gorkhapatra listing-card date reaches the issue filter.
   push:
     branches: [main]
     paths:
