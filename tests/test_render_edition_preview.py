@@ -27,6 +27,51 @@ class PreviewRendererTests(unittest.TestCase):
         self.assertIn("<ul>", rendered)
         self.assertIn("<li>Two</li>", rendered)
 
+    def test_preview_preserves_nepali_source_and_historical_comparison(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "2026-12-30"
+            folder.mkdir()
+            document = {
+                "article": {
+                    "headline": "Example", "publisher": "The Kathmandu Post",
+                    "publication_date": "2026-12-30",
+                    "original_url": "https://kathmandupost.com/news/example",
+                },
+                "sections": [
+                    {"number": i, "title": f"Section {i}", "content": "Content"}
+                    for i in range(1, 15)
+                ],
+            }
+            article_path = folder / "01-example.json"
+            article_path.write_text(json.dumps(document), encoding="utf-8")
+            (folder / "quality-gate.json").write_text(json.dumps({
+                "results": [{"file": str(article_path), "status": "passed_nonpublishing_quality_checks"}]
+            }), encoding="utf-8")
+            source_path = Path(temp) / "gorkha.json"
+            nepali = "लोक सेवा तयारी सामग्री : वस्तुगत प्रश्नोत्तर"
+            source_path.write_text(json.dumps({"articles": [{
+                "title": "लोक सेवा तयारी सामग्री", "url": "https://gorkhapatraonline.com/news/1",
+                "published_date_nepali": "१५ पुस २०८३", "text": nepali,
+            }]}, ensure_ascii=False), encoding="utf-8")
+            history_path = Path(temp) / "history.json"
+            history_path.write_text(json.dumps({"current_article_comparisons": [{
+                "current_headline": "Example",
+                "historical_articles_compared": 4,
+                "closest_historical_references": [{
+                    "edition": "2026-12-29", "article_title": "Prior example",
+                    "source_file": "archive/2026-12-29.html",
+                    "text_overlap": 0.2, "title_similarity": 0.4,
+                    "heading_sequence": [{"text": "Key Developments"}],
+                }],
+            }]}), encoding="utf-8")
+            rendered, count, excluded = MODULE.render(folder, source_path, history_path)
+            self.assertIn(nepali, rendered)
+            self.assertIn("Gorkhapatra Loksewa — Original Material", rendered)
+            self.assertIn("Historical Edition Comparison", rendered)
+            self.assertIn("Prior example", rendered)
+            self.assertEqual(count, 1)
+            self.assertEqual(excluded, [])
+
 
 if __name__ == "__main__":
     unittest.main()
