@@ -3,6 +3,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys_path = str(ROOT / "scripts")
+import sys
+if sys_path not in sys.path:
+    sys.path.insert(0, sys_path)
 SPEC = importlib.util.spec_from_file_location("analyse_articles", ROOT / "scripts" / "analyse_articles.py")
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
