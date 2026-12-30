@@ -86,12 +86,18 @@ class ArticleParserTests(unittest.TestCase):
         self.assertEqual(parser.meta["description"], "A description")
 
     def test_flags_foreign_canonical_host_instead_of_trusting_it(self):
-        parser = EXTRACT.ArticleParser("https://kathmandupost.com/story")
-        parser.feed('<html><head><link rel="canonical" href="https://google.com/article"></head><body></body></html>')
-        parser.close()
-        source_host = "kathmandupost.com"
-        canonical_host = __import__("urllib.parse", fromlist=["urlparse"]).urlparse(parser.canonical).hostname
-        self.assertNotEqual(source_host, canonical_host)
+        status, matches = EXTRACT.canonical_identity(
+            "https://kathmandupost.com/story", "https://google.com/article"
+        )
+        self.assertEqual(status, "foreign_or_placeholder_host_review_required")
+        self.assertFalse(matches)
+
+    def test_accepts_same_publisher_canonical_host(self):
+        status, matches = EXTRACT.canonical_identity(
+            "https://kathmandupost.com/story", "https://www.kathmandupost.com/story"
+        )
+        self.assertEqual(status, "same_publisher_host")
+        self.assertTrue(matches)
 
     def test_reads_article_body_from_schema_org_json_ld(self):
         page = """<html><head>
