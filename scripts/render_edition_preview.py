@@ -29,6 +29,7 @@ blockquote{margin:18px 0;padding:15px 18px;border-left:4px solid #398866;backgro
 table{border-collapse:collapse;width:100%;margin:16px 0 22px;font:14px/1.5 Arial,sans-serif;display:block;overflow-x:auto}
 th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#edf3ef}
 .draft{background:#fff4dc;border:1px solid #e6c77e;color:#624b16;padding:14px 18px;border-radius:10px;font:14px/1.5 Arial,sans-serif}
+.source-text{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfb;border:1px solid var(--line);border-radius:10px;padding:18px;font:15px/1.85 Georgia,serif}
 .back{font:13px Arial,sans-serif;border-top:1px solid var(--line);padding-top:15px;margin-top:25px}
 footer{padding:0 18px 45px;color:var(--muted);font:13px/1.6 Arial,sans-serif}
 @media(max-width:600px){header{padding:32px 20px}main{padding:20px 10px}article,.toc,.intro{padding:19px}body{font-size:15px}}
@@ -111,7 +112,7 @@ def markdown_to_html(source: str) -> str:
     return "\n".join(out)
 
 
-def render(folder: Path) -> tuple[str, int, list[str]]:
+def render(folder: Path, gorkha_source_path: Path | None = None) -> tuple[str, int, list[str]]:
     gate_path = folder / "quality-gate.json"
     if not gate_path.is_file():
         raise ValueError("quality-gate.json is missing; refusing to render preview")
@@ -143,6 +144,29 @@ def render(folder: Path) -> tuple[str, int, list[str]]:
         articles.append("".join(body))
 
     excluded_note = f"<p>Automated quality gate excluded {len(failed)} analysis file(s). They are listed in the accompanying quality-gate report.</p>" if failed else ""
+    gorkha_appendix = ""
+    if gorkha_source_path and gorkha_source_path.is_file():
+        gorkha_report = json.loads(gorkha_source_path.read_text(encoding="utf-8"))
+        gorkha_articles = []
+        for source in gorkha_report.get("articles", []):
+            original_text = html.escape(source.get("text") or "")
+            source_title = html.escape(source.get("title") or "Gorkhapatra Loksewa material")
+            source_url = html.escape(source.get("url") or "", quote=True)
+            source_date = html.escape(source.get("published_date_nepali") or "")
+            gorkha_articles.append(
+                f'<section class="intro"><h2>{source_title}</h2>'
+                f'<p><strong>Original issue date:</strong> {source_date} · '
+                f'<a href="{source_url}" target="_blank" rel="noopener noreferrer">Open original Gorkhapatra page</a></p>'
+                f'<pre class="source-text">{original_text}</pre></section>'
+            )
+        if gorkha_articles:
+            gorkha_appendix = (
+                '<section class="intro"><div class="kicker">WEDNESDAY SPECIAL · ORIGINAL NEPALI SOURCE</div>'
+                '<h2>Gorkhapatra Loksewa — Original Material</h2>'
+                '<p>The following source text is preserved in Nepali as collected. It is not translated or rewritten.</p>'
+                + "".join(gorkha_articles) + '</section>'
+            )
+
     html_doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>{html.escape(date)} — Loksewa Daily Preview</title>
@@ -154,17 +178,18 @@ def render(folder: Path) -> tuple[str, int, list[str]]:
 <main><section class="intro"><div class="draft"><strong>UNPUBLISHED PREVIEW.</strong> Automated checks do not prove factual accuracy, completeness, legal correctness or historical-format compliance. Human review and explicit publication approval are still required.</div>
 <h2>How to use this preview</h2><p>Open the original article from each verified source link. Check facts, chronology, legal provisions, syllabus connections and the previous editions before approving publication.</p>{excluded_note}</section>
 <nav class="toc" id="contents"><h2>Contents · {len(docs)} articles</h2><ol>{"".join(nav)}</ol></nav>
-{"".join(articles)}</main><footer>Generated as a private GitHub Actions artifact. This preview is not deployed to GitHub Pages and is not published to Notion.</footer>
+{"".join(articles)}{gorkha_appendix}</main><footer>Generated as a private GitHub Actions artifact. This preview is not deployed to GitHub Pages and is not published to Notion.</footer>
 </body></html>"""
     return html_doc, len(docs), failed
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        print("Usage: render_edition_preview.py analysis-output/YYYY-MM-DD", file=sys.stderr)
+    if len(sys.argv) not in {2, 3}:
+        print("Usage: render_edition_preview.py analysis-output/YYYY-MM-DD [gorkhapatra-loksewa.json]", file=sys.stderr)
         return 2
     folder = Path(sys.argv[1])
-    document, count, failed = render(folder)
+    gorkha_path = Path(sys.argv[2]) if len(sys.argv) == 3 else None
+    document, count, failed = render(folder, gorkha_path)
     output = Path("preview-output") / f"{folder.name}.html"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(document, encoding="utf-8")
