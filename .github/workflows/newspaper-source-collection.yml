@@ -6,6 +6,7 @@ on:
   # deliberately narrow so ordinary code commits do not scrape the publishers.
   # Updating this workflow runs a fresh, non-publishing end-to-end source smoke test.
   # This confirms live publisher date cards and original article text after parser changes.
+  # Also validates the latest syllabus-candidate precision changes.
   push:
     branches: [main]
     paths:
