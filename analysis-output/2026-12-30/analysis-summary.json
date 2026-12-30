@@ -19,5 +19,6 @@
   ],
   "published": false,
   "notion_archived": false,
-  "note": "This is an in-progress production run. The six analyses are draft records, not publication approvals. Four directly relevant articles remain to be analysed."
+  "note": "In-progress editorial run: 27 candidates screened; 10 selected directly; 6 complete 14-section drafts submitted to the non-publishing quality gate; 4 selected stories remain to be analysed. Workflow will produce private Kathmandu Post and Wednesday Gorkhapatra previews and a truthful readiness report. Nothing is published by this workflow.",
+  "quality_workflow": ".github/workflows/newspaper-analysis-quality.yml"
 }
