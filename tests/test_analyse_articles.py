@@ -80,7 +80,7 @@ class AnalysisEligibilityTests(unittest.TestCase):
             "published_date_nepali": "१५ पुस २०८३",
             "article_page_header_date_nepali": "१५ पुस २०८३",
             "listing_http_status": 200, "http_status": 200,
-            "extraction_status": "extracted_candidate", "text": ("शब्द " * 200),
+            "extraction_status": "extracted_candidate", "text": ("शब्द " * 400),
         }
         prepared = MODULE.prepare_articles({"articles": []}, None, None, {"articles": [row]})[0]
         self.assertTrue(prepared["source_identity_verified"])
