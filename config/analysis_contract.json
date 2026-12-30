@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Loksewa Newspaper Article Analysis Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "article",
+    "sections",
+    "direct_syllabus_connections",
+    "supplementary_context",
+    "verification_log",
+    "blockers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "status": {
+      "enum": [
+        "ready_for_quality_review",
+        "blocked",
+        "no_direct_syllabus_match"
+      ]
+    },
+    "article": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headline",
+        "publisher",
+        "publication_date",
+        "original_url",
+        "source_identity_verified",
+        "full_text_accessed"
+      ],
+      "properties": {
+        "headline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publication_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "original_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "source_identity_verified": {
+          "type": "boolean"
+        },
+        "full_text_accessed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "title",
+          "content"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 14
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "direct_syllabus_connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "official_title",
+          "paper",
+          "section",
+          "why_relevant"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "official_title": {
+            "type": "string"
+          },
+          "paper": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "why_relevant": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "supplementary_context": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "why_useful"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "why_useful": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verification_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "url",
+          "access_status",
+          "supports"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "access_status": {
+            "type": "string"
+          },
+          "supports": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
