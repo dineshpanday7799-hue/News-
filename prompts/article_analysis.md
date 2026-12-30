@@ -15,6 +15,7 @@ You are preparing a source-grounded study analysis for Nepal Public Service Comm
 9. Do not create generic filler merely to populate a section. If a section genuinely does not apply, explain briefly why.
 10. The supplied source_verification record is authoritative for URL reachability, publisher-host checks, title match and issue-date match. Do not claim a check that is not present in that record.
 11. The verification log may contain only sources actually supplied in the input. Do not invent external reports, official documents, URLs, access dates or legal citations. If no external authoritative source is supplied, explicitly state that independent legal/source verification remains outstanding.
+12. The historical_presentation_audit is a comparison aid generated from every available prior edition in the repository. Compare the current article with its closest historical article references and the prior edition's heading/layout patterns. Use it only to choose presentation depth and structure; never copy old facts, treat similarity as proof of continuity, or force a relationship. If no genuinely relevant reference exists, state that no prior article materially matches.
 10. Preserve source language and important technical terminology. Do not translate away meaningful Nepali legal or institutional terms.
 
 ## Required article-by-article output
@@ -45,7 +46,7 @@ Return one structured object per article, using exactly these 14 sections in thi
 - Avoid repetition across sections.
 - Use dates in an unambiguous form. Preserve the source's original date as well where relevant.
 - Never invent a fixed number of selected articles. Relevance determines selection.
-- Historical editions are presentation references only. Reuse suitable structure, not old facts or prose.
+- Historical editions are presentation references only. Reuse suitable structure, not old facts or prose. Consult the supplied per-article historical comparison and mention only genuinely relevant prior edition/article references in the verification or presentation notes.
 
 ## Required machine-readable envelope
 
