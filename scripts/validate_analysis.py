@@ -55,8 +55,13 @@ def validate(document: dict, registry: dict) -> list[str]:
             errors.append("Ready status cannot contain blockers")
 
     sections = document.get("sections", [])
-    if not isinstance(sections, list) or len(sections) != 14:
-        errors.append("Exactly 14 sections are required")
+    if not isinstance(sections, list):
+        errors.append("sections must be an array")
+    elif document["status"] == "blocked":
+        if len(sections) not in {0, 14}:
+            errors.append("Blocked analysis may contain zero or 14 sections, not a partial set")
+    elif len(sections) != 14:
+        errors.append("Exactly 14 sections are required for a completed analysis")
     else:
         for index, (section, title) in enumerate(zip(sections, EXPECTED_TITLES), start=1):
             if section.get("number") != index:
