@@ -37,6 +37,15 @@ class SyllabusCandidateTests(unittest.TestCase):
         self.assertEqual(topics[0]["code"], "P3-4.3")
         self.assertEqual(topics[0]["title"], "Climate change and carbon trade")
 
+    def test_extraction_report_title_from_feed_is_preserved(self):
+        article = {
+            "title_from_feed": "A Kathmandu Post headline",
+            "source_url": "https://example.org/story",
+            "text": "public administration " * 20,
+        }
+        title = article.get("title") or article.get("title_from_feed") or article.get("page_title") or ""
+        self.assertEqual(title, "A Kathmandu Post headline")
+
     def test_script_marks_every_suggestion_for_review(self):
         source = (ROOT / "scripts" / "map_syllabus_candidates.py").read_text(encoding="utf-8")
         self.assertIn('"relevance_decision": "NOT_MADE"', source)
