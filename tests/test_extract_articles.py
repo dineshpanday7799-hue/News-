@@ -46,6 +46,18 @@ class ArticleParserTests(unittest.TestCase):
         self.assertIn("Readable paragraph after meta.", parser.blocks)
         self.assertEqual(parser.meta["description"], "A description")
 
+    def test_reads_article_body_from_schema_org_json_ld(self):
+        page = """<html><head>
+        <script type="application/ld+json">
+        {"@context":"https://schema.org","@type":"NewsArticle",
+         "headline":"Structured headline",
+         "articleBody":"The complete article body is provided in structured metadata.",
+         "datePublished":"2026-12-30"}
+        </script></head><body></body></html>"""
+        data = EXTRACT.structured_article_data(page)
+        self.assertEqual(data["headline"], "Structured headline")
+        self.assertIn("complete article body", data["articleBody"])
+
 
 class FeedParsingTests(unittest.TestCase):
     def test_parses_rss_and_namespaced_content_encoded_summary(self):
