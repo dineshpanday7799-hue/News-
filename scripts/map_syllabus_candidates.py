@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Generate transparent syllabus-topic candidates; never decide relevance.
+
+The registry is copied from the user's Notion Master Syllabus Map. This tool
+only ranks lexical overlaps for a human/AI reviewer. A keyword match is not
+evidence of a genuine syllabus connection and is never a publication decision.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+from collections import Counter
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("Asia/Kathmandu")
+STOP = {
+    "the", "and", "for", "with", "from", "that", "this", "into", "over", "under",
+    "about", "after", "before", "their", "there", "where", "when", "what", "which",
+    "while", "will", "would", "could", "should", "have", "has", "had", "been",
+    "being", "were", "was", "are", "is", "its", "not", "but", "than", "then",
+    "also", "such", "through", "between", "among", "within", "without", "across",
+    "नेपाल", "तथा", "र", "मा", "का", "की", "को", "ले", "बाट", "पछि", "अघि",
+    "एक", "यो", "यी", "त्यो", "ती", "गर्ने", "भएको", "गरेको", "सम्बन्धी",
+}
+TOKEN_RE = re.compile(r"[^\W_]{2,}", re.UNICODE)
+
+
+def tokens(value: str) -> set[str]:
+    return {x.casefold() for x in TOKEN_RE.findall(value or "") if x.casefold() not in STOP}
+
+
+def load_articles(path: Path) -> list[dict]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, dict) and isinstance(data.get("articles"), list):
+        return data["articles"]
+    if isinstance(data, dict):
+        rows = []
+        for source in data.get("sources", []):
+            for item in source.get("items", []):
+                rows.append({
+                    **item,
+                    "source_name": source.get("name"),
+                    "text": item.get("full_text") or item.get("content") or item.get("summary") or "",
+                    "extraction_status": "feed_summary_only",
+                })
+        return rows
+    raise ValueError(f"Unsupported input structure: {path}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--registry", type=Path, default=Path("config/syllabus_topics.json"))
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("inputs", nargs="+", type=Path)
+    args = parser.parse_args()
+
+    registry = json.loads(args.registry.read_text(encoding="utf-8"))
+    topics = registry.get("topics", [])
+    if not topics:
+        raise ValueError("Syllabus registry has no topics")
+
+    articles = []
+    for path in args.inputs:
+        if path.exists():
+            articles.extend(load_articles(path))
+    seen = set()
+    unique = []
+    for article in articles:
+        url = article.get("url") or article.get("source_url")
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        unique.append(article)
+
+    results = []
+    for article in unique:
+        title = article.get("title") or ""
+        body = article.get("text") or article.get("summary") or ""
+        article_tokens = tokens(title + " " + body)
+        title_tokens = tokens(title)
+        candidates = []
+        for topic in topics:
+            topic_tokens = tokens(topic.get("title", ""))
+            overlap = sorted(article_tokens & topic_tokens)
+            title_overlap = sorted(title_tokens & topic_tokens)
+            if not overlap:
+                continue
+            # Explainable lexical signal only; no semantic inference.
+            score = len(overlap) + 1.5 * len(title_overlap)
+            candidates.append({
+                "syllabus_code": topic["code"],
+                "official_title": topic["title"],
+                "paper": topic["paper"],
+                "section": topic["section"],
+                "matched_terms": overlap,
+                "headline_matched_terms": title_overlap,
+                "lexical_score": round(score, 2),
+                "review_required": True,
+            })
+        candidates.sort(key=lambda x: (-x["lexical_score"], x["syllabus_code"]))
+        results.append({
+            "headline": title,
+            "source": article.get("source_name") or article.get("source"),
+            "publication_date": article.get("published_nepal_date") or article.get("published_date_nepali"),
+            "article_url": article.get("source_url") or article.get("url"),
+            "canonical_url": article.get("canonical_url"),
+            "extraction_status": article.get("status") or article.get("extraction_status") or "unknown",
+            "text_characters": len(body),
+            "candidate_topics": candidates[:12],
+            "candidate_count_before_limit": len(candidates),
+            "relevance_decision": "NOT_MADE",
+            "review_note": "Lexical overlap is only a discovery aid. Reviewer must read the article and reject forced or superficial mappings.",
+        })
+
+    report = {
+        "schema_version": 1,
+        "stage": "syllabus_candidate_discovery_only",
+        "created_at_nepal": dt.datetime.now(TZ).isoformat(),
+        "registry_source": registry.get("source"),
+        "registry_distinct_code_count": registry.get("distinct_code_count"),
+        "article_count": len(results),
+        "articles": results,
+        "limitations": [
+            "No article is classified as relevant or irrelevant by this script.",
+            "Lexical overlap misses synonyms and can surface false matches.",
+            "The article must be read and the proposed syllabus connection justified in plain language.",
+            "Candidate topic titles and codes come from the exact Notion-derived registry snapshot.",
+            "No article is published or written to Notion by this stage.",
+        ],
+    }
+    output = args.output or Path("collection-output") / f"syllabus-candidates-{dt.datetime.now(TZ).date().isoformat()}.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({
+        "report": str(output),
+        "article_count": len(results),
+        "articles_with_candidates": sum(bool(x["candidate_topics"]) for x in results),
+        "total_candidate_links": sum(len(x["candidate_topics"]) for x in results),
+        "relevance_decisions_made": 0,
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    main()
