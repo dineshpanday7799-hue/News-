@@ -11,6 +11,7 @@ import argparse
 import datetime as dt
 import json
 import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -25,11 +26,24 @@ STOP = {
     "नेपाल", "तथा", "र", "मा", "का", "की", "को", "ले", "बाट", "पछि", "अघि",
     "एक", "यो", "यी", "त्यो", "ती", "गर्ने", "भएको", "गरेको", "सम्बन्धी",
 }
-TOKEN_RE = re.compile(r"[^\W_]{2,}", re.UNICODE)
-
-
 def tokens(value: str) -> set[str]:
-    return {x.casefold() for x in TOKEN_RE.findall(value or "") if x.casefold() not in STOP}
+    """Tokenize Unicode letters, numbers and combining marks (including Devanagari)."""
+    found = []
+    current = []
+    for char in value or "":
+        category = unicodedata.category(char)
+        if category[0] in {"L", "N", "M"}:
+            current.append(char)
+        elif current:
+            token = "".join(current).casefold()
+            if len(token) >= 2 and token not in STOP:
+                found.append(token)
+            current = []
+    if current:
+        token = "".join(current).casefold()
+        if len(token) >= 2 and token not in STOP:
+            found.append(token)
+    return set(found)
 
 
 def load_articles(path: Path) -> list[dict]:
