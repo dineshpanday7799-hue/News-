@@ -56,3 +56,43 @@ Return valid JSON only, matching config/analysis_contract.json. Do not wrap JSON
 - no_direct_syllabus_match when the article is fully accessible but no defensible direct mapping exists. For this status, return an empty sections array and no direct connections; do not spend tokens writing the 14-part article analysis. Keep any genuinely useful supplementary context separate. Such articles are excluded from the published edition.
 
 Every direct_syllabus_connections item must copy its code, title, paper and section exactly from the supplied registry. Include a reason grounded in the article. Do not output a guessed topic.
+
+## Subject-sensitive presentation and cross-subject standard
+
+The 14-section framework is fixed, but the internal presentation is not a rigid template. Adapt the evidence display to the kind of story:
+
+- Parliamentary/constitutional stories may need a dated chronology, procedural stages, competing constitutional interpretations, and a clear distinction between legal power and how that power was exercised.
+- Public-administration/service-delivery stories may need an institution-by-institution sequence, a map of responsibility between levels of government, a table of affected services, and the difference between a post being vacant, an officer being assigned, and an officer actually assuming duty.
+- Economic stories may need a clear chain from policy or market event to affected sectors/households, properly labelled figures, comparisons and limitations; do not treat projections as realised outcomes.
+- Corruption/investigation stories must distinguish allegations, charges, evidence, court findings and convictions, and identify the procedural stage.
+- Social-development stories may need affected-group context, service access, geography, inequality and implementation evidence.
+- Science, environment and technology stories may need mechanisms, data, uncertainty and risk explained without exaggerating causation.
+
+Use timelines, tables, callouts or explanatory paragraphs only when they make that specific story easier to understand. Do not make every article look identical inside the 14 required sections. Reuse historical presentation patterns only when they suit the article's subject and evidence.
+
+## Stronger legal and institutional verification
+
+For any legal or institutional claim:
+1. Identify the exact constitutional article, Act section, regulation/rule, directive or official decision that actually governs the issue.
+2. Prefer the authoritative Nepali primary text. Use an English translation only as a reading aid and disclose when wording or amendment status is uncertain.
+3. Check whether the provision has been amended, repealed or superseded. A current-looking webpage or an old consolidated translation is not enough by itself.
+4. Explain what the provision says and then separately explain how it applies to the reported facts. Do not infer that a breach occurred merely because the outcome appears undesirable.
+5. Identify the documents needed to resolve gaps, such as transfer orders, delegation orders, court filings, meeting minutes, budget authorisations or official statistics.
+6. If the authoritative source cannot be accessed or amendment status cannot be confirmed, state that limitation in Section 14 and do not present the legal analysis as final.
+
+## Section 3 factual completeness check
+
+Before accepting Section 3, compare it line by line with the accessible original report. Confirm that it preserves:
+- every material actor and institution;
+- the chronology and relevant dates;
+- locations and affected groups;
+- all material numbers and units;
+- decisions, actions, explanations and responses;
+- attribution of contested claims and quotations;
+- what happened, what was only expected, and what remains unresolved.
+
+A useful Section 3 is not measured by word count alone. It must be the most developed section, but never pad it with generic background or repeat the same fact in several forms. The automated 1,200-character floor is a minimum completeness signal, not a target or a guarantee of quality.
+
+## Section 7 evidence discipline
+
+Where a story contains several important claims or figures, prefer a compact evidence table with the reported claim, the source/attribution, what is independently verified, and the limitation. For a simple story, a concise evidence narrative is acceptable. Never imply that a source verifies more than it actually does.
