@@ -43,16 +43,18 @@ class GorkhapatraListingTests(unittest.TestCase):
         self.assertEqual([x["url"] for x in selected], ["https://gorkhapatraonline.com/news/1"])
         self.assertEqual(excluded, 2)
 
-    def test_listing_card_dates_attach_to_the_correct_article_only(self):
+    def test_listing_card_dates_attach_when_printed_before_article_title(self):
         parser = MODULE.ListingParser()
         parser.feed("""
         <div class="card">
-          <a href="/news/234444">नयाँ वस्तुगत प्रश्नोत्तर</a>
+          <a href="/news/234444"><img alt="article image"></a>
           <span>गोरखापत्र अनलाइन</span><time>१५ पुस २०८३, बुधबार</time>
+          <a href="/news/234444">नयाँ वस्तुगत प्रश्नोत्तर</a>
         </div>
         <div class="card">
-          <a href="/news/233678">पुरानो वस्तुगत प्रश्नोत्तर</a>
+          <a href="/news/233678"><img alt="article image"></a>
           <span>गोरखापत्र अनलाइन</span><time>८ पुस २०८३, बुधबार</time>
+          <a href="/news/233678">पुरानो वस्तुगत प्रश्नोत्तर</a>
         </div>
         """)
         self.assertEqual(len(parser.links), 2)
