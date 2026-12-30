@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""Collect recent newspaper feed entries into a dated, auditable JSON report.
+
+This stage discovers articles only. It does not select Loksewa relevance,
+download full article text, call an AI model, modify editions, or publish.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import email.utils
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("Asia/Kathmandu")
+SOURCES = [
+    {
+        "name": "The Kathmandu Post",
+        "url": "https://kathmandupost.com/rss",
+        "required_daily": True,
+        "schedule": "daily",
+    },
+    {
+        "name": "Gorkhapatra Online",
+        "url": "https://gorkhapatraonline.com/rss",
+        "required_daily": False,
+        "schedule": "Wednesdays only",
+    },
+]
+OUT = Path("collection-output")
+MAX_BYTES = 8 * 1024 * 1024
+MAX_ITEMS = 150
+
+
+def local_date(value: str | None) -> str | None:
+    if not value:
+        return None
+    try:
+        parsed = email.utils.parsedate_to_datetime(value)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(TZ).date().isoformat()
+    except (TypeError, ValueError, OverflowError):
+        try:
+            parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=dt.timezone.utc)
+            return parsed.astimezone(TZ).date().isoformat()
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+
+def child_text(element: ET.Element, names: tuple[str, ...]) -> str | None:
+    for child in list(element):
+        tag = child.tag.rsplit("}", 1)[-1].lower()
+        if tag in names:
+            value = "".join(child.itertext()).strip()
+            if value:
+                return value
+    return None
+
+
+def parse_feed(data: bytes) -> list[dict]:
+    root = ET.fromstring(data)
+    entries: list[ET.Element] = []
+    if root.tag.rsplit("}", 1)[-1].lower() == "feed":
+        entries = [e for e in list(root) if e.tag.rsplit("}", 1)[-1].lower() == "entry"]
+    else:
+        for node in root.iter():
+            if node.tag.rsplit("}", 1)[-1].lower() == "item":
+                entries.append(node)
+
+    output = []
+    for item in entries[:MAX_ITEMS]:
+        title = child_text(item, ("title",))
+        link = child_text(item, ("link",))
+        if not link:
+            for child in list(item):
+                if child.tag.rsplit("}", 1)[-1].lower() == "link":
+                    href = child.attrib.get("href")
+                    rel = child.attrib.get("rel", "alternate")
+                    if href and rel == "alternate":
+                        link = href
+                        break
+        published = child_text(item, ("pubdate", "published", "updated", "date"))
+        summary = child_text(item, ("description", "summary", "encoded", "content"))
+        if title and link:
+            output.append({
+                "title": title,
+                "url": link,
+                "published_raw": published,
+                "published_nepal_date": local_date(published),
+                "summary": summary,
+            })
+    return output
+
+
+def fetch_source(source: dict, today: dt.date, is_wednesday: bool) -> dict:
+    result = {
+        "name": source["name"],
+        "feed_url": source["url"],
+        "required_today": source["required_daily"] or (
+            source["name"] == "Gorkhapatra Online" and is_wednesday
+        ),
+        "status": "not_scheduled",
+        "http_status": None,
+        "item_count": 0,
+        "items": [],
+        "error": None,
+    }
+    if source["name"] == "Gorkhapatra Online" and not is_wednesday:
+        return result
+
+    request = urllib.request.Request(
+        source["url"],
+        headers={
+            "User-Agent": "LoksewaNewspaperCollector/1.0 (+https://github.com/dineshpanday7799-hue/News-)",
+            "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            result["http_status"] = response.status
+            data = response.read(MAX_BYTES + 1)
+        if len(data) > MAX_BYTES:
+            raise ValueError(f"Feed exceeded {MAX_BYTES} byte safety limit")
+        items = parse_feed(data)
+        if not items:
+            raise ValueError("Feed returned no parseable entries with both title and original link")
+        result["items"] = items
+        result["item_count"] = len(items)
+        result["today_item_count"] = sum(
+            1 for item in items if item["published_nepal_date"] == today.isoformat()
+        )
+        result["status"] = "ok"
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError, ET.ParseError) as exc:
+        result["status"] = "error"
+        result["error"] = f"{type(exc).__name__}: {exc}"
+    return result
+
+
+def main() -> int:
+    now = dt.datetime.now(TZ)
+    today = now.date()
+    is_wednesday = today.weekday() == 2
+    OUT.mkdir(parents=True, exist_ok=True)
+
+    sources = [fetch_source(source, today, is_wednesday) for source in SOURCES]
+    required_failures = [
+        source["name"] for source in sources
+        if source["required_today"] and source["status"] != "ok"
+    ]
+    report = {
+        "schema_version": 1,
+        "stage": "source_collection_only",
+        "run_date_nepal": today.isoformat(),
+        "collected_at_nepal": now.isoformat(),
+        "timezone": "Asia/Kathmandu",
+        "weekday": today.strftime("%A"),
+        "gorkhapatra_scheduled_today": is_wednesday,
+        "overall_status": "passed" if not required_failures else "failed",
+        "required_source_failures": required_failures,
+        "sources": sources,
+        "limitations": [
+            "RSS discovery only; not a page-by-page newspaper/e-paper audit.",
+            "Feed entries are candidates, not Loksewa relevance decisions.",
+            "Full article text, facts, original-link reachability, and syllabus mapping are not verified at this stage.",
+            "No AI analysis, Notion update, GitHub Pages deployment, or edition publication occurs.",
+        ],
+    }
+    path = OUT / f"collection-{today.isoformat()}.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    summary = Path(os.environ.get("GITHUB_STEP_SUMMARY", "collection-output/summary.md"))
+    lines = [
+        f"# Newspaper source collection — {today.isoformat()}",
+        "",
+        f"**Overall status:** {report['overall_status']}",
+        f"**Nepal time:** {now.isoformat()}",
+        f"**Gorkhapatra scheduled:** {'Yes' if is_wednesday else 'No'}",
+        "",
+        "| Source | Status | Items found | Published today (Nepal date) |",
+        "|---|---:|---:|---:|",
+    ]
+    for source in sources:
+        lines.append(
+            f"| {source['name']} | {source['status']} | {source['item_count']} | "
+            f"{source.get('today_item_count', '—')} |"
+        )
+    if required_failures:
+        lines += ["", "**Required source failures:** " + ", ".join(required_failures)]
+    lines += ["", "**Scope:** Collection only. No article selection, analysis, or publishing."]
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    summary.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "report": str(path),
+        "overall_status": report["overall_status"],
+        "required_source_failures": required_failures,
+        "source_counts": {s["name"]: s["item_count"] for s in sources},
+    }, ensure_ascii=False, indent=2))
+    return 1 if required_failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
