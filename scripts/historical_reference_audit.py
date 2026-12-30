@@ -116,7 +116,6 @@ def load_historical_editions(root: Path) -> tuple[list[dict], list[dict]]:
         parser.feed(path.read_text(encoding="utf-8", errors="replace"))
         date_match = re.search(r"\d{4}-\d{2}-\d{2}", path.stem)
         date_label = date_match.group(0) if date_match else path.stem
-        date_label = date_match.group(0) if date_match else path.stem
         edition_summaries.append({
             "file": str(path),
             "edition": date_label,
