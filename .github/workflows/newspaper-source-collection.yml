@@ -9,6 +9,7 @@ on:
   # Also validates the latest syllabus-candidate precision changes.
   # Verifies that each Gorkhapatra listing-card date reaches the issue filter.
   # Verifies source identity independently of misleading foreign canonical tags.
+  # Audits merged Kathmandu Post and Wednesday Gorkhapatra source evidence before any AI call.
   push:
     branches: [main]
     paths:
@@ -84,9 +85,20 @@ jobs:
               "collection-output/extraction-$DATE_NEPA.json"
           fi
 
+      - name: Audit merged article evidence before AI
+        id: input_audit
+        if: steps.extraction.outcome == 'success' && steps.syllabus_candidates.outcome == 'success'
+        run: |
+          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
+          ARGS=("collection-output/extraction-$DATE_NEPA.json")
+          [ -f "collection-output/link-check-$DATE_NEPA.json" ] && ARGS+=("collection-output/link-check-$DATE_NEPA.json")
+          [ -f "collection-output/syllabus-candidates-$DATE_NEPA.json" ] && ARGS+=("collection-output/syllabus-candidates-$DATE_NEPA.json")
+          [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=("collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
+          python3 scripts/audit_analysis_inputs.py "${ARGS[@]}"
+
       - name: Run non-publishing AI article analysis
         id: analysis
-        if: vars.ENABLE_AI_ANALYSIS == 'true'
+        if: vars.ENABLE_AI_ANALYSIS == 'true' && steps.input_audit.outcome == 'success'
         continue-on-error: true
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -162,6 +174,10 @@ jobs:
           fi
           if [ "${{ steps.syllabus_candidates.outcome }}" != "success" ]; then
             echo "Syllabus candidate discovery failed; inspect the saved artifact."
+            exit 1
+          fi
+          if [ "${{ steps.input_audit.outcome }}" != "success" ]; then
+            echo "Pre-AI source evidence audit failed; no AI analysis may run."
             exit 1
           fi
           if [ "${{ steps.gorkhapatra_loksewa.outcome }}" = "failure" ]; then
