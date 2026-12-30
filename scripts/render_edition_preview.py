@@ -144,29 +144,6 @@ def render(folder: Path, gorkha_source_path: Path | None = None, historical_path
         articles.append("".join(body))
 
     excluded_note = f"<p>Automated quality gate excluded {len(failed)} analysis file(s). They are listed in the accompanying quality-gate report.</p>" if failed else ""
-    gorkha_appendix = ""
-    if gorkha_source_path and gorkha_source_path.is_file():
-        gorkha_report = json.loads(gorkha_source_path.read_text(encoding="utf-8"))
-        gorkha_articles = []
-        for source in gorkha_report.get("articles", []):
-            original_text = html.escape(source.get("text") or "")
-            source_title = html.escape(source.get("title") or "Gorkhapatra Loksewa material")
-            source_url = html.escape(source.get("url") or "", quote=True)
-            source_date = html.escape(source.get("published_date_nepali") or "")
-            gorkha_articles.append(
-                f'<section class="intro"><h2>{source_title}</h2>'
-                f'<p><strong>Original issue date:</strong> {source_date} · '
-                f'<a href="{source_url}" target="_blank" rel="noopener noreferrer">Open original Gorkhapatra page</a></p>'
-                f'<pre class="source-text">{original_text}</pre></section>'
-            )
-        if gorkha_articles:
-            gorkha_appendix = (
-                '<section class="intro"><div class="kicker">WEDNESDAY SPECIAL · ORIGINAL NEPALI SOURCE</div>'
-                '<h2>Gorkhapatra Loksewa — Original Material</h2>'
-                '<p>The following source text is preserved in Nepali as collected. It is not translated or rewritten.</p>'
-                + "".join(gorkha_articles) + '</section>'
-            )
-
     historical_appendix = ""
     if historical_path and historical_path.is_file():
         history_report = json.loads(historical_path.read_text(encoding="utf-8"))
@@ -208,9 +185,57 @@ def render(folder: Path, gorkha_source_path: Path | None = None, historical_path
 <main><section class="intro"><div class="draft"><strong>UNPUBLISHED PREVIEW.</strong> Automated checks do not prove factual accuracy, completeness, legal correctness or historical-format compliance. Human review and explicit publication approval are still required.</div>
 <h2>How to use this preview</h2><p>Open the original article from each verified source link. Check facts, chronology, legal provisions, syllabus connections and the previous editions before approving publication.</p>{excluded_note}</section>
 <nav class="toc" id="contents"><h2>Contents · {len(docs)} articles</h2><ol>{"".join(nav)}</ol></nav>
-{"".join(articles)}{historical_appendix}{gorkha_appendix}</main><footer>Generated as a private GitHub Actions artifact. This preview is not deployed to GitHub Pages and is not published to Notion.</footer>
+{"".join(articles)}{historical_appendix}</main><footer>Generated as a private GitHub Actions artifact. This preview is not deployed to GitHub Pages and is not published to Notion.</footer>
 </body></html>"""
     return html_doc, len(docs), failed
+
+
+def render_gorkhapatra_special(source_path: Path, output_path: Path) -> int:
+    report = json.loads(source_path.read_text(encoding="utf-8"))
+    exam_items = [
+        item for item in report.get("articles", [])
+        if any(kind in (item.get("material_type") or "").casefold() for kind in ("objective", "subjective"))
+    ]
+    if not exam_items:
+        return 0
+    sections = []
+    for index, item in enumerate(exam_items, 1):
+        title = html.escape(item.get("title") or item.get("page_title") or "Gorkhapatra Loksewa material")
+        url = html.escape(item.get("url") or "", quote=True)
+        issue_date = html.escape(item.get("published_date_nepali") or "")
+        source_text = html.escape(item.get("text") or "")
+        material_type = html.escape(item.get("material_type") or "Loksewa material")
+        sections.append(
+            f'<section class="intro"><div class="kicker">{material_type.upper()}</div>'
+            f'<h2>{index}. {title}</h2>'
+            f'<p><strong>Issue date:</strong> {issue_date} · '
+            f'<a href="{url}" target="_blank" rel="noopener noreferrer">Original Gorkhapatra page</a></p>'
+            f'<pre class="source-text">{source_text}</pre></section>'
+        )
+    nepali_date = html.escape(report.get("issue_date_anchor_nepali") or exam_items[0].get("published_date_nepali") or "")
+    document = f"""<!doctype html>
+<html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>{nepali_date} — गोरखापत्र लोकसेवा विशेष</title>
+<style>
+:root{{--ink:#18231f;--muted:#63716b;--green:#155b43;--line:#e2e9e5;--bg:#f3f6f4;--soft:#edf5f0}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 Georgia,serif}}
+header{{background:linear-gradient(135deg,#123e31,#1e6a4c);color:white;padding:42px 22px}}
+.hero,main,footer{{max-width:920px;margin:auto}}h1{{font:700 clamp(30px,5vw,48px)/1.12 Arial,sans-serif;margin:14px 0}}
+.kicker{{font:700 12px Arial,sans-serif;letter-spacing:.13em;color:#d8eee2}}.subtitle{{font:16px/1.6 Arial,sans-serif;color:#e1eee7}}
+main{{padding:24px 16px}}.intro{{background:white;border:1px solid var(--line);border-radius:15px;padding:clamp(20px,4vw,32px);margin:0 0 18px;box-shadow:0 5px 22px #183d2b08}}
+h2{{font:700 22px Arial,sans-serif;color:#1d3f31;margin:0 0 12px}}p{{margin:0 0 14px}}a{{color:#176548;text-underline-offset:3px;font-weight:700}}
+.source-text{{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfb;border:1px solid var(--line);border-radius:10px;padding:18px;font:15px/1.85 Georgia,serif}}
+footer{{padding:0 18px 40px;color:var(--muted);font:13px Arial,sans-serif}}
+@media(max-width:600px){{header{{padding:30px 18px}}main{{padding:18px 10px}}}}
+</style></head><body>
+<header><div class="hero"><div class="kicker">GORKHAPATRA · WEDNESDAY · LOKSEWA PREPARATION</div>
+<h1>गोरखापत्र लोकसेवा विशेष</h1><div class="subtitle">{nepali_date}</div></div></header>
+<main><section class="intro"><p>यस पृष्ठमा गोरखापत्रको लोकसेवा तयारीका वस्तुगत तथा विषयगत सामग्री मात्र मूल नेपाली स्वरूपमा राखिएको छ।</p></section>
+{"".join(sections)}</main><footer>Original Nepali source text preserved. Open each source link to verify the published original.</footer>
+</body></html>"""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(document, encoding="utf-8")
+    return len(exam_items)
 
 
 def main() -> int:
@@ -224,7 +249,21 @@ def main() -> int:
     output = Path("preview-output") / f"{folder.name}.html"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(document, encoding="utf-8")
-    print(json.dumps({"preview": str(output), "included_articles": count, "excluded_files": len(failed), "published": False}, ensure_ascii=False))
+    special_count = 0
+    special_output = None
+    if gorkha_path and gorkha_path.is_file():
+        special_output = Path("preview-output") / "specials" / f"gorkhapatra-loksewa-{folder.name}.html"
+        special_count = render_gorkhapatra_special(gorkha_path, special_output)
+        if special_count == 0:
+            special_output = None
+    print(json.dumps({
+        "preview": str(output),
+        "included_articles": count,
+        "excluded_files": len(failed),
+        "gorkhapatra_special_material_count": special_count,
+        "gorkhapatra_special_preview": str(special_output) if special_output else None,
+        "published": False,
+    }, ensure_ascii=False))
     return 0
 
 
