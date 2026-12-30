@@ -132,7 +132,7 @@ def main() -> int:
     report = assess(args.analysis_folder, args.gorkhapatra, args.historical, args.preview)
     output = args.analysis_folder / "publication-readiness.json"
     args.analysis_folder.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: report[k] for k in (
         "edition_date", "quality_passed_articles", "decision", "publication_authorized",
         "github_pages_published", "notion_published", "blockers"
