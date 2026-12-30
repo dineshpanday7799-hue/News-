@@ -8,6 +8,7 @@ on:
       - "archive/**"
       - "editions/**"
       - "specials/**"
+      - "benchmarks/**"
       - "loksewa-daily-edition*.html"
       - ".nojekyll"
       - ".github/workflows/deploy-pages.yml"
