@@ -100,6 +100,32 @@ jobs:
           [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=("collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
           python3 scripts/audit_analysis_inputs.py "${ARGS[@]}"
 
+      - name: Enforce deduplication and exam-material separation
+        id: source_register_integrity
+        if: steps.input_audit.outcome == 'success'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("collection-output/analysis-input-audit.json").read_text(encoding="utf-8"))
+          rows = report.get("results", [])
+          urls = [row.get("original_url") for row in rows if row.get("original_url")]
+          if len(urls) != len(set(urls)):
+              raise SystemExit("Duplicate original article URLs remain in the analysis input.")
+          forbidden = {"gorkhapatra_loksewa_objective", "gorkhapatra_loksewa_subjective"}
+          if any(row.get("source_kind") in forbidden for row in rows):
+              raise SystemExit("Gorkhapatra objective/subjective question material entered news analysis.")
+          if report.get("unique_original_url_count") != len(urls):
+              raise SystemExit("The unique-URL audit count does not match the analysis input.")
+          print(json.dumps({
+              "analysis_articles": len(rows),
+              "unique_original_urls": len(urls),
+              "duplicate_feed_merges": report.get("duplicate_feed_merge_count", 0),
+              "exam_materials_excluded": report.get("exam_materials_excluded_from_analysis", 0),
+              "status": "passed",
+          }, ensure_ascii=False))
+          PY
+
       - name: Compare every article with historical editions
         id: historical_audit
         if: steps.extraction.outcome == 'success' && steps.input_audit.outcome == 'success'
@@ -194,6 +220,10 @@ jobs:
           fi
           if [ "${{ steps.input_audit.outcome }}" != "success" ]; then
             echo "Pre-AI source evidence audit failed; no AI analysis may run."
+            exit 1
+          fi
+          if [ "${{ steps.source_register_integrity.outcome }}" != "success" ]; then
+            echo "Source deduplication or exam-material separation failed; no AI analysis may run."
             exit 1
           fi
           if [ "${{ steps.historical_audit.outcome }}" != "success" ]; then
