@@ -27,7 +27,7 @@ def inspect(document: dict, registry: dict) -> list[str]:
     if len(key) < 1200:
         issues.append("key_developments_section_below_1200_characters")
     terminology = sections[4].get("content", "")
-    has_inline_definition = bool(re.search(r"\\*\\*[^*]+\\*\\*\\s*\\*\\([^*]{3,}\\)\\*", terminology))
+    has_inline_definition = bool(re.search(r"\*\*[^*]+\*\*\s*\*\([^*]{3,}\)\*", terminology))
     if not has_inline_definition and not re.search(r"no (?:specialised|specialized|technical) terms", terminology, re.I):
         issues.append("section_5_missing_immediate_italicised_bracket_definitions")
     mapping = sections[10].get("content", "")
