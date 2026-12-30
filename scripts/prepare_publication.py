@@ -12,7 +12,7 @@ def prepare(main_preview: Path, special_preview: Path, date: str, root: Path) ->
     main = main_preview.read_text(encoding="utf-8")
     special = special_preview.read_text(encoding="utf-8")
 
-    article_count = len(re.findall(r'<article id="a\\d+"', main))
+    article_count = len(re.findall(r'<article id="a\d+"', main))
     if article_count < 1:
         raise ValueError("Main preview contains no rendered article cards")
     if "UNPUBLISHED PREVIEW" not in main or "NOT PUBLISHED" not in main:
