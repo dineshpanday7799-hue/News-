@@ -93,7 +93,11 @@ jobs:
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
         run: |
           DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
-          python3 scripts/analyse_articles.py "collection-output/extraction-$DATE_NEPA.json"
+          ARGS=("collection-output/extraction-$DATE_NEPA.json")
+          [ -f "collection-output/link-check-$DATE_NEPA.json" ] && ARGS+=("collection-output/link-check-$DATE_NEPA.json")
+          [ -f "collection-output/syllabus-candidates-$DATE_NEPA.json" ] && ARGS+=("collection-output/syllabus-candidates-$DATE_NEPA.json")
+          [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=("collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
+          python3 scripts/analyse_articles.py "${ARGS[@]}"
 
       - name: Run non-publishing analysis quality gate
         id: quality_gate
