@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "Gorkhapatra Online",
+    "title": "लोक सेवा तयारी सामग्री : वस्तुगत प्रश्नोत्तर",
+    "date_bs": "१५ पुस २०८३",
+    "url": "https://gorkhapatraonline.com/news/234444"
+  },
+  "objective_question_count": 20,
+  "verification_summary": {
+    "verified": 9,
+    "corroborated_not_primary": 2,
+    "partially_verified": 4,
+    "unverified_or_pending": 3,
+    "correction_required": 1,
+    "verified_with_scope_note": 1
+  },
+  "items": [
+    {
+      "question_number": 1,
+      "publisher_answer": "युनिफिल",
+      "verification_status": "verified_with_scope_note",
+      "editorial_note": "UN Security Council Resolution 2790 (2025) set 31 December 2026 as the final mandate end and required an orderly drawdown/withdrawal within one year; Resolution 2844 (2026) reaffirmed it. The answer UNIFIL is correct. Nepal's first five-observer deployment in 1958 and current troop count were not separately checked.",
+      "best_source_url": "https://mandates.un.org/mandate/S/RES/2790%282025%29"
+    },
+    {
+      "question_number": 2,
+      "publisher_answer": "क्याथरिन पोलार्ड (गुयाना)",
+      "verification_status": "verified_terminology_correction",
+      "editorial_note": "The General Assembly appointed Catherine Pollard for 1 January–28 February 2027 after Security Council Resolution 2846 (2026). The UN's official designation is 'Caretaker Secretary-General', not simply 'interim Secretary-General'. The 37 years of UN service is consistent with joining in 1989; age 66 was not independently verified.",
+      "best_source_url": "https://www.un.org/en/sg-selection-and-appointment"
+    },
+    {
+      "question_number": 3,
+      "publisher_answer": "विसं २०८३ पुस ११ (९१ वर्ष)",
+      "verification_status": "verified",
+      "editorial_note": "The Kathmandu Post and Kantipur confirm Shankar Nath Rimal died on 26 December 2026, aged 91, and standardised the flag's geometric design in 1962. Constitution Article 8 and Schedule 1 specify the flag's construction.",
+      "best_source_url": "https://kathmandupost.com/national/2026/12/26/shankar-nath-rimal-engineer-who-standardised-nepal-s-national-flag-dies-at-91"
+    },
+    {
+      "question_number": 4,
+      "publisher_answer": "समृद्धिकली",
+      "verification_status": "verified",
+      "editorial_note": "Gorkhapatra's separate event report confirms Samriddhikali won the 20th Chitwan Elephant and Tourism Festival beauty contest; Selfiekali was second and Pujakali third.",
+      "best_source_url": "https://gorkhapatraonline.com/index.php/news/234218"
+    },
+    {
+      "question_number": 5,
+      "publisher_answer": "विसं २०८३ पुस ७",
+      "verification_status": "corroborated_not_primary",
+      "editorial_note": "Kantipur and Setopati report that the Cabinet decided on 7 Poush 2083 to abolish the Railway Department and transfer its functions to Nepal Railway Board, citing the information/communication minister. The Cabinet minute or official notice was not retrieved.",
+      "best_source_url": "https://ekantipur.com/news/2026/12/22/cabinet-meeting-decides-to-abolish-railway-department-08-37.html"
+    },
+    {
+      "question_number": 6,
+      "publisher_answer": "कृष्णहरि बाँस्कोटा",
+      "verification_status": "corroborated_not_primary",
+      "editorial_note": "A contemporaneous report confirms former secretary and former Chief Information Commissioner Krishna Hari Baskota received the Bhairav Sadachar National Award 2083. The award organiser's own notice was not retrieved.",
+      "best_source_url": "https://patrukar.com/en/news/former-secretary-krishna-hari-baskota-receives-bhairav-sadachar-national-award"
+    },
+    {
+      "question_number": 7,
+      "publisher_answer": "भेनेजुएला",
+      "verification_status": "verified",
+      "editorial_note": "Guinness World Records confirms 13,919 participants achieved the largest marching band record in Caracas on 29 November 2026.",
+      "best_source_url": "https://www.guinnessworldrecords.com/world-records/69645-largest-marching-band"
+    },
+    {
+      "question_number": 8,
+      "publisher_answer": "प्रजातान्त्रिक गणतन्त्र कङ्गो",
+      "verification_status": "partially_verified_statistic_needs_latest_bulletin",
+      "editorial_note": "The country answer is correct. WHO Africa's report with data as of 13 December 2026 recorded 6,289 confirmed deaths in the DRC outbreak, below the question's 'more than 6,500' premise. A later December bulletin may have crossed that threshold, but it was not retrieved. Do not memorise the 6,500+ figure until the latest WHO report is checked.",
+      "best_source_url": "https://www.afro.who.int/countries/democratic-republic-of-congo/publication/who-afro-situation-report-ebola-virus-disease-outbreak-drc-kenya-nigeria-06-31"
+    },
+    {
+      "question_number": 9,
+      "publisher_answer": "२०.२७ प्रतिशत (ग्रामीण २४.६६%, सहरी १८.३४%)",
+      "verification_status": "verified",
+      "editorial_note": "The National Statistics Office's Nepal Living Standards Survey IV (2022/23) reports exactly these national, rural and urban poverty headcount rates.",
+      "best_source_url": "https://data.nsonepal.gov.np/dataset/b6c3c19b-4b15-44bf-8653-1571e76dad14/resource/46e9357a-143c-4a70-98c9-c7a29aba7b70/download/nepal-living-standard-survey.pdf"
+    },
+    {
+      "question_number": 10,
+      "publisher_answer": "२ लाख १० हजार ७९० सार्वजनिक सवारीसाधन",
+      "verification_status": "verified",
+      "editorial_note": "The National Statistics Office published the Nepal Land Transport Survey 2025/26 on 7 Poush 2083. The 210,790 vehicle count and 421,775 persons engaged are corroborated by the official report listing and multiple contemporaneous reports. Primary PDF tables should be attached when available.",
+      "best_source_url": "https://nsonepal.gov.np/content/13543/report-of-the-nepal-land-transport-survey-/"
+    },
+    {
+      "question_number": 11,
+      "publisher_answer": "रवीन्द्रनाथ टैगोर",
+      "verification_status": "unverified_attribution",
+      "editorial_note": "The quote's attribution to Rabindranath Tagore was not traced to a primary Tagore text or authoritative collection. Keep the quotation out of memorised factual notes until the original source is identified.",
+      "best_source_url": "https://www.gorkhapatraonline.com/news/234444"
+    },
+    {
+      "question_number": 12,
+      "publisher_answer": "सशस्त्र प्रहरी बल (एपिएफ)",
+      "verification_status": "publisher_answer_not_independently_verified",
+      "editorial_note": "The Gorkhapatra item states APF beat Tribhuvan Army Club by seven runs and gives the individual awards. A matching Cricket Association of Nepal official result page for the 2083 edition was not located; retain as publisher-supplied answer pending official scorecard.",
+      "best_source_url": "https://www.gorkhapatraonline.com/news/234444"
+    },
+    {
+      "question_number": 13,
+      "publisher_answer": "दुई कांस्य पदक",
+      "verification_status": "verified",
+      "editorial_note": "The Nepal Olympic Committee confirms Nepal won two bronze medals at Aichi-Nagoya 2026: Tenzing Sherpa in karate and the women's kabaddi team.",
+      "best_source_url": "https://nocnepal.org.np/20th-asian-games-aichinagoya-2026"
+    },
+    {
+      "question_number": 14,
+      "publisher_answer": "मनाङ, चामे गाउँपालिका–४",
+      "verification_status": "partially_verified_provisional",
+      "editorial_note": "The Gorkhapatra article itself says the 5,200-metre elevation is based on a preliminary survey and that the lake's area/depth and official government recognition remain unverified. The location is reported as Chame-4, Manang. Preserve the provisional qualification; do not present 5,200 m as an officially surveyed elevation.",
+      "best_source_url": "https://www.gorkhapatraonline.com/news/234444"
+    },
+    {
+      "question_number": 15,
+      "publisher_answer": "कोशी प्रदेश (झापा जिल्ला)",
+      "verification_status": "pending_table_level_verification",
+      "editorial_note": "The National Statistics Office has published the official National Sample Census of Agriculture 2078 reports and district/province tables. The specific ranking 'Koshi Province / Jhapa district' was not directly extracted from the relevant table in this review; verify the table before treating the answer as settled.",
+      "best_source_url": "https://nsonepal.gov.np/content/7507/7507-national-sample-census-of-agri/"
+    },
+    {
+      "question_number": 16,
+      "publisher_answer": "विसं २०८२ मङ्सिर २९ (१५ डिसेम्बर २०२५)",
+      "verification_status": "verified_event_date_discrepancy",
+      "editorial_note": "Nepal Rastra Bank's official press release confirms the NRB–IFC climate-finance MoU and its scope, but the release is dated २०८२ मङ्सिर २८, while Gorkhapatra says मङ्सिर २९. The event is verified; the one-day date discrepancy must be resolved against the signed MoU or official event record.",
+      "best_source_url": "https://www.nrb.org.np/contents/uploads/2025/12/Press-Release-on-MoU-IFC.pdf"
+    },
+    {
+      "question_number": 17,
+      "publisher_answer": "पुस १५",
+      "verification_status": "verified_day_cabinet_date_pending",
+      "editorial_note": "The Ministry of Agriculture confirms the first National Mushroom Day was observed on 15 Poush 2082. The specific claim that the Cabinet decided this on 11 Poush 2082 was not independently checked against the Cabinet decision.",
+      "best_source_url": "https://moald.gov.np/content/376/greetings-from-the-hon-ble-minister-on-the/"
+    },
+    {
+      "question_number": 18,
+      "publisher_answer": "सन् २०२४–२०३३",
+      "verification_status": "correction_required_official_title",
+      "editorial_note": "The correct UN title is 'International Decade of Sciences for Sustainable Development, 2024–2033' (A/RES/77/326), not 'International Decade for Sustainable Development'. The 2018–2027 period is the Third United Nations Decade for the Eradication of Poverty. Correct the question wording in the study note.",
+      "best_source_url": "https://digitallibrary.un.org/record/4019735"
+    },
+    {
+      "question_number": 19,
+      "publisher_answer": "सन् २०२२ मार्च ३०, कोलम्बो",
+      "verification_status": "verified",
+      "editorial_note": "BIMSTEC confirms the Charter was signed and adopted at the Fifth Summit in Colombo on 30 March 2022; it entered into force on 20 May 2024.",
+      "best_source_url": "https://www.bimstec.org/event/56/bimstec-leaders-sign-and-adopt-the-bimstec-charter-during-the-fifth-summit-on-30-march-2022"
+    },
+    {
+      "question_number": 20,
+      "publisher_answer": "विसं २०८२ पुस १८",
+      "verification_status": "partially_verified_implementation_date_pending",
+      "editorial_note": "The Department of Customs confirms an ASYCUDA valuation-process automation module and online valuation reference functionality. The exact nationwide start date of 18 Poush 2082 and the claim that it was implemented at every customs office were not independently verified; obtain the Department's circular/notice before memorising the date.",
+      "best_source_url": "https://customs.gov.np/pages/asycuda-system-implementation/"
+    }
+  ],
+  "publication_note": "Preserve all 20 publisher questions and answers as the source text. Add these editorial notes alongside them; do not silently rewrite the source. Correct Q18's official UN programme title. Mark Q8, Q11, Q14, Q15, Q16 and Q20 with the stated verification caveats."
+}
