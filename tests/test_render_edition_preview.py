@@ -28,8 +28,8 @@ class PreviewRendererTests(unittest.TestCase):
         self.assertIn("<li>Two</li>", rendered)
 
     def test_gorkhapatra_renderer_removes_general_news_recommendations(self):
-        source = "लोक सेवा प्रश्नोत्तर\n\nयो पनि हेर्नुहोस्\nबाढीमा अमेरिकी नागरिकको खोजी\nताजा समाचार"
-        self.assertEqual(MODULE.strip_gorkhapatra_page_furniture(source), "लोक सेवा प्रश्नोत्तर")
+        source = "गोरखापत्र अनलाइन शेयर गर्नुहोस्\n\n१. प्रश्नोत्तर\nउत्तर\n\nयो पनि हेर्नुहोस्\nबाढीमा अमेरिकी नागरिकको खोजी\nताजा समाचार"
+        self.assertEqual(MODULE.strip_gorkhapatra_page_furniture(source), "१. प्रश्नोत्तर\nउत्तर")
 
     def test_gorkhapatra_preview_shows_fact_check_and_only_exam_items(self):
         with tempfile.TemporaryDirectory() as temp:
