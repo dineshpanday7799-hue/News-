@@ -34,6 +34,15 @@ def clean(value: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(value or "")).strip()
 
 
+def classify_material_type(title: str) -> str:
+    """Label the publisher's own objective/subjective wording without guessing."""
+    if "वस्तुगत" in title:
+        return "Gorkhapatra objective"
+    if "विषयगत" in title:
+        return "Gorkhapatra subjective"
+    return "Unclassified — review required"
+
+
 def extract_nepali_date(page: str) -> str | None:
     """Extract a visible Bikram Sambat date exactly as printed by the publisher."""
     visible = clean(re.sub(r"<[^>]+>", " ", html.unescape(page)))
@@ -183,6 +192,7 @@ def main() -> int:
                         collected.append({
                             "source": "Gorkhapatra Online — Loksewa",
                             "title": entry["title"],
+                            "material_type": classify_material_type(entry["title"]),
                             "url": url,
                             "listing_page": final_url,
                             "listing_http_status": status,
