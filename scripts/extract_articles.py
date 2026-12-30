@@ -184,6 +184,8 @@ def extract_one(item: dict) -> dict:
         "source_url": url,
         "final_url": None,
         "canonical_url": None,
+        "canonical_url_status": "not_provided",
+        "canonical_matches_source_host": None,
         "page_title": None,
         "description": None,
         "published_nepal_date": item.get("published_nepal_date"),
@@ -225,6 +227,14 @@ def extract_one(item: dict) -> dict:
             entity_page = structured.get("mainEntityOfPage")
             result["canonical_url"] = entity_page if isinstance(entity_page, str) else (
                 entity_page.get("@id") if isinstance(entity_page, dict) else None
+            )
+        if result["canonical_url"]:
+            source_host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+            canonical_host = (urlparse(result["canonical_url"]).hostname or "").lower().removeprefix("www.")
+            result["canonical_matches_source_host"] = bool(source_host and source_host == canonical_host)
+            result["canonical_url_status"] = (
+                "same_publisher_host" if result["canonical_matches_source_host"]
+                else "foreign_or_placeholder_host_review_required"
             )
         result["page_title"] = clean_text(" ".join(parser.title_parts)) or parser.meta.get("og:title") or clean_text(str(structured.get("headline") or ""))
         result["description"] = parser.meta.get("description") or parser.meta.get("og:description") or clean_text(str(structured.get("description") or ""))
