@@ -98,6 +98,37 @@ class ArticleParser(HTMLParser):
         self.current = []
 
 
+def structured_article_data(page: str) -> dict:
+    """Read common Schema.org JSON-LD article fields when publishers provide them."""
+    found = {}
+    for match in re.finditer(
+        r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script\s*>',
+        page, flags=re.I | re.S
+    ):
+        raw = html.unescape(match.group(1)).strip()
+        try:
+            data = json.loads(raw)
+        except (ValueError, TypeError):
+            continue
+        stack = data if isinstance(data, list) else [data]
+        while stack:
+            item = stack.pop(0)
+            if isinstance(item, list):
+                stack.extend(item)
+            elif isinstance(item, dict):
+                graph = item.get("@graph")
+                if isinstance(graph, list):
+                    stack.extend(graph)
+                types = item.get("@type", [])
+                if isinstance(types, str):
+                    types = [types]
+                if any(str(t).lower() in {"article", "newsarticle", "reportagenewsarticle"} for t in types):
+                    for key in ("articleBody", "headline", "datePublished", "dateModified", "description", "url", "mainEntityOfPage"):
+                        if key in item and key not in found:
+                            found[key] = item[key]
+    return found
+
+
 def clean_text(value: str) -> str:
     value = html.unescape(value or "")
     return re.sub(r"\s+", " ", value).strip()
@@ -145,10 +176,16 @@ def extract_one(item: dict) -> dict:
         parser = ArticleParser(result["final_url"] or url)
         parser.feed(source)
         parser.close()
+        structured = structured_article_data(source)
         result["canonical_url"] = parser.canonical
-        result["page_title"] = clean_text(" ".join(parser.title_parts)) or parser.meta.get("og:title")
-        result["description"] = parser.meta.get("description") or parser.meta.get("og:description")
-        text = "\n\n".join(parser.blocks)
+        if not result["canonical_url"]:
+            entity_page = structured.get("mainEntityOfPage")
+            result["canonical_url"] = entity_page if isinstance(entity_page, str) else (
+                entity_page.get("@id") if isinstance(entity_page, dict) else None
+            )
+        result["page_title"] = clean_text(" ".join(parser.title_parts)) or parser.meta.get("og:title") or clean_text(str(structured.get("headline") or ""))
+        result["description"] = parser.meta.get("description") or parser.meta.get("og:description") or clean_text(str(structured.get("description") or ""))
+        text = clean_text(str(structured.get("articleBody") or "")) or "\n\n".join(parser.blocks)
         words = re.findall(r"\b[\w’'-]+\b", text, flags=re.UNICODE)
         result["text"] = text
         result["word_count"] = len(words)
