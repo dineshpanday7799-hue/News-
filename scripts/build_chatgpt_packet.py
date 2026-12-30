@@ -54,8 +54,8 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
             "extraction_status": row.get("extraction_status") or "unknown",
             "word_count": row.get("word_count", 0),
             "text": row.get("text") or "",
-            "eligible_for_ai_draft": audit_row.get("eligible_for_ai_draft") is True,
-            "eligibility_reason": audit_row.get("decision_reason") or "No eligibility decision found",
+            "source_evidence_ready": audit_row.get("eligible_for_ai_draft") is True,
+            "source_evidence_reason": audit_row.get("decision_reason") or "No source-evidence decision found",
             "candidate_topics": candidate_row.get("candidate_topics", []),
             "historical_references": history_row.get("closest_historical_references", []),
             "limitations": [
@@ -74,7 +74,7 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
             "text": item.get("text") or item.get("full_text") or "",
             "note": "Kept separate from news analysis. Verify the original item and classification.",
         })
-    eligible_count = sum(a["eligible_for_ai_draft"] for a in articles)
+    evidence_ready_count = sum(a["source_evidence_ready"] for a in articles)
     verified_count = sum(a["source_identity_verified"] for a in articles)
     extracted_count = sum(a["extraction_status"] == "extracted" for a in articles)
     packet = {
@@ -82,7 +82,7 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         "date_nepal": date,
         "stage": "chatgpt_ready_packet_nonpublishing",
         "article_count": len(articles),
-        "eligible_for_ai_draft_count": eligible_count,
+        "source_evidence_ready_count": evidence_ready_count,
         "source_identity_verified_count": verified_count,
         "text_extracted_count": extracted_count,
         "gorkhapatra_special_item_count": len(special),
@@ -95,6 +95,8 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         },
         "publication_authorized": False,
         "published": False,
+        "editorial_selection_performed": False,
+        "syllabus_relevance_decided": False,
         "important_instruction": (
             "Do not treat this packet as a finished newspaper. Read each article; "
             "select only genuinely Loksewa-relevant items; never force syllabus links; "
@@ -109,10 +111,10 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         f"# Loksewa Daily ChatGPT Packet — {date}", "",
         "> Collection and preparation only. This is not an analysed or published edition.", "",
         "## Run overview",
-        f"- Extracted candidates: **{len(articles)}**",
+        f"- Collected article candidates: **{len(articles)}**",
         f"- Source identity verified: **{verified_count}**",
         f"- Text extraction marked successful: **{extracted_count}**",
-        f"- Eligible under current source-evidence rules: **{eligible_count}**",
+        f"- Passed source-evidence intake (NOT a syllabus or editorial selection): **{evidence_ready_count}**",
         f"- Separate Gorkhapatra items: **{len(special)}**",
         f"- Historical editions scanned: **{packet['historical_audit_summary']['edition_count']}**",
         "", "## Instructions for analysis", packet["important_instruction"], "",
@@ -126,7 +128,7 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
             f"- Source identity: {'verified' if article['source_identity_verified'] else 'NOT VERIFIED'} ({article['source_identity_status']})",
             f"- Link check: {article['link_check_status']}; canonical URL status: {article['canonical_url_status']}",
             f"- Extraction: {article['extraction_status']} — {article['word_count']} words",
-            f"- AI-draft eligibility: {'yes' if article['eligible_for_ai_draft'] else 'no'} — {article['eligibility_reason']}",
+            f"- Source-evidence intake: {'passed' if article['source_evidence_ready'] else 'blocked'} — {article['source_evidence_reason']}",
             "- Syllabus candidates (unconfirmed):",
         ]
         if article["candidate_topics"]:
@@ -149,6 +151,7 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
               "- HTTP reachability does not prove the URL is the original article page.",
               "- Generic extraction may omit paragraphs or include page furniture.",
               "- Candidate syllabus matches are not relevance decisions.",
+              "- Source-evidence intake is a technical gate only; it does not mean the article is syllabus-relevant or selected for analysis.",
               "- This packet has not been fact-checked or approved for publication.",
               "- Never fill gaps with guesses; report missing evidence."]
     return "\n".join(lines).strip() + "\n", packet
@@ -177,7 +180,7 @@ def main() -> int:
         "markdown_packet": str(out / f"{date}.md"),
         "json_packet": str(out / f"{date}.json"),
         "article_count": packet["article_count"],
-        "eligible_for_ai_draft_count": packet["eligible_for_ai_draft_count"],
+        "source_evidence_ready_count": packet["source_evidence_ready_count"],
         "published": False,
     }, ensure_ascii=False, indent=2))
     return 0
