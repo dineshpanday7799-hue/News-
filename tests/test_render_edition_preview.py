@@ -65,11 +65,15 @@ class PreviewRendererTests(unittest.TestCase):
                 }],
             }]}), encoding="utf-8")
             rendered, count, excluded = MODULE.render(folder, source_path, history_path)
-            self.assertIn(nepali, rendered)
-            self.assertIn("Gorkhapatra Loksewa — Original Material", rendered)
+            special_path = Path(temp) / "special.html"
+            special_count = MODULE.render_gorkhapatra_special(source_path, special_path)
+            special_html = special_path.read_text(encoding="utf-8")
             self.assertIn("Historical Edition Comparison", rendered)
             self.assertIn("Prior example", rendered)
+            self.assertIn(nepali, special_html)
+            self.assertIn("गोरखापत्र लोकसेवा विशेष", special_html)
             self.assertEqual(count, 1)
+            self.assertEqual(special_count, 2)
             self.assertEqual(excluded, [])
 
 
