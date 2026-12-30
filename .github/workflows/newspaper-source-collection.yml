@@ -11,6 +11,7 @@ on:
   # Verifies source identity independently of misleading foreign canonical tags.
   # Audits merged Kathmandu Post and Wednesday Gorkhapatra source evidence before any AI call.
   # Current-source audit writes per-article eligibility, link evidence and source identity decisions to the artifact.
+  # Current-source audit also labels publisher and material type for the final edition manifest.
   # Historical audit compares each current article with every prior article in all available edition HTML files.
   push:
     branches: [main]
