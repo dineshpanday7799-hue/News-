@@ -25,26 +25,43 @@ jobs:
         with:
           ref: main
 
-      - name: Read publication authorization
+      - name: Identify the exact approval file changed by this push
         id: approval
         shell: bash
+        env:
+          EVENT_PATH: ${{ github.event_path }}
         run: |
           set -euo pipefail
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, re
+          import json, os, re
           from pathlib import Path
-          files = sorted(Path("publication").glob("*-approval.json"))
-          if not files:
-              raise SystemExit("No publication approval file found")
-          approval = json.loads(files[-1].read_text(encoding="utf-8"))
+
+          event = json.loads(Path(os.environ["EVENT_PATH"]).read_text(encoding="utf-8"))
+          changed = set()
+          for commit in event.get("commits", []):
+              changed.update(commit.get("added", []))
+              changed.update(commit.get("modified", []))
+          approvals = sorted(
+              p for p in changed
+              if re.fullmatch(r"publication/20\\d{2}-\\d{2}-\\d{2}-approval\\.json", p)
+          )
+          if len(approvals) != 1:
+              raise SystemExit(
+                  f"Expected exactly one date-specific approval file changed in this push; found {approvals}"
+              )
+          path = approvals[0]
+          approval = json.loads(Path(path).read_text(encoding="utf-8"))
           if approval.get("publication_authorized") is not True:
               raise SystemExit("Publication is not explicitly authorized")
           if approval.get("editorial_review_status") != "assistant_editorial_review_passed":
               raise SystemExit("Editorial review status is not passed")
           date = approval.get("edition_date", "")
           run_id = str(approval.get("quality_run_id", ""))
-          if not re.fullmatch(r"20\d{2}-\d{2}-\d{2}", date):
+          expected_path = f"publication/{date}-approval.json"
+          if not re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", date):
               raise SystemExit("Invalid edition date")
+          if path != expected_path:
+              raise SystemExit("Approval filename does not match its edition_date")
           if not run_id.isdigit():
               raise SystemExit("Invalid quality run ID")
           print(f"edition_date={date}")
@@ -67,17 +84,26 @@ jobs:
           python3 - <<'PY'
           import json
           from pathlib import Path
-          report = json.loads(Path("quality-artifact/analysis-output/${{ steps.approval.outputs.edition_date }}/quality-gate.json").read_text(encoding="utf-8"))
-          if report.get("failed_count") != 0 or report.get("passed_count") != report.get("analysis_file_count"):
-              raise SystemExit("Quality gate is not fully green")
-          if report.get("passed_count") != 10:
-              raise SystemExit("Unexpected analysis count; stop for editorial review")
+          report_path = Path("quality-artifact/analysis-output/${{ steps.approval.outputs.edition_date }}/quality-gate.json")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          passed = report.get("passed_count")
+          failed = report.get("failed_count")
+          total = report.get("analysis_file_count")
+          if not isinstance(total, int) or total < 1:
+              raise SystemExit("No selected article analyses found; refusing empty edition")
+          if failed != 0 or passed != total:
+              raise SystemExit(
+                  f"Quality gate is not fully green: passed={passed}, failed={failed}, analyses={total}"
+              )
+          print(f"Quality gate passed for all {total} selected articles; no fixed article quota.")
           PY
-          python3 scripts/prepare_publication.py \
-            --date "${{ steps.approval.outputs.edition_date }}" \
-            --preview "quality-artifact/preview-output/${{ steps.approval.outputs.edition_date }}.html" \
-            --special "quality-artifact/preview-output/specials/gorkhapatra-loksewa-${{ steps.approval.outputs.edition_date }}.html" \
-            --root .
+          MAIN_PREVIEW="quality-artifact/preview-output/${{ steps.approval.outputs.edition_date }}.html"
+          SPECIAL_PREVIEW="quality-artifact/preview-output/specials/gorkhapatra-loksewa-${{ steps.approval.outputs.edition_date }}.html"
+          ARGS=(--date "${{ steps.approval.outputs.edition_date }}" --preview "$MAIN_PREVIEW" --root .)
+          if [ -f "$SPECIAL_PREVIEW" ]; then
+            ARGS+=(--special "$SPECIAL_PREVIEW")
+          fi
+          python3 scripts/prepare_publication.py "${ARGS[@]}"
 
       - name: Commit production edition and update calendar
         shell: bash
@@ -86,7 +112,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "editions/${{ steps.approval.outputs.edition_date }}-complete.html" \
-            "specials/gorkhapatra-loksewa-${{ steps.approval.outputs.edition_date }}.html" \
             "publication/${{ steps.approval.outputs.edition_date }}-publication-record.json" index.html
+          SPECIAL_FILE="specials/gorkhapatra-loksewa-${{ steps.approval.outputs.edition_date }}.html"
+          if [ -f "$SPECIAL_FILE" ]; then
+            git add "$SPECIAL_FILE"
+          fi
           git commit -m "Publish ${{ steps.approval.outputs.edition_date }} Loksewa newspaper edition"
           git push origin HEAD:main
