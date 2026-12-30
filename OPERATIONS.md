@@ -19,16 +19,18 @@ The collection workflow is not an editorial decision-maker. A successful run mea
 5. Analyse selected articles one at a time or in small batches. Open the actual original article URL. Verify the article text, date, reporter, names, figures and any claims used. For legal, statistical or institutional claims, seek authoritative primary sources where available. If unavailable, label the gap.
 6. On Wednesdays, separately process only the dedicated Gorkhapatra Loksewa objective and subjective material. Preserve Nepali source wording. Verify factual answers; mark disputed or time-sensitive claims. Never mix this special into the Kathmandu Post article list.
 7. Produce the edition using the 29 December 2026 published edition as the visual reference and the three cross-subject benchmark copies as editorial-quality references. Reuse presentation patterns, not old facts or prose.
-8. Run the repository tests and the non-publishing quality gate against the structured analysis files. Fix every failure. The gate is necessary but not proof of factual accuracy.
-9. Render a dated HTML preview, inspect desktop/mobile layout, confirm all 14 section headings, the expanded Section 3, immediate definitions in Section 5, exact syllabus panels in Section 11, and original article links.
-10. Only after editorial review, commit the new dated edition and Wednesday special (if applicable). GitHub Pages deploys on changes to edition paths. Wait for the deployment run to succeed and open the live URL.
-11. Update the matching Notion date page with the HTML embed, then fetch that page again to confirm it contains the intended embed. Do not overwrite prior editions or alter the calendar dashboard.
+8. Commit all dated source inputs and selected article JSON analyses under `analysis-output/YYYY-MM-DD/`, together with `analysis-summary.json`, `screening-register.json`, today's collection/extraction JSON, the historical audit, and any Wednesday Gorkhapatra JSON and source-evidence files. Do not commit PDFs or the full print newspaper.
+9. As the final commit in that batch, create `quality-requests/YYYY-MM-DD.json`. This single manifest triggers **Newspaper - Editorial Quality and Preview**. That workflow runs repository tests, rechecks original article URL reachability, runs the non-publishing quality gate, renders the dated HTML preview, and uploads `newspaper-editorial-quality-RUN_ID`. Inspect the workflow run and its artifact; fix any failure before proceeding.
+10. Inspect the preview on desktop/mobile. Confirm all 14 section headings, expanded Section 3, immediate definitions in Section 5, exact syllabus panels in Section 11, original article links, and the separate Wednesday special when applicable.
+11. Only after the source and editorial review passes, create `publication/YYYY-MM-DD-approval.json` with the exact successful quality workflow run ID, `publication_authorized: true`, and `editorial_review_status: assistant_editorial_review_passed`. Commit that approval file. It triggers **Newspaper - Publish Approved Edition**, which validates the approval and quality artifact, creates the versioned edition, updates only that calendar date, and deploys GitHub Pages in the same workflow run. Verify the live edition and calendar URLs.
+12. Update the matching Notion date page with the HTML embed, then fetch that page again to confirm it contains the intended embed. Do not overwrite prior editions or alter the calendar dashboard.
 
 ## What the user should expect
 
 - The user does not need to keep their phone on during GitHub collection or the scheduled ChatGPT attempt.
 - No OpenAI API key or paid API credits are required.
 - ChatGPT's own scheduled automation is configured as the editorial trigger. GitHub does not directly invoke the ChatGPT app. A schedule is not proof of successful execution; inspect the run receipt and actual outputs.
+- The quality workflow is triggered by a dated quality-request manifest; the publishing workflow is triggered by a separate date-specific approval file. Publishing now deploys GitHub Pages in the same workflow run, rather than relying on a second push-triggered workflow.
 - Until several complete unattended runs succeed, retain the manual packet-to-ChatGPT fallback described above.
 - Notion archive updates are performed through the connected Notion integration, not a GitHub-stored Notion API secret.
 - Never say “published” until the GitHub Pages live URL and the matching Notion embed have both been verified.
