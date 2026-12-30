@@ -25,6 +25,7 @@ REQUIRED_FILES = {
     "website_entry": "index.html",
     "pages_deployment_workflow": ".github/workflows/deploy-pages.yml",
     "source_collection_workflow": ".github/workflows/newspaper-source-collection.yml",
+    "gorkhapatra_epaper_collector": "scripts/collect_gorkhapatra_epaper.py",
 }
 
 def main() -> int:
