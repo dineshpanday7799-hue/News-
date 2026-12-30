@@ -46,6 +46,7 @@ def inline(value: str) -> str:
 
 
 def markdown_to_html(source: str) -> str:
+    source = source.replace("</callout>", "\n</callout>\n")
     lines = source.replace("\r\n", "\n").split("\n")
     out = []
     paragraph = []
@@ -89,6 +90,9 @@ def markdown_to_html(source: str) -> str:
         if line.startswith("<callout "):
             flush_paragraph(); flush_list()
             out.append('<blockquote class="syllabus-callout">')
+            remainder = line.split(">", 1)[1].strip() if ">" in line else ""
+            if remainder:
+                out.append("<p>" + inline(remainder) + "</p>")
         elif line == "</callout>":
             flush_paragraph(); flush_list()
             out.append("</blockquote>")
