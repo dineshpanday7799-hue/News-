@@ -84,6 +84,34 @@ jobs:
               "collection-output/extraction-$DATE_NEPA.json"
           fi
 
+      - name: Run non-publishing AI article analysis
+        if: vars.ENABLE_AI_ANALYSIS == 'true' && secrets.OPENAI_API_KEY != ''
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+        run: |
+          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
+          python3 scripts/analyse_articles.py "collection-output/extraction-$DATE_NEPA.json"
+
+      - name: Record why AI analysis did not run
+        if: vars.ENABLE_AI_ANALYSIS != 'true' || secrets.OPENAI_API_KEY == ''
+        run: |
+          mkdir -p analysis-output
+          python3 - <<'PY'
+          import json, os
+          reasons = []
+          if os.environ.get("ENABLE_AI_ANALYSIS") != "true":
+              reasons.append("Repository variable ENABLE_AI_ANALYSIS is not set to true; no API call was attempted.")
+          if not os.environ.get("OPENAI_API_KEY"):
+              reasons.append("OPENAI_API_KEY secret is not configured; no API call was attempted.")
+          with open("analysis-output/ai-analysis-not-run.json", "w", encoding="utf-8") as f:
+              json.dump({"stage":"ai_analysis","status":"not_run","reasons":reasons,"published":False}, f, ensure_ascii=False, indent=2)
+          PY
+        env:
+          ENABLE_AI_ANALYSIS: ${{ vars.ENABLE_AI_ANALYSIS }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
       - name: Save source, link-check and extraction reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -92,6 +120,7 @@ jobs:
           path: |
             collection-output/*.json
             collection-output/summary.md
+            analysis-output/**
           if-no-files-found: error
           retention-days: 14
 
