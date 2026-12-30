@@ -152,8 +152,21 @@ def main() -> int:
             "page_title": item.get("page_title"),
             "source_url": item.get("url"),
             "text": item.get("text") or "",
-        } for item in gorkha_report.get("articles", []))
+            "material_type": item.get("material_type"),
+        } for item in gorkha_report.get("articles", [])
+          if "objective" not in (item.get("material_type") or "").casefold()
+          and "subjective" not in (item.get("material_type") or "").casefold())
     results = []
+    seen_current_urls = set()
+    deduplicated_current_rows = []
+    for article in current_rows:
+        current_url = article.get("original_article_url") or article.get("source_url")
+        if current_url and current_url in seen_current_urls:
+            continue
+        if current_url:
+            seen_current_urls.add(current_url)
+        deduplicated_current_rows.append(article)
+    current_rows = deduplicated_current_rows
     for article in current_rows:
         current_title = article.get("title_from_feed") or article.get("page_title") or ""
         current_text = article.get("text") or ""
