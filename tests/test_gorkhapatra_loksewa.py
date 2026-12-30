@@ -48,12 +48,12 @@ class GorkhapatraListingTests(unittest.TestCase):
         parser.feed("""
         <div class="card">
           <a href="/news/234444"><img alt="article image"></a>
-          <span>गोरखापत्र अनलाइन</span><time>१५ पुस २०८३, बुधबार</time>
+          <span>गोरखापत्र अनलाइन</span><time><span>१५</span><span>पुस</span><span>२०८३, बुधबार</span></time>
           <a href="/news/234444">नयाँ वस्तुगत प्रश्नोत्तर</a>
         </div>
         <div class="card">
           <a href="/news/233678"><img alt="article image"></a>
-          <span>गोरखापत्र अनलाइन</span><time>८ पुस २०८३, बुधबार</time>
+          <span>गोरखापत्र अनलाइन</span><time><span>८</span><span>पुस</span><span>२०८३, बुधबार</span></time>
           <a href="/news/233678">पुरानो वस्तुगत प्रश्नोत्तर</a>
         </div>
         """)
