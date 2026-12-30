@@ -33,7 +33,7 @@ class AnalysisInputAuditTests(unittest.TestCase):
             "published_date_nepali": "१५ पुस २०८३",
             "article_page_header_date_nepali": "१५ पुस २०८३",
             "listing_http_status": 200, "http_status": 200,
-            "extraction_status": "extracted_candidate", "text": "शब्द " * 200,
+            "extraction_status": "extracted_candidate", "text": "शब्द " * 400,
         }]}
         rows = prepare_articles(kp, links, None, gorkha)
         self.assertEqual(len(rows), 2)
