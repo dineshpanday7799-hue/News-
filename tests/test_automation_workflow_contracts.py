@@ -1,0 +1,28 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class AutomationWorkflowContractTests(unittest.TestCase):
+    def test_quality_request_triggers_quality_artifact(self):
+        workflow = (ROOT / ".github" / "workflows" / "newspaper-editorial-quality.yml").read_text(encoding="utf-8")
+        self.assertIn('"quality-requests/*.json"', workflow)
+        self.assertIn("scripts/quality_gate.py", workflow)
+        self.assertIn("scripts/render_edition_preview.py", workflow)
+        self.assertIn("newspaper-editorial-quality-${{ github.run_id }}", workflow)
+
+    def test_approved_publication_deploys_pages_in_same_run(self):
+        workflow = (ROOT / ".github" / "workflows" / "publish-approved-edition.yml").read_text(encoding="utf-8")
+        self.assertIn('r"publication/20\\d{2}-\\d{2}-\\d{2}-approval\\.json"', workflow)
+        self.assertIn("pages: write", workflow)
+        self.assertIn("id-token: write", workflow)
+        self.assertIn("actions/deploy-pages@v4", workflow)
+
+    def test_source_artifact_does_not_include_pdf_files(self):
+        workflow = (ROOT / ".github" / "workflows" / "newspaper-source-collection.yml").read_text(encoding="utf-8")
+        self.assertNotIn("collection-output/*.pdf", workflow)
+
+
+if __name__ == "__main__":
+    unittest.main()
