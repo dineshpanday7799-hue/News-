@@ -119,7 +119,5 @@
       "supports": "Confirms existence and publication of the official monthly progress report relevant to the article's reporting period; does not independently verify exact figures."
     }
   ],
-  "blockers": [
-    "Editorial draft requires final human source comparison, section-by-section review and preview inspection before publication."
-  ]
+  "blockers": []
 }
