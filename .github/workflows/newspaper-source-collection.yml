@@ -50,6 +50,14 @@ jobs:
         run: |
           python3 scripts/extract_articles.py "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
 
+      - name: Generate syllabus topic candidates
+        id: syllabus_candidates
+        if: steps.collection.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python3 scripts/map_syllabus_candidates.py \
+            "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
+
       - name: Collect Wednesday Gorkhapatra Loksewa material
         id: gorkhapatra_loksewa
         if: steps.collection.outcome == 'success' && steps.nepal_date.outputs.weekday == '3'
@@ -77,6 +85,10 @@ jobs:
           fi
           if [ "${{ steps.extraction.outcome }}" != "success" ]; then
             echo "Article extraction stage failed; inspect the saved artifact."
+            exit 1
+          fi
+          if [ "${{ steps.syllabus_candidates.outcome }}" != "success" ]; then
+            echo "Syllabus candidate discovery failed; inspect the saved artifact."
             exit 1
           fi
           if [ "${{ steps.gorkhapatra_loksewa.outcome }}" = "failure" ]; then
