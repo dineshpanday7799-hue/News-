@@ -68,6 +68,14 @@ jobs:
         run: |
           python3 scripts/extract_articles.py "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
 
+      - name: Collect the official Wednesday Gorkhapatra print e-paper
+        id: gorkhapatra_epaper
+        if: steps.collection.outcome == 'success' && steps.nepal_date.outputs.weekday == '3'
+        continue-on-error: true
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet pypdf
+          python3 scripts/collect_gorkhapatra_epaper.py
+
       - name: Collect Wednesday Gorkhapatra Loksewa material
         id: gorkhapatra_loksewa
         if: steps.collection.outcome == 'success' && steps.nepal_date.outputs.weekday == '3'
@@ -157,6 +165,7 @@ jobs:
           ARGS+=(--candidates "collection-output/syllabus-candidates-$DATE_NEPA.json")
           ARGS+=(--historical "collection-output/historical-reference-audit.json")
           [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=(--gorkhapatra "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
+          [ -f "collection-output/gorkhapatra-epaper-$DATE_NEPA.json" ] && ARGS+=(--gorkhapatra-epaper "collection-output/gorkhapatra-epaper-$DATE_NEPA.json")
           python3 scripts/build_chatgpt_packet.py "${ARGS[@]}"
           {
             echo ""
@@ -174,6 +183,7 @@ jobs:
           name: newspaper-source-register-${{ github.run_id }}
           path: |
             collection-output/*.json
+            collection-output/*.pdf
             collection-output/summary.md
             analysis-output/**
             preview-output/**
@@ -210,6 +220,10 @@ jobs:
           fi
           if [ "${{ steps.gorkhapatra_loksewa.outcome }}" = "failure" ]; then
             echo "Wednesday Gorkhapatra Loksewa collection failed; inspect the saved artifact."
+            exit 1
+          fi
+          if [ "${{ steps.gorkhapatra_epaper.outcome }}" = "failure" ]; then
+            echo "Wednesday Gorkhapatra print e-paper collection failed; inspect the saved artifact."
             exit 1
           fi
 

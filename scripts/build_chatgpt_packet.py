@@ -30,7 +30,8 @@ def index_by_url(report: dict, url_fields: tuple[str, ...]) -> dict[str, dict]:
 
 
 def build_packet(extraction: dict, audit: dict, candidates: dict,
-                 historical: dict, gorkha: dict | None = None) -> tuple[str, dict]:
+                 historical: dict, gorkha: dict | None = None,
+                 gorkha_epaper: dict | None = None) -> tuple[str, dict]:
     date = extraction.get("run_date_nepal") or dt.date.today().isoformat()
     audit_rows = index_by_url(audit, ("original_url", "source_url", "article_url"))
     candidate_rows = index_by_url(candidates, ("article_url", "source_url", "original_url"))
@@ -86,6 +87,15 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         "source_identity_verified_count": verified_count,
         "text_extracted_count": extracted_count,
         "gorkhapatra_special_item_count": len(special),
+        "gorkhapatra_epaper": {
+            "issue_date_nepali": (gorkha_epaper or {}).get("issue_date_nepali"),
+            "pdf_url": (gorkha_epaper or {}).get("pdf_url"),
+            "status": (gorkha_epaper or {}).get("status", "not_supplied"),
+            "extraction_status": (gorkha_epaper or {}).get("extraction_status", "not_supplied"),
+            "page_count": (gorkha_epaper or {}).get("page_count", 0),
+            "text": (gorkha_epaper or {}).get("text", ""),
+            "warnings": (gorkha_epaper or {}).get("warnings", []),
+        },
         "articles": articles,
         "gorkhapatra_special_material": special,
         "historical_audit_summary": {
@@ -141,7 +151,20 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
             lines += ["", "**Possible historical references (verify manually):**"]
             for ref in article["historical_references"][:3]:
                 lines.append(f"- {ref.get('edition','')} — {ref.get('article_title','')} — similarity is only a navigation clue.")
-    lines += ["", "## Gorkhapatra special material (separate from news)", ""]
+    epaper = packet["gorkhapatra_epaper"]
+    lines += [
+        "",
+        "## Gorkhapatra Wednesday print e-paper (separate full issue)",
+        "",
+        f"- Issue date as printed: {epaper['issue_date_nepali'] or 'not supplied'}",
+        f"- Official PDF: {epaper['pdf_url'] or 'not supplied'}",
+        f"- Download status: {epaper['status']}",
+        f"- Text extraction: {epaper['extraction_status']} ({epaper['page_count']} pages)",
+    ]
+    if epaper["warnings"]:
+        lines.extend(f"- Warning: {warning}" for warning in epaper["warnings"])
+    lines += ["", "**Full extracted e-paper text:**", epaper["text"] or "[No e-paper text supplied; open the preserved original PDF and review pages manually.]"]
+    lines += ["", "## Gorkhapatra online Loksewa special material (separate from news)", ""]
     if special:
         for item in special:
             lines += [f"### {item['title']}", f"- Type: {item['material_type']}", f"- URL: {item['url'] or 'MISSING'}", item["text"] or "[No text extracted.]", ""]
@@ -164,13 +187,15 @@ def main() -> int:
     parser.add_argument("--candidates", type=Path, required=True)
     parser.add_argument("--historical", type=Path, required=True)
     parser.add_argument("--gorkhapatra", type=Path)
+    parser.add_argument("--gorkhapatra-epaper", type=Path)
     args = parser.parse_args()
     extraction = read_json(args.extraction)
     audit = read_json(args.audit)
     candidates = read_json(args.candidates)
     historical = read_json(args.historical)
     gorkha = read_json(args.gorkhapatra) if args.gorkhapatra else None
-    markdown, packet = build_packet(extraction, audit, candidates, historical, gorkha)
+    gorkha_epaper = read_json(args.gorkhapatra_epaper) if args.gorkhapatra_epaper else None
+    markdown, packet = build_packet(extraction, audit, candidates, historical, gorkha, gorkha_epaper)
     out = Path("chatgpt-packets")
     out.mkdir(parents=True, exist_ok=True)
     date = packet["date_nepal"]
