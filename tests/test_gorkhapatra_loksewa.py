@@ -32,6 +32,14 @@ class GorkhapatraListingTests(unittest.TestCase):
         self.assertIn("लोक सेवा तयारी सामग्री", parser.links[0]["title"])
         self.assertEqual(parser.links[1]["url"], "https://gorkhapatraonline.com/news/234443")
 
+    def test_extracts_bikram_sambat_date_without_conversion(self):
+        page = "<html><body><time>१५ पुस २०८३, बुधबार</time></body></html>"
+        self.assertEqual(MODULE.extract_nepali_date(page), "१५ पुस २०८३")
+
+    def test_returns_none_when_no_original_publication_date_is_present(self):
+        page = "<html><body><p>लोक सेवा तयारी सामग्री</p></body></html>"
+        self.assertIsNone(MODULE.extract_nepali_date(page))
+
     def test_ignores_script_content(self):
         parser = MODULE.ListingParser()
         parser.feed('<script><a href="/news/123">Fake story</a></script><a href="/news/234444">साँचो समाचार</a>')
