@@ -38,7 +38,7 @@ footer{padding:0 18px 45px;color:var(--muted);font:13px/1.6 Arial,sans-serif}
 
 def inline(value: str) -> str:
     value = html.escape(value, quote=False)
-    value = re.sub(r"\[([^\]]+)\]\((https?://[^ )]+)\)", r'<a href="\2" target="_blank" rel="noopener noreferrer">\1</a>', value)
+    value = re.sub(r"\[(.+?)\]\((https?://[^ )]+)\)", r'<a href="\2" target="_blank" rel="noopener noreferrer">\1</a>', value)
     value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
     value = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", value)
     return value
