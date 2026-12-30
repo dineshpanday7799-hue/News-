@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Non-publishing quality gate for per-article AI analysis JSON files."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+from validate_analysis import validate
+
+
+def inspect(document: dict, registry: dict) -> list[str]:
+    issues = validate(document, registry)
+    if document.get("status") == "blocked":
+        return issues + ["analysis_status_is_blocked"]
+    article = document.get("article", {})
+    if article.get("source_identity_verified") is not True:
+        issues.append("source_identity_not_verified")
+    if article.get("full_text_accessed") is not True:
+        issues.append("full_text_not_accessed")
+    sections = document.get("sections", [])
+    if len(sections) != 14:
+        issues.append("exactly_14_sections_required")
+        return issues
+    key = sections[2].get("content", "")
+    if len(key) < 1200:
+        issues.append("key_developments_section_below_1200_characters")
+    terminology = sections[4].get("content", "")
+    has_inline_definition = bool(re.search(r"\\*\\*[^*]+\\*\\s*\\*\\([^*]{3,}\\)\\*", terminology))
+    if not has_inline_definition and not re.search(r"no (?:specialised|specialized|technical) terms", terminology, re.I):
+        issues.append("section_5_missing_immediate_italicised_bracket_definitions")
+    mapping = sections[10].get("content", "")
+    registry_by_code = {item["code"]: item for item in registry.get("topics", [])}
+    for connection in document.get("direct_syllabus_connections", []):
+        code = connection.get("code", "")
+        topic = registry_by_code.get(code)
+        if topic and (code not in mapping or topic["title"] not in mapping):
+            issues.append(f"section_11_does_not_show_exact_code_and_title:{code}")
+    original_url = article.get("original_url", "")
+    log = document.get("verification_log", [])
+    if not log:
+        issues.append("verification_log_is_empty")
+    elif not any(item.get("url") == original_url for item in log):
+        issues.append("verification_log_does_not_include_original_article_url")
+    if not original_url:
+        issues.append("original_article_url_missing")
+    return issues
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("Usage: quality_gate.py analysis-output/YYYY-MM-DD", file=sys.stderr)
+        return 2
+    folder = Path(sys.argv[1])
+    if not folder.is_dir():
+        print(f"Analysis folder not found: {folder}", file=sys.stderr)
+        return 2
+    registry = json.loads(Path("config/syllabus_topics.json").read_text(encoding="utf-8"))
+    results = []
+    for path in sorted(folder.glob("*.json")):
+        if path.name == "analysis-summary.json":
+            continue
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+            issues = inspect(document, registry)
+            results.append({
+                "file": str(path),
+                "headline": document.get("article", {}).get("headline"),
+                "status": "passed_nonpublishing_quality_checks" if not issues else "failed",
+                "issues": issues,
+            })
+        except (OSError, ValueError, TypeError) as exc:
+            results.append({"file": str(path), "status": "failed", "issues": [f"unreadable_or_invalid_json:{type(exc).__name__}"]})
+    report = {
+        "schema_version": 1,
+        "stage": "non_publishing_quality_gate",
+        "analysis_file_count": len(results),
+        "passed_count": sum(x["status"] == "passed_nonpublishing_quality_checks" for x in results),
+        "failed_count": sum(x["status"] == "failed" for x in results),
+        "publication_authorized": False,
+        "results": results,
+        "limitations": [
+            "Automated checks cannot prove factual accuracy, article completeness or the quality of reasoning.",
+            "A pass is only permission for human editorial review, never automatic publication approval.",
+        ],
+    }
+    output = folder / "quality-gate.json"
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print(json.dumps({
+        "analysis_file_count": report["analysis_file_count"],
+        "passed_count": report["passed_count"],
+        "failed_count": report["failed_count"],
+        "publication_authorized": False,
+    }, ensure_ascii=False, indent=2))
+    return 1 if report["failed_count"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
