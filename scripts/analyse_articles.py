@@ -246,7 +246,7 @@ def main() -> int:
             original_url = article.get("original_article_url")
             if original_url:
                 log = document.setdefault("verification_log", [])
-                if not any(item.get("url") == original_url for item in log):
+                if not any(item.get("url") == original_url and "reachable" in str(item.get("access_status", "")).lower() for item in log):
                     log.append({
                         "source": article.get("source_name") or publisher_for_url(original_url),
                         "url": original_url,
