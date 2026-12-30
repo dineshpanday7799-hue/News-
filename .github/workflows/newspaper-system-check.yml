@@ -1,0 +1,68 @@
+name: Newspaper System - Infrastructure Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newspaper-system-check
+  cancel-in-progress: false
+
+jobs:
+  infrastructure-check:
+    name: Verify cloud runner and existing edition files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify existing site files without changing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f index.html
+          test -f .github/workflows/deploy-pages.yml
+          test -f archive/2026-12-29.html
+          test -f editions/2026-12-30.html
+          mkdir -p system-check-output
+          python - <<'PY'
+          import hashlib, json, pathlib, platform, datetime
+          paths = [
+              "index.html",
+              ".github/workflows/deploy-pages.yml",
+              "archive/2026-12-29.html",
+              "editions/2026-12-30.html",
+          ]
+          files = []
+          for name in paths:
+              p = pathlib.Path(name)
+              data = p.read_bytes()
+              files.append({
+                  "path": name,
+                  "bytes": len(data),
+                  "sha256": hashlib.sha256(data).hexdigest()
+              })
+          report = {
+              "check": "infrastructure-smoke-test",
+              "status": "passed",
+              "runner": platform.platform(),
+              "checked_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "files": files,
+              "note": "Read-only check. No newspaper edition or website file was modified."
+          }
+          pathlib.Path("system-check-output/report.json").write_text(
+              json.dumps(report, indent=2), encoding="utf-8"
+          )
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Save check report
+        uses: actions/upload-artifact@v4
+        with:
+          name: newspaper-system-check-report
+          path: system-check-output/report.json
+          if-no-files-found: error
+          retention-days: 14
