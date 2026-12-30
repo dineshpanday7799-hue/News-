@@ -62,6 +62,7 @@ class ListingParser(HTMLParser):
         self.current = None
         self.pending_entry = None
         self.last_seen_date = None
+        self.recent_text = []
         self.skip = 0
         self.visible = []
         self.skip_tags = {"script", "style", "noscript", "svg", "nav", "header", "footer"}
@@ -113,13 +114,17 @@ class ListingParser(HTMLParser):
             if self.current is not None:
                 self.current["parts"].append(value)
             else:
-                card_date = extract_nepali_date(value)
+                # Dates can be split across nested spans in the live publisher HTML.
+                self.recent_text.append(value)
+                self.recent_text = self.recent_text[-12:]
+                card_date = extract_nepali_date(" ".join(self.recent_text))
                 if card_date:
                     if self.pending_entry is not None:
                         self.pending_entry["published_date_nepali"] = card_date
                         self.pending_entry = None
                     else:
                         self.last_seen_date = card_date
+                    self.recent_text = []
 
 
 def request_text(url: str) -> tuple[str, int, str]:
