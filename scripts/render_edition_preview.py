@@ -200,11 +200,17 @@ def render(folder: Path, gorkha_source_path: Path | None = None, historical_path
 
 
 def strip_gorkhapatra_page_furniture(source_text: str) -> str:
-    """Keep the article body; discard publisher recommendation/feed widgets."""
+    """Keep the article body; discard site furniture and recommendation widgets."""
     markers = ("\n\nयो पनि हेर्नुहोस्", "\n\nताजा समाचार", "\n\nताजा", "\n\nलोकप्रिय")
     positions = [source_text.find(marker) for marker in markers if source_text.find(marker) >= 0]
     if positions:
         source_text = source_text[:min(positions)]
+    # The article extractor may include the website's share/font toolbar before
+    # the first numbered Loksewa question. The page heading already identifies
+    # the source article, so begin at the actual question text.
+    first_question = re.search(r"(?m)^१[.)।]?\s*", source_text)
+    if first_question:
+        source_text = source_text[first_question.start():]
     return source_text.strip()
 
 
