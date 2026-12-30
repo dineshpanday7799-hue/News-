@@ -1,0 +1,25 @@
+{
+  "id": "/News-/",
+  "name": "Loksewa Newspaper",
+  "short_name": "Loksewa News",
+  "description": "Daily Loksewa-focused newspaper analysis and study editions.",
+  "start_url": "/News-/",
+  "scope": "/News-/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f3",
+  "theme_color": "#123d30",
+  "categories": [
+    "education",
+    "news",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icons/loksewa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
