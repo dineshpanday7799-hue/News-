@@ -1,0 +1,46 @@
+name: Newspaper - Pipeline Readiness
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/pipeline_preflight.py"
+      - ".github/workflows/newspaper-pipeline-preflight.yml"
+  schedule:
+    # 08:15 Nepal time, after the 08:05 source-collection run.
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newspaper-pipeline-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Check pipeline prerequisites
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check local files and credential presence
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_PARENT_PAGE_ID: ${{ secrets.NOTION_PARENT_PAGE_ID }}
+        run: python3 scripts/pipeline_preflight.py
+
+      - name: Save readiness report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newspaper-pipeline-preflight-${{ github.run_id }}
+          path: |
+            collection-output/pipeline-preflight.json
+            collection-output/preflight-summary.md
+          if-no-files-found: error
+          retention-days: 14
