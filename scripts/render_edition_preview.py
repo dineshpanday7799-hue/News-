@@ -38,14 +38,14 @@ footer{padding:0 18px 45px;color:var(--muted);font:13px/1.6 Arial,sans-serif}
 
 def inline(value: str) -> str:
     value = html.escape(value, quote=False)
-    value = re.sub(r"\\[([^\\]]+)\\]\\((https?://[^ )]+)\\)", r'<a href="\\2" target="_blank" rel="noopener noreferrer">\\1</a>', value)
-    value = re.sub(r"\\*\\*([^*]+)\\*\\*", r"<strong>\\1</strong>", value)
-    value = re.sub(r"(?<!\\*)\\*([^*]+)\\*(?!\\*)", r"<em>\\1</em>", value)
+    value = re.sub(r"\[([^\]]+)\]\((https?://[^ )]+)\)", r'<a href="\2" target="_blank" rel="noopener noreferrer">\1</a>', value)
+    value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
+    value = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", value)
     return value
 
 
 def markdown_to_html(source: str) -> str:
-    lines = source.replace("\\r\\n", "\\n").split("\\n")
+    lines = source.replace("\r\n", "\n").split("\n")
     out = []
     paragraph = []
     list_kind = None
@@ -94,21 +94,21 @@ def markdown_to_html(source: str) -> str:
         elif line.startswith("> "):
             flush_paragraph(); flush_list()
             out.append("<blockquote>" + inline(line[2:]) + "</blockquote>")
-        elif re.match(r"^[-*]\\s+", line):
+        elif re.match(r"^[-*]\s+", line):
             flush_paragraph()
             if list_kind != "ul":
                 flush_list(); out.append("<ul>"); list_kind = "ul"
-            out.append("<li>" + inline(re.sub(r"^[-*]\\s+", "", line)) + "</li>")
-        elif re.match(r"^\\d+[.)]\\s+", line):
+            out.append("<li>" + inline(re.sub(r"^[-*]\s+", "", line)) + "</li>")
+        elif re.match(r"^\d+[.)]\s+", line):
             flush_paragraph()
             if list_kind != "ol":
                 flush_list(); out.append("<ol>"); list_kind = "ol"
-            out.append("<li>" + inline(re.sub(r"^\\d+[.)]\\s+", "", line)) + "</li>")
+            out.append("<li>" + inline(re.sub(r"^\d+[.)]\s+", "", line)) + "</li>")
         else:
             flush_list()
             paragraph.append(line)
     flush_paragraph(); flush_list(); flush_table()
-    return "\\n".join(out)
+    return "\n".join(out)
 
 
 def render(folder: Path) -> tuple[str, int, list[str]]:
