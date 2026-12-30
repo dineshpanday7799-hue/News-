@@ -163,7 +163,6 @@ jobs:
           name: newspaper-source-register-${{ github.run_id }}
           path: |
             collection-output/*.json
-            collection-output/*.pdf
             collection-output/summary.md
             analysis-output/**
             preview-output/**
