@@ -74,6 +74,40 @@ class AnalysisEligibilityTests(unittest.TestCase):
         self.assertEqual(prepared["source_name"], "The Kathmandu Post")
         self.assertEqual(prepared["source_kind"], "news_article")
 
+    def test_duplicate_url_across_gorkhapatra_feeds_is_merged_once(self):
+        url = "https://gorkhapatraonline.com/news/1"
+        extraction = {"articles": [{
+            "title_from_feed": "News story", "page_title": "News story",
+            "source_url": url, "original_article_url": url,
+            "source_identity_verified": True, "extraction_status": "extracted",
+            "text": "समाचार " * 300, "word_count": 300,
+        }]}
+        listing = {"articles": [{
+            "title": "News story", "page_title": "News story",
+            "url": url, "final_url": url,
+            "published_date_nepali": "१५ पुस २०८३",
+            "article_page_header_date_nepali": "१५ पुस २०८३",
+            "listing_http_status": 200, "http_status": 200,
+            "extraction_status": "extracted_candidate", "text": "समाचार " * 300,
+            "material_type": "Unclassified — review required",
+        }]}
+        prepared = MODULE.prepare_articles(extraction, None, None, listing)
+        self.assertEqual(len(prepared), 1)
+        self.assertEqual(len(prepared[0]["source_labels"]), 2)
+
+    def test_gorkhapatra_exam_question_collections_are_not_news_analysis_inputs(self):
+        listing = {"articles": [{
+            "title": "प्रश्नोत्तर", "page_title": "प्रश्नोत्तर",
+            "url": "https://gorkhapatraonline.com/news/1",
+            "final_url": "https://gorkhapatraonline.com/news/1",
+            "published_date_nepali": "१५ पुस २०८३",
+            "article_page_header_date_nepali": "१५ पुस २०८३",
+            "listing_http_status": 200, "http_status": 200,
+            "extraction_status": "extracted_candidate", "text": "प्रश्न " * 300,
+            "material_type": "Gorkhapatra objective",
+        }]}
+        self.assertEqual(MODULE.prepare_articles({"articles": []}, None, None, listing), [])
+
     def test_gorkhapatra_issue_date_and_publisher_identity_are_checked(self):
         row = {
             "title": "शीर्षक", "page_title": "शीर्षक",
