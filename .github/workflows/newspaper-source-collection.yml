@@ -52,10 +52,8 @@ jobs:
 
       - name: Collect Wednesday Gorkhapatra Loksewa material
         id: gorkhapatra_loksewa
-        if: steps.collection.outcome == 'success' && env.NEPAL_WEEKDAY == '3'
+        if: steps.collection.outcome == 'success' && steps.nepal_date.outputs.weekday == '3'
         continue-on-error: true
-        env:
-          NEPAL_WEEKDAY: ${{ steps.nepal_date.outputs.weekday }}
         run: |
           python3 scripts/collect_gorkhapatra_loksewa.py
 
