@@ -10,6 +10,7 @@ on:
   # Verifies that each Gorkhapatra listing-card date reaches the issue filter.
   # Verifies source identity independently of misleading foreign canonical tags.
   # Audits merged Kathmandu Post and Wednesday Gorkhapatra source evidence before any AI call.
+  # ChatGPT-ready packet builder is included in the artifact for zero-cost manual analysis.
   # Current-source audit writes per-article eligibility, link evidence and source identity decisions to the artifact.
   # Current-source audit also labels publisher and material type for the final edition manifest.
   # Historical audit compares each current article with every prior article in all available edition HTML files.
@@ -228,6 +229,7 @@ jobs:
             collection-output/summary.md
             analysis-output/**
             preview-output/**
+            chatgpt-packets/**
           if-no-files-found: warn
           retention-days: 14
 
