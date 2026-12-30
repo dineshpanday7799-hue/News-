@@ -134,6 +134,21 @@ def clean_text(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip()
 
 
+def extraction_summary(results: list[dict], candidate_count: int, truncated: bool) -> dict:
+    extracted = sum(x.get("extraction_status") == "extracted" for x in results)
+    thin = sum(x.get("extraction_status") == "thin_or_blocked" for x in results)
+    failed = sum(x.get("extraction_status") == "failed" for x in results)
+    return {
+        "candidate_count_today": candidate_count,
+        "attempted_count": len(results),
+        "extracted_count": extracted,
+        "thin_or_blocked_count": thin,
+        "failed_count": failed,
+        "truncated": truncated,
+        "stage_status": "passed_with_review_items" if extracted else "blocked_no_usable_text",
+    }
+
+
 def extract_one(item: dict) -> dict:
     url = item.get("url", "")
     result = {
@@ -224,18 +239,14 @@ def main() -> int:
     items = items[:MAX_ARTICLES]
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         results = list(pool.map(extract_one, items))
+    counts = extraction_summary(results, len(seen), truncated)
     report = {
         "schema_version": 1,
         "stage": "heuristic_article_extraction",
         "run_date_nepal": run_date,
         "created_at_nepal": dt.datetime.now(TZ).isoformat(),
-        "candidate_count_today": len(seen),
-        "attempted_count": len(results),
+        **counts,
         "not_attempted_due_to_limit": max(0, len(seen) - len(results)),
-        "truncated": truncated,
-        "extracted_count": sum(x["extraction_status"] == "extracted" for x in results),
-        "thin_or_blocked_count": sum(x["extraction_status"] == "thin_or_blocked" for x in results),
-        "failed_count": sum(x["extraction_status"] == "failed" for x in results),
         "articles": results,
         "limitations": [
             "Generic HTML extraction is heuristic and may include page furniture or miss article paragraphs.",
@@ -255,8 +266,9 @@ def main() -> int:
         "failed_count": report["failed_count"],
         "truncated": report["truncated"],
     }, indent=2))
-    # Extraction failures are retained as review items; they do not publish.
-    return 0
+    # Keep the report for diagnosis, but fail the stage when no article text
+    # could be extracted. A green workflow must not mean empty extraction.
+    return 1 if counts["extracted_count"] == 0 else 0
 
 
 if __name__ == "__main__":
