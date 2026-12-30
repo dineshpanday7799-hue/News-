@@ -3,144 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123e31">
-<title>Loksewa Daily Newspaper Intelligence — Dashboard</title>
+<meta name="theme-color" content="#123d30">
+<title>Loksewa Newspaper Calendar</title>
 <style>
-:root{--ink:#172720;--muted:#65756c;--green:#155b43;--green2:#237553;--line:#dfe9e3;--paper:#fff;--bg:#f2f6f3;--soft:#eaf3ed;--blue:#edf3fb;--amber:#fff6e7;--red:#fff0ee;--shadow:0 12px 34px rgba(24,55,39,.07)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
-.hero{background:radial-gradient(circle at 85% 12%,#2d7858 0,transparent 32%),linear-gradient(130deg,#102f25,#1c5b40);color:#fff;padding:34px 20px 42px}
-.wrap{max-width:1120px;margin:auto}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.15em;color:#cfe5d7}.live{font-size:11px;font-weight:800;letter-spacing:.08em;border:1px solid #ffffff55;border-radius:99px;padding:6px 10px;color:#e7f4ec}
-h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.04em;margin:25px 0 12px}.lead{max-width:690px;color:#dfede4;font-size:16px;margin:0}.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.hero-meta span{font-size:12px;color:#eff7f1;background:#ffffff16;border:1px solid #ffffff28;padding:7px 11px;border-radius:8px}
-main{max-width:1120px;margin:auto;padding:26px 18px 52px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}.section-head h2{font-size:19px;letter-spacing:-.02em;margin:0}.section-head p{margin:0;color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);min-width:0}.feature{grid-column:span 7;background:linear-gradient(145deg,#fff,#f5faf6)}.special{grid-column:span 5}.small{grid-column:span 4}.wide{grid-column:span 8}.full{grid-column:1/-1}
-.eyebrow{font-size:10px;font-weight:850;letter-spacing:.13em;color:var(--green2);text-transform:uppercase}.card h3{font-size:20px;line-height:1.25;letter-spacing:-.025em;margin:8px 0}.card p{color:var(--muted);margin:8px 0 14px;font-size:14px}.big-number{font-size:36px;line-height:1;font-weight:850;letter-spacing:-.05em;color:var(--green);margin:12px 0 4px}.muted-small{font-size:12px;color:var(--muted)}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:750;border:1px solid var(--line);background:#fff;color:var(--green)}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn:hover{text-decoration:none;filter:brightness(.97)}
-.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}.ok{background:#e7f4eb;color:#17603e}.partial{background:var(--amber);color:#875b16}.pending{background:#eef1f3;color:#59656b}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.issue-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.issue{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}.issue strong{display:block;font-size:13px;line-height:1.4}.issue span{display:block;color:var(--muted);font-size:11px;margin-top:5px}
-.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:16px}.stage{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}.stage b{display:block;font-size:12px;margin:7px 0 3px}.stage small{display:block;color:var(--muted);font-size:11px;line-height:1.4}
-.archive-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}.archive-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:11px 0}.archive-row:last-child{border:0}.archive-row strong{font-size:14px}.archive-row small{display:block;color:var(--muted);font-size:11px}
-.notice{background:var(--amber);border:1px solid #f0dfbd;border-radius:12px;padding:13px 15px;color:#654b1e;font-size:13px;margin-top:14px}
-footer{max-width:1120px;margin:auto;padding:0 18px 34px;color:var(--muted);font-size:12px}
-@media(max-width:760px){.feature,.special,.small,.wide{grid-column:1/-1}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.issue-list{grid-template-columns:1fr}.hero{padding:27px 18px 34px}main{padding:18px 12px 40px}.card{padding:17px}.section-head{align-items:start;flex-direction:column}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-
-.calendar-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
-.calendar-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
-.calendar-month{font-size:clamp(22px,3vw,30px);font-weight:850;letter-spacing:-.04em;margin:0}
-.calendar-nav{display:flex;gap:8px}.cal-nav{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--green);font-size:20px;cursor:pointer}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.cal-weekday{text-align:center;color:var(--muted);font-size:12px;font-weight:800;padding:8px 0}
-.cal-day{min-height:92px;border:1px solid var(--line);border-radius:12px;background:#fbfdfb;padding:10px;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-decoration:none;transition:border-color .15s,background .15s}
-.cal-day .num{font-size:17px;font-weight:750}.cal-day .edition-mark{font-size:10px;font-weight:800;color:var(--green);background:#e8f4ec;border-radius:6px;padding:4px 6px}
-a.cal-day:hover{border-color:var(--green);background:#f0f8f2;text-decoration:none;transform:translateY(-1px)}
-.cal-day.today{outline:2px solid #7bb995;outline-offset:-2px}.cal-day.empty{background:transparent;border-color:transparent}
-.cal-day.unpublished{color:#9aa69f;background:#f8faf8}
-.calendar-foot{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--muted);font-size:12px}
-.cal-key{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
-@media(max-width:600px){.calendar-card{padding:13px}.calendar-grid{gap:4px}.cal-day{min-height:66px;padding:7px 5px;border-radius:8px}.cal-day .num{font-size:14px}.cal-day .edition-mark{font-size:8px;padding:3px 4px}.cal-weekday{font-size:10px;padding:5px 0}.calendar-top{margin-bottom:12px}.cal-nav{width:36px;height:36px}}
+:root{color-scheme:light;--forest:#174b39;--forest-dark:#103729;--ink:#20352b;--muted:#748278;--line:#e4ebe5;--canvas:#f4f7f3;--white:#fff;--mint:#eaf4ed;--gold:#d8b66a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#e1eee4 0,transparent 48%),var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(100% - 36px,1000px);margin:0 auto;padding:clamp(30px,7vh,76px) 0 48px}
+.intro{text-align:center;max-width:670px;margin:0 auto 34px}
+.kicker{display:inline-flex;align-items:center;gap:8px;color:var(--forest);font-size:11px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+.kicker:before,.kicker:after{content:"";width:22px;height:1px;background:#a8c2af}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);font-weight:500;letter-spacing:-.045em;line-height:1.08;margin:15px 0 12px;color:var(--forest-dark)}
+.intro p{font-size:15px;line-height:1.75;color:#68766d;margin:0 auto;max-width:590px}
+.calendar-shell{background:var(--white);border:1px solid #e5ece6;border-radius:24px;padding:clamp(17px,3.5vw,34px);box-shadow:0 22px 65px rgba(28,64,43,.09),0 2px 8px rgba(28,64,43,.035)}
+.calendar-header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:23px;border-bottom:1px solid var(--line)}
+.month-label{font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,4vw,34px);font-weight:500;letter-spacing:-.035em;color:var(--forest-dark);margin:0}
+.month-controls{display:flex;gap:8px}
+.nav-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--forest);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.nav-btn:hover{background:var(--mint);border-color:#b9d0bf;transform:translateY(-1px)}
+.nav-btn:focus-visible,.date-link:focus-visible{outline:3px solid #9ac4a7;outline-offset:3px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;padding-top:18px}
+.weekday{text-align:center;color:#829087;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:7px 0 10px}
+.date-cell{position:relative;min-height:104px;border:1px solid #edf1ed;border-radius:14px;background:#fbfcfb;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;color:#9aa59d}
+.date-cell .day-number{font-size:16px;font-weight:650;color:#718076}
+.date-cell.empty{border-color:transparent;background:transparent}
+.date-cell.available{background:#f5faf6;border-color:#dce9df;color:var(--forest);text-decoration:none;transition:transform .16s,box-shadow .16s,border-color .16s,background .16s}
+.date-cell.available .day-number{color:var(--forest-dark)}
+.date-cell.available:hover{background:#edf6ef;border-color:#9fbea7;box-shadow:0 8px 18px rgba(32,79,49,.08);transform:translateY(-2px)}
+.date-cell .edition-tag{display:inline-flex;align-items:center;gap:5px;border-radius:99px;background:#e5f1e8;color:#286342;font-size:10px;font-weight:800;padding:5px 8px;white-space:nowrap}
+.edition-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:#43875b}
+.date-cell.current{box-shadow:inset 0 0 0 1.5px #c49d4e}
+.date-cell.current .day-number{color:#805f20}
+.calendar-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:20px;padding-top:17px;color:#77847a;font-size:12px}
+.legend{display:flex;align-items:center;gap:8px}
+.legend-dot{width:9px;height:9px;border-radius:50%;background:#43875b;box-shadow:0 0 0 3px #e5f1e8}
+.hint{color:#89958c}
+@media(max-width:640px){main{width:min(100% - 22px,520px);padding:34px 0 28px}.intro{margin-bottom:24px}.intro p{font-size:13px;line-height:1.65}.calendar-shell{border-radius:19px;padding:14px 11px 15px}.calendar-header{padding:0 3px 16px}.nav-btn{width:37px;height:37px;border-radius:11px}.calendar-grid{gap:5px;padding-top:12px}.weekday{font-size:9px;letter-spacing:.02em;padding:5px 0 8px}.date-cell{min-height:72px;padding:7px 5px;border-radius:9px}.date-cell .day-number{font-size:14px}.date-cell .edition-tag{font-size:8px;padding:4px 5px;gap:4px}.edition-tag:before{width:5px;height:5px}.calendar-bottom{margin-top:14px;padding:13px 3px 0;font-size:10px}}
+@media(max-width:370px){.calendar-grid{gap:3px}.date-cell{min-height:65px;padding:6px 3px}.date-cell .edition-tag{font-size:7px;padding:3px 4px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap">
-<div class="topline"><div class="brand">LOKSEWA · DAILY NEWSPAPER INTELLIGENCE</div><div class="live">DASHBOARD · LIVE SITE</div></div>
-<h1>Your daily newspaper.<br>Built for Loksewa.</h1>
-<p class="lead">A syllabus-first reading desk for Nepal Administration Service — General Administration. Read the latest edition, open the Wednesday Gorkhapatra special, revisit archives and inspect the automation pipeline.</p>
-<div class="hero-meta"><span>📚 14-part article analysis</span><span>🎯 Relevance-based syllabus mapping</span><span>🇳🇵 Nepal-focused</span><span>📱 Mobile-ready</span></div>
-</div></header>
-<main>\n
-<div class="section-head"><h2>Edition calendar</h2><p>Select a published date to open that day's webpage</p></div>
-<section class="calendar-card" aria-label="Newspaper edition calendar">
-  <div class="calendar-top"><h3 class="calendar-month" id="calendar-month">December 2026</h3><div class="calendar-nav"><button class="cal-nav" id="cal-prev" type="button" aria-label="Previous month">‹</button><button class="cal-nav" id="cal-next" type="button" aria-label="Next month">›</button></div></div>
-  <div class="calendar-grid" id="calendar-grid" aria-live="polite"></div>
-  <div class="calendar-foot"><span class="cal-key"></span> Published edition — tap the date to read</div>
-</section>
-
-<div class="section-head"><h2>Today's reading desk</h2><p>Latest published material · 30 December 2026</p></div>
-<div class="grid">
-<section class="card feature">
-<div class="eyebrow">Latest daily edition · The Kathmandu Post</div>
-<h3>30 December 2026 — Daily Edition</h3>
-<div class="big-number">14</div><div class="muted-small">selected syllabus-relevant article analyses</div>
-<p>Fourteen independent analyses, each following the established 14-section structure. Selection is relevance-based, not based on a fixed article quota. Stories originally published on 29 December are labelled as related coverage.</p>
-<div class="actions"><a class="btn primary" href="./editions/2026-12-30.html">Read today's edition →</a><a class="btn" href="./editions/2026-12-30.html#contents">Browse all 14 stories</a></div>
-</section>
-<section class="card special">
-<div class="eyebrow">Wednesday supplement · Separate publication</div>
-<h3>Gorkhapatra Loksewa Special</h3>
-<p>The dedicated Loksewa preparation material is kept separate from current-affairs news analysis, preserving the original Nepali content and source links.</p>
-<div class="pill ok"><span class="dot"></span>Separate special edition</div>
-<div class="actions"><a class="btn primary" href="./specials/gorkhapatra-loksewa-2026-12-30.html">Open Gorkhapatra special →</a></div>
-</section>
-<section class="card small">
-<div class="eyebrow">Archive</div><h3>Previous editions</h3><p>Earlier daily editions remain available; new editions should be added without overwriting old ones.</p>
-<div class="archive-list">
-<a class="archive-row" href="./archive/"><span><strong>Browse all editions</strong><small>Searchable archive catalogue</small></span><span>→</span></a>
-<a class="archive-row" href="./archive/2026-12-29.html"><span><strong>29 December 2026</strong><small>Daily edition · 20 articles</small></span><span>→</span></a>
-</div>
-</section>
-<section class="card small">
-<div class="eyebrow">Editorial standard</div><h3>14-section analysis</h3><p>Key Developments is the expanded core. Technical terms are explained, legal claims are qualified and syllabus links must be exact.</p>
-<div class="pill ok"><span class="dot"></span>Format established</div>
-</section>
-<section class="card small">
-<div class="eyebrow">Operating principle</div><h3>No forced syllabus links</h3><p>Only defensible connections to the original master syllabus are included. Weak or indirect matches are excluded or labelled as context.</p>
-<div class="pill ok"><span class="dot"></span>Relevance first</div>
-</section>
-</div>
-
-<div class="section-head"><h2>Automation & quality pipeline</h2><p>Honest status · Not every stage is automated yet</p></div>
-<section class="card full">
-<p>The source pipeline runs in GitHub Actions. It collects newspaper feeds, extracts article text, checks link reachability, audits duplicate/source evidence, generates syllabus candidates and prepares a ChatGPT packet. Detailed editorial analysis and final publication still require further integration and quality gates.</p>
-<div class="pipeline">
-<div class="stage"><span class="pill ok"><span class="dot"></span>Working</span><b>Scheduled collection</b><small>Daily at 08:05 Nepal time.</small></div>
-<div class="stage"><span class="pill ok"><span class="dot"></span>Working</span><b>Extraction & packet</b><small>Article text and review packet are generated.</small></div>
-<div class="stage"><span class="pill partial"><span class="dot"></span>Needs review</span><b>Source verification</b><small>Reachability checks are not the same as full original-page verification.</small></div>
-<div class="stage"><span class="pill partial"><span class="dot"></span>Needs review</span><b>Analysis & syllabus</b><small>Candidate mapping exists; final editorial judgement remains essential.</small></div>
-<div class="stage"><span class="pill pending"><span class="dot"></span>Not complete</span><b>Auto publication</b><small>End-to-end analysis, Notion sync and publishing are not yet fully automated.</small></div>
-</div>
-<div class="notice"><strong>Transparency note:</strong> A successful collection run does not mean a complete newspaper edition has been analysed or published. Each stage must pass its own checks before the edition is marked complete.</div>
-<div class="actions"><a class="btn primary" href="https://github.com/dineshpanday7799-hue/News-/actions">Inspect automation runs on GitHub →</a><a class="btn" href="https://github.com/dineshpanday7799-hue/News-">Open project repository</a></div>
-</section>
-
-<div class="section-head"><h2>How each edition is organised</h2><p>Consistent structure, article-specific depth</p></div>
-<div class="grid">
-<section class="card wide"><div class="eyebrow">The reading method</div><h3>Understand the story, then connect it to the syllabus.</h3><p>Each selected article is designed to move from the actual report to its background, concepts, legal framework, evidence, critical analysis, administrative implications and examination relevance. The full source and verification log should make it possible to distinguish what is known from what is merely alleged or proposed.</p></section>
-<section class="card small"><div class="eyebrow">Study reference</div><h3>Master syllabus</h3><p>Use the original syllabus as the authority for every code and full topic title.</p><div class="actions"><a class="btn" href="https://www.notion.so/445311bde0d0811820cfc9a5818214ab">Open master syllabus ↗</a></div></section>
-</div>
+<main>
+  <header class="intro">
+    <div class="kicker">Loksewa newspaper insights</div>
+    <h1>Your reading calendar</h1>
+    <p>Choose a date to open its newspaper insight edition. Dates marked <strong>Published</strong> have an edition available; other dates will become active when their editions are published.</p>
+  </header>
+  <section class="calendar-shell" aria-label="Newspaper edition calendar">
+    <div class="calendar-header">
+      <h2 class="month-label" id="month-label">December 2026</h2>
+      <div class="month-controls">
+        <button class="nav-btn" id="previous-month" type="button" aria-label="Previous month">‹</button>
+        <button class="nav-btn" id="next-month" type="button" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="calendar-grid" id="calendar-grid" aria-live="polite"></div>
+    <div class="calendar-bottom">
+      <span class="legend"><span class="legend-dot"></span> Published edition</span>
+      <span class="hint">Select a published date to read</span>
+    </div>
+  </section>
 </main>
-<footer><div class="wrap">Loksewa Daily Newspaper Intelligence · Existing editions are preserved in the archive. Dashboard status describes the implemented system, not an assumption that unfinished automation is complete.</div></footer>
-
 <script>
 (()=>{
  const editions={
-  "2026-12-29":{url:"./archive/2026-12-29.html",label:"Daily edition"},
-  "2026-12-30":{url:"./editions/2026-12-30.html",label:"Daily edition"}
+  "2026-12-29":"./archive/2026-12-29.html",
+  "2026-12-30":"./editions/2026-12-30.html"
  };
- let shown=new Date(2026,11,1);
- const grid=document.getElementById("calendar-grid"),monthLabel=document.getElementById("calendar-month");
+ let visibleMonth=new Date(2026,11,1);
+ const grid=document.getElementById("calendar-grid");
+ const label=document.getElementById("month-label");
  const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
  function render(){
-  const y=shown.getFullYear(),m=shown.getMonth();
-  monthLabel.textContent=new Intl.DateTimeFormat("en",{month:"long",year:"numeric"}).format(shown);
-  grid.innerHTML="";
-  weekdays.forEach(day=>{const el=document.createElement("div");el.className="cal-weekday";el.textContent=day;grid.appendChild(el)});
-  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
-  for(let i=0;i<first;i++){const blank=document.createElement("div");blank.className="cal-day empty";blank.setAttribute("aria-hidden","true");grid.appendChild(blank)}
-  for(let d=1;d<=days;d++){
-   const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),edition=editions[key];
-   const el=edition?document.createElement("a"):document.createElement("div");
-   el.className="cal-day "+(edition?"published":"unpublished");
-   if(key==="2026-12-30")el.classList.add("today");
-   if(edition){el.href=edition.url;el.setAttribute("aria-label",d+" "+monthLabel.textContent+", open "+edition.label)}
-   const num=document.createElement("span");num.className="num";num.textContent=d;el.appendChild(num);
-   if(edition){const mark=document.createElement("span");mark.className="edition-mark";mark.textContent="Published";el.appendChild(mark)}
-   grid.appendChild(el);
+  const year=visibleMonth.getFullYear(),month=visibleMonth.getMonth();
+  label.textContent=new Intl.DateTimeFormat("en",{month:"long",year:"numeric"}).format(visibleMonth);
+  grid.replaceChildren();
+  weekdays.forEach(day=>{
+   const el=document.createElement("div");
+   el.className="weekday";el.textContent=day;grid.appendChild(el);
+  });
+  const offset=new Date(year,month,1).getDay();
+  const total=new Date(year,month+1,0).getDate();
+  for(let i=0;i<offset;i++){
+   const blank=document.createElement("div");
+   blank.className="date-cell empty";blank.setAttribute("aria-hidden","true");grid.appendChild(blank);
+  }
+  for(let day=1;day<=total;day++){
+   const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+   const url=editions[key];
+   const cell=document.createElement(url?"a":"div");
+   cell.className="date-cell "+(url?"available":"");
+   if(key==="2026-12-30")cell.classList.add("current");
+   const number=document.createElement("span");
+   number.className="day-number";number.textContent=day;cell.appendChild(number);
+   if(url){
+    cell.href=url;
+    cell.setAttribute("aria-label",day+" "+label.textContent+", open published edition");
+    const tag=document.createElement("span");tag.className="edition-tag";tag.textContent="Published";cell.appendChild(tag);
+   }
+   grid.appendChild(cell);
   }
  }
- document.getElementById("cal-prev").addEventListener("click",()=>{shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render()});
- document.getElementById("cal-next").addEventListener("click",()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render()});
+ document.getElementById("previous-month").addEventListener("click",()=>{
+  visibleMonth=new Date(visibleMonth.getFullYear(),visibleMonth.getMonth()-1,1);render();
+ });
+ document.getElementById("next-month").addEventListener("click",()=>{
+  visibleMonth=new Date(visibleMonth.getFullYear(),visibleMonth.getMonth()+1,1);render();
+ });
  render();
 })();
 </script>
-</body></html>
+</body>
+</html>
