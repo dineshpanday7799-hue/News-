@@ -31,6 +31,7 @@ class ArticleParser(HTMLParser):
 
     BLOCKS = {"p", "h1", "h2", "h3", "li", "blockquote"}
     SKIP = {"script", "style", "noscript", "svg", "nav", "footer", "header", "form"}
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
     def __init__(self, base_url: str):
         super().__init__(convert_charrefs=True)
@@ -43,8 +44,6 @@ class ArticleParser(HTMLParser):
         self.current: list[str] = []
         self.capture_depth = 0
         self.skip_depth = 0
-        self.capture_stack: list[bool] = []
-        self.skip_stack: list[bool] = []
 
     def handle_starttag(self, tag: str, attrs):
         attrs = {k.lower(): (v or "") for k, v in attrs}
@@ -59,36 +58,29 @@ class ArticleParser(HTMLParser):
             href = attrs.get("href")
             if href:
                 self.canonical = urljoin(self.base_url, href)
-
-        parent_capture = self.capture_depth > 0
-        parent_skip = self.skip_depth > 0
-        is_capture = tag in {"article", "main"} and not parent_skip
-        is_skip = tag in self.SKIP
-        self.capture_stack.append(is_capture)
-        self.skip_stack.append(is_skip)
-        if is_capture:
-            self.capture_depth += 1
-        if is_skip:
+        if tag in self.SKIP:
             self.skip_depth += 1
-
-        if self.capture_depth and not self.skip_depth and tag in self.BLOCKS:
-            if self.current:
-                self._flush()
-        if self.capture_depth and not self.skip_depth and tag == "br":
+        elif tag in {"article", "main"} and self.skip_depth == 0:
+            self.capture_depth += 1
+        if self.capture_depth and self.skip_depth == 0 and tag in self.BLOCKS:
             self._flush()
+        if self.capture_depth and self.skip_depth == 0 and tag == "br":
+            self._flush()
+
+    def handle_startendtag(self, tag: str, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID:
+            self.handle_endtag(tag)
 
     def handle_endtag(self, tag: str):
         if tag == "title":
             self.in_title = False
-        if self.capture_depth and not self.skip_depth and tag in self.BLOCKS:
+        if self.capture_depth and self.skip_depth == 0 and tag in self.BLOCKS:
             self._flush()
-        if self.capture_stack:
-            was_capture = self.capture_stack.pop()
-            was_skip = self.skip_stack.pop()
-            if was_capture:
-                self.capture_depth = max(0, self.capture_depth - 1)
-            if was_skip:
-                self.skip_depth = max(0, self.skip_depth - 1)
+        if tag in self.SKIP and self.skip_depth:
+            self.skip_depth -= 1
+        elif tag in {"article", "main"} and self.capture_depth and self.skip_depth == 0:
+            self.capture_depth -= 1
 
     def handle_data(self, data: str):
         value = re.sub(r"\s+", " ", data).strip()
