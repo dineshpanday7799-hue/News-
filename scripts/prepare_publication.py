@@ -8,21 +8,24 @@ import re
 from pathlib import Path
 
 
-def prepare(main_preview: Path, special_preview: Path, date: str, root: Path) -> dict:
+def prepare(main_preview: Path, date: str, root: Path,
+            special_preview: Path | None = None) -> dict:
     main = main_preview.read_text(encoding="utf-8")
-    special = special_preview.read_text(encoding="utf-8")
+    special = special_preview.read_text(encoding="utf-8") if special_preview and special_preview.is_file() else None
 
-    article_count = len(re.findall(r'<article id="a\d+"', main))
+    article_count = len(re.findall(r'<article id="a\\d+"', main))
     if article_count < 1:
         raise ValueError("Main preview contains no rendered article cards")
     if "UNPUBLISHED PREVIEW" not in main or "NOT PUBLISHED" not in main:
         raise ValueError("Expected an unpublished preview; refusing an already transformed or unknown file")
-    if "यो पनि हेर्नुहोस्" in special or "बाढीमा अमेरिकी नागरिकको खोजी" in special:
-        raise ValueError("Gorkhapatra special contains publisher recommendation widgets")
-    if "२०. देशभरका सबै भन्सार कार्यालय" not in special:
-        raise ValueError("Gorkhapatra objective source appears incomplete: question 20 not found")
-    if len(re.findall(r"<tr><td>", special)) < 20:
-        raise ValueError("Gorkhapatra objective fact-check table is incomplete")
+
+    if special is not None:
+        if "यो पनि हेर्नुहोस्" in special or "बाढीमा अमेरिकी नागरिकको खोजी" in special:
+            raise ValueError("Gorkhapatra special contains publisher recommendation widgets")
+        if "२०. देशभरका सबै भन्सार कार्यालय" not in special:
+            raise ValueError("Gorkhapatra objective source appears incomplete: question 20 not found")
+        if len(re.findall(r"<tr><td>", special)) < 20:
+            raise ValueError("Gorkhapatra objective fact-check table is incomplete")
 
     main = main.replace(
         '<meta name="robots" content="noindex,nofollow">',
@@ -47,32 +50,43 @@ def prepare(main_preview: Path, special_preview: Path, date: str, root: Path) ->
         "Published edition. Source links and verification limitations are recorded within each article analysis.",
     )
 
-    special = special.replace(
-        '<meta name="robots" content="noindex,nofollow">',
-        '<meta name="robots" content="index,follow">',
-    )
-    special = special.replace(
-        "Original Nepali source text preserved. Open each source link to verify the published original.",
-        "बुधबारको समर्पित लोकसेवा तयारी सामग्री प्रकाशित। मूल प्रश्नोत्तर र सम्पादकीय तथ्य-जाँच छुट्टाछुट्टै राखिएका छन्।",
-    )
-
     editions_dir = root / "editions"
     specials_dir = root / "specials"
     editions_dir.mkdir(parents=True, exist_ok=True)
     specials_dir.mkdir(parents=True, exist_ok=True)
     main_out = editions_dir / f"{date}-complete.html"
-    special_out = specials_dir / f"gorkhapatra-loksewa-{date}.html"
     main_out.write_text(main, encoding="utf-8")
-    special_out.write_text(special, encoding="utf-8")
+
+    special_out = None
+    if special is not None:
+        special = special.replace(
+            '<meta name="robots" content="noindex,nofollow">',
+            '<meta name="robots" content="index,follow">',
+        )
+        special = special.replace(
+            "Original Nepali source text preserved. Open each source link to verify the published original.",
+            "बुधबारको समर्पित लोकसेवा तयारी सामग्री प्रकाशित। मूल प्रश्नोत्तर र सम्पादकीय तथ्य-जाँच छुट्टाछुट्टै राखिएका छन्।",
+        )
+        special_out = specials_dir / f"gorkhapatra-loksewa-{date}.html"
+        special_out.write_text(special, encoding="utf-8")
 
     index = root / "index.html"
     index_text = index.read_text(encoding="utf-8")
-    old_link = f'"{date}":"./editions/{date}.html"'
+    key = f'"{date}"'
     new_link = f'"{date}":"./editions/{date}-complete.html"'
-    if old_link in index_text:
-        index_text = index_text.replace(old_link, new_link, 1)
-    elif new_link not in index_text:
-        raise ValueError(f"Calendar does not contain the expected {date} edition entry")
+    if key in index_text:
+        index_text, replacements = re.subn(
+            rf'"{re.escape(date)}"\\s*:\\s*"[^"]+"', new_link, index_text, count=1
+        )
+        if replacements != 1:
+            raise ValueError(f"Calendar entry for {date} exists but could not be updated")
+    else:
+        match = re.search(r'(const\\s+editions\\s*=\\s*\\{)(.*?)(\\};)', index_text, flags=re.S)
+        if not match:
+            raise ValueError("Could not locate the calendar editions registry")
+        body = match.group(2).rstrip()
+        separator = "," if body.strip() and not body.rstrip().endswith(",") else ""
+        index_text = index_text[:match.start()] + match.group(1) + body + separator + "\\n  " + new_link + "\\n" + match.group(3) + index_text[match.end():]
     index.write_text(index_text, encoding="utf-8")
 
     record = {
@@ -80,15 +94,15 @@ def prepare(main_preview: Path, special_preview: Path, date: str, root: Path) ->
         "edition_date": date,
         "published_article_count": article_count,
         "main_page": str(main_out.relative_to(root)),
-        "gorkhapatra_special": str(special_out.relative_to(root)),
+        "gorkhapatra_special": str(special_out.relative_to(root)) if special_out else None,
         "calendar_updated": True,
         "previous_edition_preserved": (editions_dir / f"{date}.html").is_file(),
         "publication_mode": "versioned_static_site_deployment",
-        "note": "The previous edition file was not overwritten. Gorkhapatra includes only its dedicated Loksewa objective/subjective material.",
+        "note": "Previous editions are preserved. A Gorkhapatra special is included only when a verified Wednesday Loksewa special preview is supplied.",
     }
     record_path = root / "publication" / f"{date}-publication-record.json"
     record_path.parent.mkdir(parents=True, exist_ok=True)
-    record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     return record
 
 
@@ -96,10 +110,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     parser.add_argument("--preview", type=Path, required=True)
-    parser.add_argument("--special", type=Path, required=True)
+    parser.add_argument("--special", type=Path)
     parser.add_argument("--root", type=Path, default=Path("."))
     args = parser.parse_args()
-    record = prepare(args.preview, args.special, args.date, args.root)
+    record = prepare(args.preview, args.date, args.root, args.special)
     print(json.dumps(record, ensure_ascii=False, indent=2))
     return 0
 
