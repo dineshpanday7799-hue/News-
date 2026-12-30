@@ -64,7 +64,7 @@
     },
     "sections": {
       "type": "array",
-      "minItems": 14,
+      "minItems": 0,
       "maxItems": 14,
       "items": {
         "type": "object",
