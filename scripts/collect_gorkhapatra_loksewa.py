@@ -34,6 +34,16 @@ def clean(value: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(value or "")).strip()
 
 
+def extract_nepali_date(page: str) -> str | None:
+    """Extract a visible Bikram Sambat date exactly as printed by the publisher."""
+    visible = clean(re.sub(r"<[^>]+>", " ", html.unescape(page)))
+    match = re.search(
+        r"([०-९0-9]{1,2}\s+(?:बैशाख|वैशाख|जेठ|असार|साउन|श्रावण|भदौ|भाद्र|असोज|आश्विन|कात्तिक|कार्तिक|मङ्सिर|मंसिर|पुस|पौष|माघ|फागुन|फाल्गुन|चैत|चैत्र)\s+[०-९0-9]{4})",
+        visible,
+    )
+    return match.group(1) if match else None
+
+
 class ListingParser(HTMLParser):
     """Collect article links and visible listing text without losing Devanagari."""
 
@@ -109,13 +119,7 @@ def fetch_article(item: dict) -> dict:
         page, status, final_url = request_text(item["url"])
         result["final_url"] = final_url
         # Preserve the publisher's Bikram Sambat date exactly; never guess a conversion.
-        visible_page = clean(re.sub(r"<[^>]+>", " ", html.unescape(page)))
-        bs_date = re.search(
-            r"([०-९0-9]{1,2}\s+(?:बैशाख|वैशाख|जेठ|असार|साउन|श्रावण|भदौ|भाद्र|असोज|आश्विन|कात्तिक|कार्तिक|मङ्सिर|मंसिर|पुस|पौष|माघ|फागुन|फाल्गुन|चैत|चैत्र)\s+[०-९0-9]{4})",
-            visible_page
-        )
-        if bs_date:
-            result["published_date_nepali"] = bs_date.group(1)
+        result["published_date_nepali"] = extract_nepali_date(page)
         title = re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S)
         result["page_title"] = clean(re.sub(r"<[^>]+>", " ", title.group(1))) if title else None
         canonical = re.search(r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)', page, re.I)
