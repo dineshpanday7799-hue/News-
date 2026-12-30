@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "edition_date": "2026-12-30",
+  "source_run_id": 52748065285,
+  "screened_count": 27,
+  "selected_count": 10,
+  "analysed_count": 6,
+  "analysis_pending_count": 4,
+  "contextual_only_count": 7,
+  "rejected_count": 10,
+  "blocked_count": 0,
+  "analysis_files": [
+    "01-parliamentary-session.json",
+    "02-judicial-council-probe.json",
+    "03-nepse-restructuring.json",
+    "04-youth-employment-migration.json",
+    "05-i-voting.json",
+    "06-geta-university-governance.json"
+  ],
+  "published": false,
+  "notion_archived": false,
+  "note": "This is an in-progress production run. The six analyses are draft records, not publication approvals. Four directly relevant articles remain to be analysed."
+}
