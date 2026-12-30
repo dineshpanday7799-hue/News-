@@ -77,7 +77,7 @@ def main() -> int:
 
     results = []
     for article in unique:
-        title = article.get("title") or ""
+        title = article.get("title") or article.get("title_from_feed") or article.get("page_title") or ""
         body = article.get("text") or article.get("summary") or ""
         article_tokens = tokens(title + " " + body)
         title_tokens = tokens(title)
