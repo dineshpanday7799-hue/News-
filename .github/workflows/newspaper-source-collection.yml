@@ -25,6 +25,12 @@ jobs:
       - name: Run extraction parser tests
         run: python3 -m unittest discover -s tests -v
 
+      - name: Determine Nepal-local weekday
+        id: nepal_date
+        run: |
+          echo "weekday=$(TZ=Asia/Kathmandu date +%u)" >> "$GITHUB_OUTPUT"
+          echo "date=$(TZ=Asia/Kathmandu date +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Collect scheduled newspaper feeds
         id: collection
         continue-on-error: true
@@ -43,6 +49,15 @@ jobs:
         continue-on-error: true
         run: |
           python3 scripts/extract_articles.py "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
+
+      - name: Collect Wednesday Gorkhapatra Loksewa material
+        id: gorkhapatra_loksewa
+        if: steps.collection.outcome == 'success' && env.NEPAL_WEEKDAY == '3'
+        continue-on-error: true
+        env:
+          NEPAL_WEEKDAY: ${{ steps.nepal_date.outputs.weekday }}
+        run: |
+          python3 scripts/collect_gorkhapatra_loksewa.py
 
       - name: Save source, link-check and extraction reports
         if: always()
@@ -64,6 +79,10 @@ jobs:
           fi
           if [ "${{ steps.extraction.outcome }}" != "success" ]; then
             echo "Article extraction stage failed; inspect the saved artifact."
+            exit 1
+          fi
+          if [ "${{ steps.gorkhapatra_loksewa.outcome }}" = "failure" ]; then
+            echo "Wednesday Gorkhapatra Loksewa collection failed; inspect the saved artifact."
             exit 1
           fi
 
