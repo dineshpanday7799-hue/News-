@@ -112,7 +112,7 @@ def markdown_to_html(source: str) -> str:
     return "\n".join(out)
 
 
-def render(folder: Path, gorkha_source_path: Path | None = None, historical_path: Path | None = None) -> tuple[str, int, list[str]]:
+def render(folder: Path, gorkha_source_path: Path | None = None, historical_path: Path | None = None, gorkha_special_url: str | None = None) -> tuple[str, int, list[str]]:
     gate_path = folder / "quality-gate.json"
     if not gate_path.is_file():
         raise ValueError("quality-gate.json is missing; refusing to render preview")
@@ -173,6 +173,14 @@ def render(folder: Path, gorkha_source_path: Path | None = None, historical_path
                 '<p>Every current article was compared against all archived and published edition articles available in this repository. Use matches for presentation patterns only; never reuse historical facts.</p>'
                 + "".join(history_items) + '</section>'
             )
+
+    special_link = (
+        f'<section class="intro"><div class="kicker">WEDNESDAY SPECIAL</div>'
+        f'<h2>Gorkhapatra Loksewa Preparation</h2>'
+        f'<p>The dedicated Wednesday Loksewa objective and subjective material is published separately. '
+        f'<a href="{html.escape(gorkha_special_url, quote=True)}">Open the Gorkhapatra Loksewa special →</a></p></section>'
+        if gorkha_special_url else ""
+    )
 
     html_doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -302,7 +310,7 @@ def main() -> int:
     folder = Path(sys.argv[1])
     gorkha_path = Path(sys.argv[2]) if len(sys.argv) >= 3 and sys.argv[2] != "-" else None
     historical_path = Path(sys.argv[3]) if len(sys.argv) == 4 and sys.argv[3] != "-" else None
-    document, count, failed = render(folder, gorkha_path, historical_path)
+    document, count, failed = render(folder, gorkha_path, historical_path, f"../specials/gorkhapatra-loksewa-{folder.name}.html" if gorkha_path else None)
     output = Path("preview-output") / f"{folder.name}.html"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(document, encoding="utf-8")
