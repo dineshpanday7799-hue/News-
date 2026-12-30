@@ -32,6 +32,22 @@ class GorkhapatraListingTests(unittest.TestCase):
         self.assertIn("लोक सेवा तयारी सामग्री", parser.links[0]["title"])
         self.assertEqual(parser.links[1]["url"], "https://gorkhapatraonline.com/news/234443")
 
+    def test_listing_card_dates_attach_to_the_correct_article_only(self):
+        parser = MODULE.ListingParser()
+        parser.feed("""
+        <div class="card">
+          <a href="/news/234444">नयाँ वस्तुगत प्रश्नोत्तर</a>
+          <span>गोरखापत्र अनलाइन</span><time>१५ पुस २०८३, बुधबार</time>
+        </div>
+        <div class="card">
+          <a href="/news/233678">पुरानो वस्तुगत प्रश्नोत्तर</a>
+          <span>गोरखापत्र अनलाइन</span><time>८ पुस २०८३, बुधबार</time>
+        </div>
+        """)
+        self.assertEqual(len(parser.links), 2)
+        self.assertEqual(parser.links[0]["published_date_nepali"], "१५ पुस २०८३")
+        self.assertEqual(parser.links[1]["published_date_nepali"], "८ पुस २०८३")
+
     def test_accepts_absolute_same_publisher_article_links_and_rejects_external_links(self):
         parser = MODULE.ListingParser()
         parser.feed("""
