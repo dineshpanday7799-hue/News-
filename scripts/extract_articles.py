@@ -42,6 +42,9 @@ class ArticleParser(HTMLParser):
         self.canonical: str | None = None
         self.blocks: list[str] = []
         self.current: list[str] = []
+        self.fallback_blocks: list[str] = []
+        self.fallback_current: list[str] = []
+        self.body_depth = 0
         self.capture_depth = 0
         self.skip_depth = 0
 
@@ -49,6 +52,8 @@ class ArticleParser(HTMLParser):
         attrs = {k.lower(): (v or "") for k, v in attrs}
         if tag == "title":
             self.in_title = True
+        if tag == "body":
+            self.body_depth += 1
         if tag == "meta":
             key = (attrs.get("property") or attrs.get("name") or "").lower()
             value = attrs.get("content", "").strip()
@@ -64,8 +69,12 @@ class ArticleParser(HTMLParser):
             self.capture_depth += 1
         if self.capture_depth and self.skip_depth == 0 and tag in self.BLOCKS:
             self._flush()
+        elif self.body_depth and self.skip_depth == 0 and tag in self.BLOCKS:
+            self._flush_fallback()
         if self.capture_depth and self.skip_depth == 0 and tag == "br":
             self._flush()
+        elif self.body_depth and self.skip_depth == 0 and tag == "br":
+            self._flush_fallback()
 
     def handle_startendtag(self, tag: str, attrs):
         self.handle_starttag(tag, attrs)
@@ -77,10 +86,14 @@ class ArticleParser(HTMLParser):
             self.in_title = False
         if self.capture_depth and self.skip_depth == 0 and tag in self.BLOCKS:
             self._flush()
+        elif self.body_depth and self.skip_depth == 0 and tag in self.BLOCKS:
+            self._flush_fallback()
         if tag in self.SKIP and self.skip_depth:
             self.skip_depth -= 1
         elif tag in {"article", "main"} and self.capture_depth and self.skip_depth == 0:
             self.capture_depth -= 1
+        if tag == "body" and self.body_depth:
+            self.body_depth -= 1
 
     def handle_data(self, data: str):
         value = re.sub(r"\s+", " ", data).strip()
@@ -90,6 +103,21 @@ class ArticleParser(HTMLParser):
             self.title_parts.append(value)
         if self.capture_depth and not self.skip_depth:
             self.current.append(value)
+        elif self.body_depth and not self.skip_depth:
+            self.fallback_current.append(value)
+
+    def close(self):
+        super().close()
+        self._flush()
+        self._flush_fallback()
+        if not self.blocks:
+            self.blocks = self.fallback_blocks
+
+    def _flush_fallback(self):
+        value = re.sub(r"\\s+", " ", " ".join(self.fallback_current)).strip()
+        if value and (not self.fallback_blocks or value != self.fallback_blocks[-1]):
+            self.fallback_blocks.append(value)
+        self.fallback_current = []
 
     def _flush(self):
         value = re.sub(r"\s+", " ", " ".join(self.current)).strip()
