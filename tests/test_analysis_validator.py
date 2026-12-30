@@ -71,6 +71,16 @@ class AnalysisValidatorTests(unittest.TestCase):
         errors = MODULE.validate(doc, self.registry)
         self.assertTrue(any("Ready status requires" in e for e in errors))
 
+    def test_blocked_analysis_can_return_without_invented_article_sections(self):
+        doc = valid_document(self.registry)
+        doc["status"] = "blocked"
+        doc["article"]["source_identity_verified"] = False
+        doc["article"]["full_text_accessed"] = False
+        doc["sections"] = []
+        doc["blockers"] = ["Original article text was inaccessible."]
+        errors = MODULE.validate(doc, self.registry)
+        self.assertEqual(errors, [])
+
     def test_blocked_analysis_requires_blocker_reason(self):
         doc = valid_document(self.registry)
         doc["status"] = "blocked"
