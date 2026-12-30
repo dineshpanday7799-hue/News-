@@ -61,6 +61,7 @@ class ListingParser(HTMLParser):
         self.links = []
         self.current = None
         self.pending_entry = None
+        self.last_seen_date = None
         self.skip = 0
         self.visible = []
         self.skip_tags = {"script", "style", "noscript", "svg", "nav", "header", "footer"}
@@ -74,14 +75,19 @@ class ListingParser(HTMLParser):
             return
         href = attrs.get("href", "")
         if tag == "a" and href:
-            # The publication date appears after each card's article link.
-            # Do not allow an undated previous card to inherit the next card's date.
+            # Some cards print the date before the title link; others print it
+            # after. Support both layouts without carrying a date across cards.
             self.pending_entry = None
             resolved = urljoin(BASE, html.unescape(href))
             parsed = urlparse(resolved)
             same_publisher = (parsed.hostname or "").lower() in {"gorkhapatraonline.com", "www.gorkhapatraonline.com"}
             if same_publisher and re.match(r"^/(?:news|article)/", parsed.path):
-                self.current = {"url": resolved, "parts": []}
+                self.current = {
+                    "url": resolved,
+                    "parts": [],
+                    "published_date_nepali": self.last_seen_date,
+                }
+                self.last_seen_date = None
 
     def handle_endtag(self, tag):
         if tag in self.skip_tags and self.skip:
@@ -91,7 +97,9 @@ class ListingParser(HTMLParser):
             title = clean(" ".join(self.current["parts"]))
             if title:
                 self.current["title"] = title
-                self.current["published_date_nepali"] = None
+                if not self.current.get("published_date_nepali") and self.last_seen_date:
+                    self.current["published_date_nepali"] = self.last_seen_date
+                    self.last_seen_date = None
                 self.links.append(self.current)
                 self.pending_entry = self.current
             self.current = None
@@ -104,11 +112,14 @@ class ListingParser(HTMLParser):
             self.visible.append(value)
             if self.current is not None:
                 self.current["parts"].append(value)
-            elif self.pending_entry is not None:
+            else:
                 card_date = extract_nepali_date(value)
                 if card_date:
-                    self.pending_entry["published_date_nepali"] = card_date
-                    self.pending_entry = None
+                    if self.pending_entry is not None:
+                        self.pending_entry["published_date_nepali"] = card_date
+                        self.pending_entry = None
+                    else:
+                        self.last_seen_date = card_date
 
 
 def request_text(url: str) -> tuple[str, int, str]:
