@@ -91,7 +91,7 @@ class EditionParser(HTMLParser):
 
 def tokens(value: str) -> set[str]:
     return {
-        word for word in re.findall(r"[^\\W_]+", (value or "").casefold(), flags=re.UNICODE)
+        word for word in re.findall(r"[^\W_]+", (value or "").casefold(), flags=re.UNICODE)
         if len(word) > 2 and word not in STOPWORDS
     }
 
@@ -113,7 +113,7 @@ def load_historical_editions(root: Path) -> tuple[list[dict], list[dict]]:
     for path in sorted(set(files)):
         parser = EditionParser()
         parser.feed(path.read_text(encoding="utf-8", errors="replace"))
-        date = path.stem.split("-")[-3:] if re.match(r".*\\d{4}-\\d{2}-\\d{2}$", path.stem) else []
+        date = path.stem.split("-")[-3:] if re.match(r".*\d{4}-\d{2}-\d{2}$", path.stem) else []
         date_label = "-".join(date) if date else path.stem
         edition_summaries.append({
             "file": str(path),
@@ -132,13 +132,21 @@ def load_historical_editions(root: Path) -> tuple[list[dict], list[dict]]:
 
 
 def main() -> int:
-    if len(sys.argv) != 3:
-        print("Usage: historical_reference_audit.py current-articles.json repository-root", file=sys.stderr)
+    if len(sys.argv) not in {3, 4}:
+        print("Usage: historical_reference_audit.py current-extraction.json repository-root [gorkhapatra-loksewa.json]", file=sys.stderr)
         return 2
     current_report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     root = Path(sys.argv[2])
     historical, editions = load_historical_editions(root)
-    current_rows = current_report.get("articles", [])
+    current_rows = list(current_report.get("articles", []))
+    if len(sys.argv) == 4:
+        gorkha_report = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
+        current_rows.extend({
+            "title_from_feed": item.get("title"),
+            "page_title": item.get("page_title"),
+            "source_url": item.get("url"),
+            "text": item.get("text") or "",
+        } for item in gorkha_report.get("articles", []))
     results = []
     for article in current_rows:
         current_title = article.get("title_from_feed") or article.get("page_title") or ""
@@ -182,7 +190,7 @@ def main() -> int:
     }
     output = Path("collection-output") / "historical-reference-audit.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "historical_edition_count": report["historical_edition_count"],
         "historical_article_count": report["historical_article_count"],
