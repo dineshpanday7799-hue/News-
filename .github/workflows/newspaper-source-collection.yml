@@ -4,6 +4,7 @@ on:
   # Run a live, non-publishing collection when this workflow itself changes.
   # Script-only edits are checked by newspaper-tests.yml first; this trigger is
   # deliberately narrow so ordinary code commits do not scrape the publishers.
+  # Updating this workflow runs a fresh, non-publishing end-to-end source smoke test.
   push:
     branches: [main]
     paths:
