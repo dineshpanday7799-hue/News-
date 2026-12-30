@@ -50,20 +50,27 @@ jobs:
         run: |
           python3 scripts/extract_articles.py "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
 
-      - name: Generate syllabus topic candidates
-        id: syllabus_candidates
-        if: steps.collection.outcome == 'success'
-        continue-on-error: true
-        run: |
-          python3 scripts/map_syllabus_candidates.py \
-            "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
-
       - name: Collect Wednesday Gorkhapatra Loksewa material
         id: gorkhapatra_loksewa
         if: steps.collection.outcome == 'success' && steps.nepal_date.outputs.weekday == '3'
         continue-on-error: true
         run: |
           python3 scripts/collect_gorkhapatra_loksewa.py
+
+      - name: Generate syllabus topic candidates
+        id: syllabus_candidates
+        if: steps.collection.outcome == 'success'
+        continue-on-error: true
+        run: |
+          DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
+          if [ "$(TZ=Asia/Kathmandu date +%u)" = "3" ]; then
+            python3 scripts/map_syllabus_candidates.py \
+              "collection-output/extraction-$DATE_NEPA.json" \
+              "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json"
+          else
+            python3 scripts/map_syllabus_candidates.py \
+              "collection-output/extraction-$DATE_NEPA.json"
+          fi
 
       - name: Save source, link-check and extraction reports
         if: always()
