@@ -1,0 +1,45 @@
+name: Newspaper - Daily Source Collection
+
+on:
+  schedule:
+    # 08:05 Nepal time (UTC+05:45). GitHub cron uses UTC.
+    - cron: "20 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newspaper-source-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect newspaper RSS candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Collect scheduled newspaper feeds
+        id: collection
+        continue-on-error: true
+        run: python3 scripts/collect_sources.py
+
+      - name: Save source register
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newspaper-source-register-${{ github.run_id }}
+          path: |
+            collection-output/*.json
+            collection-output/summary.md
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Enforce required source availability
+        if: steps.collection.outcome == 'failure'
+        run: |
+          echo "A required newspaper feed could not be collected. The report artifact has been saved for diagnosis."
+          exit 1
