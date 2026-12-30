@@ -26,6 +26,9 @@ class PreviewRendererTests(unittest.TestCase):
         self.assertIn("<h3>Heading</h3>", rendered)
         self.assertIn("<ul>", rendered)
         self.assertIn("<li>Two</li>", rendered)
+        callout = MODULE.markdown_to_html("<callout blue_bg>\\n\\n**P3-1.4 — Test topic**\\n\\nWhy relevant.\\n</callout>")
+        self.assertIn("<blockquote", callout)
+        self.assertNotIn("&lt;callout", callout)
 
     def test_gorkhapatra_renderer_removes_general_news_recommendations(self):
         source = "गोरखापत्र अनलाइन शेयर गर्नुहोस्\n\n१. प्रश्नोत्तर\nउत्तर\n\nयो पनि हेर्नुहोस्\nबाढीमा अमेरिकी नागरिकको खोजी\nताजा समाचार"
