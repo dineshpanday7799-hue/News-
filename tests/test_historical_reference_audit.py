@@ -27,6 +27,17 @@ class HistoricalReferenceAuditTests(unittest.TestCase):
         self.assertGreater(overlap, 0)
         self.assertGreater(title_ratio, 0)
 
+    def test_duplicate_same_date_article_is_not_counted_twice(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "archive").mkdir()
+            html = '<article><h2>Same story</h2><p>Same article text.</p><a href="https://example.com/story">Original article</a></article>'
+            (root / "archive" / "2026-12-29.html").write_text(html, encoding="utf-8")
+            (root / "loksewa-daily-edition-2026-12-29_2.html").write_text(html, encoding="utf-8")
+            articles, editions = MODULE.load_historical_editions(root)
+            self.assertEqual(len(articles), 1)
+            self.assertEqual(len({x["edition"] for x in editions}), 1)
+
     def test_scans_all_archive_and_edition_files(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
