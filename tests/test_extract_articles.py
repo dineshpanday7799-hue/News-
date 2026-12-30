@@ -85,6 +85,36 @@ class ArticleParserTests(unittest.TestCase):
         self.assertIn("Readable paragraph after meta.", parser.blocks)
         self.assertEqual(parser.meta["description"], "A description")
 
+    def test_verifies_original_url_when_publisher_host_and_article_title_match(self):
+        verified, reason = EXTRACT.verify_source_identity(
+            "https://kathmandupost.com/national/story",
+            "https://kathmandupost.com/national/story",
+            "Sajha Yatayat rolls out across five local units",
+            "Sajha Yatayat rolls out across five local units",
+        )
+        self.assertTrue(verified)
+        self.assertEqual(reason, "publisher_host_and_article_title_match")
+
+    def test_rejects_original_url_when_final_page_leaves_publisher(self):
+        verified, reason = EXTRACT.verify_source_identity(
+            "https://kathmandupost.com/national/story",
+            "https://example.com/article",
+            "Headline",
+            "Headline",
+        )
+        self.assertFalse(verified)
+        self.assertEqual(reason, "final_url_left_source_publisher_host")
+
+    def test_rejects_article_page_with_different_title(self):
+        verified, reason = EXTRACT.verify_source_identity(
+            "https://kathmandupost.com/national/story",
+            "https://kathmandupost.com/national/story",
+            "Headline A",
+            "Completely different article",
+        )
+        self.assertFalse(verified)
+        self.assertEqual(reason, "feed_and_page_titles_do_not_match")
+
     def test_flags_foreign_canonical_host_instead_of_trusting_it(self):
         status, matches = EXTRACT.canonical_identity(
             "https://kathmandupost.com/story", "https://google.com/article"
