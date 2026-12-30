@@ -171,7 +171,7 @@ def blocked_record(article: dict, reason: str) -> dict:
             "publication_date": article.get("published_nepal_date"),
             "original_url": article.get("original_article_url") or article.get("source_url") or "",
             "source_identity_verified": article.get("source_identity_verified") is True,
-            "full_text_accessed": False,
+            "full_text_accessed": article.get("extraction_status") == "extracted" and bool((article.get("text") or "").strip()),
         },
         "sections": [],
         "direct_syllabus_connections": [],
