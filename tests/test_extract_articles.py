@@ -60,6 +60,24 @@ class ArticleParserTests(unittest.TestCase):
         self.assertEqual(parser.canonical, "https://example.org/original-story")
         self.assertEqual(" ".join(parser.title_parts), "Example story")
 
+    def test_falls_back_to_visible_body_paragraphs_when_no_article_container_exists(self):
+        parser = EXTRACT.ArticleParser("https://example.org/story")
+        parser.feed("""
+        <html><body>
+          <nav><p>Navigation must not be included.</p></nav>
+          <div class="content"><h1>Fallback headline</h1>
+          <p>First visible paragraph with useful reporting text.</p>
+          <p>Second visible paragraph with more reporting detail.</p></div>
+          <footer><p>Footer must not be included.</p></footer>
+        </body></html>
+        """)
+        parser.close()
+        text = " ".join(parser.blocks)
+        self.assertIn("Fallback headline", text)
+        self.assertIn("useful reporting text", text)
+        self.assertNotIn("Navigation must not", text)
+        self.assertNotIn("Footer must not", text)
+
     def test_handles_void_elements_without_losing_article_text(self):
         parser = EXTRACT.ArticleParser("https://example.org")
         parser.feed('<main><meta name="description" content="A description"><p>Readable paragraph after meta.</p></main>')
@@ -112,6 +130,15 @@ class FeedParsingTests(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["url"], "https://example.org/nepali/report")
         self.assertEqual(items[0]["published_nepal_date"], "2026-12-30")
+
+    def test_uses_kathmandu_post_url_date_when_feed_timestamp_is_missing(self):
+        xml = b"""<rss><channel><item>
+          <title>URL dated report</title>
+          <link>https://kathmandupost.com/national/2026/12/30/sample-report</link>
+        </item></channel></rss>"""
+        items = COLLECT.parse_feed(xml)
+        self.assertEqual(items[0]["published_nepal_date"], "2026-12-30")
+        self.assertEqual(items[0]["published_nepal_date_source"], "article_url_date_path")
 
     def test_invalid_publication_date_is_preserved_as_unknown(self):
         xml = b"""<rss><channel><item>
