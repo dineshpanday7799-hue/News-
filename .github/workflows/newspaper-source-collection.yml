@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   collect:
-    name: Collect newspaper RSS candidates
+    name: Collect feeds and check article URL reachability
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -27,7 +27,14 @@ jobs:
         continue-on-error: true
         run: python3 scripts/collect_sources.py
 
-      - name: Save source register
+      - name: Check reachability of today's article URLs
+        id: link_check
+        if: steps.collection.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python3 scripts/check_article_links.py "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
+
+      - name: Save source and link-check reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
