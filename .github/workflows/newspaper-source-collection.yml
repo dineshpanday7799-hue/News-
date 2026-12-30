@@ -1,20 +1,10 @@
 name: Newspaper - Daily Source Collection
 
 on:
-  # Run a live, non-publishing collection when this workflow itself changes.
-  # Script-only edits are checked by newspaper-tests.yml first; this trigger is
-  # deliberately narrow so ordinary code commits do not scrape the publishers.
-  # Updating this workflow runs a fresh, non-publishing end-to-end source smoke test.
-  # This confirms live publisher date cards and original article text after parser changes.
-  # Also validates the latest syllabus-candidate precision changes.\n  # Wednesday Gorkhapatra print e-paper PDF and online Loksewa material are collected as separate sources.\n  # The original PDF and any extracted text travel with the daily ChatGPT packet.\n  # The viewer route is resolved to its direct PDF file= target before download.\n  # Legacy-font text is withheld; the original print PDF remains the visual source of truth.
-  # Verifies that each Gorkhapatra listing-card date reaches the issue filter.
-  # Verifies source identity independently of misleading foreign canonical tags.
-  # Audits merged Kathmandu Post and Wednesday Gorkhapatra source evidence before any AI call.
-  # ChatGPT-ready packet builder includes audited publisher, URL and canonical metadata for zero-cost manual analysis.
-  # Current-source audit writes per-article eligibility, link evidence and source identity decisions to the artifact.
-  # Current-source audit also labels publisher and material type for the final edition manifest.
-  # Historical audit compares each current article with every prior article in all available edition HTML files.
-  # Duplicate copies of the same historical article are counted once; dates are normalized across duplicate filenames.
+  # Workflow edits trigger a live, non-publishing source smoke test.
+  # Daily schedule is 08:05 Nepal time. Gorkhapatra's dedicated Loksewa
+  # section is collected separately on Wednesdays; general Gorkhapatra RSS
+  # and the full print issue are intentionally excluded.
   push:
     branches: [main]
     paths:
