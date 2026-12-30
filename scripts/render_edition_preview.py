@@ -190,7 +190,20 @@ def render(folder: Path, gorkha_source_path: Path | None = None, historical_path
     return html_doc, len(docs), failed
 
 
-def render_gorkhapatra_special(source_path: Path, output_path: Path) -> int:
+def strip_gorkhapatra_page_furniture(source_text: str) -> str:
+    """Keep the article body; discard publisher recommendation/feed widgets."""
+    markers = ("\n\nयो पनि हेर्नुहोस्", "\n\nताजा समाचार", "\n\nताजा", "\n\nलोकप्रिय")
+    positions = [source_text.find(marker) for marker in markers if source_text.find(marker) >= 0]
+    if positions:
+        source_text = source_text[:min(positions)]
+    return source_text.strip()
+
+
+def render_gorkhapatra_special(
+    source_path: Path,
+    output_path: Path,
+    evidence_dir: Path | None = None,
+) -> int:
     report = json.loads(source_path.read_text(encoding="utf-8"))
     exam_items = [
         item for item in report.get("articles", [])
@@ -203,7 +216,7 @@ def render_gorkhapatra_special(source_path: Path, output_path: Path) -> int:
         title = html.escape(item.get("title") or item.get("page_title") or "Gorkhapatra Loksewa material")
         url = html.escape(item.get("url") or "", quote=True)
         issue_date = html.escape(item.get("published_date_nepali") or "")
-        source_text = html.escape(item.get("text") or "")
+        source_text = html.escape(strip_gorkhapatra_page_furniture(item.get("text") or ""))
         material_type = html.escape(item.get("material_type") or "Loksewa material")
         sections.append(
             f'<section class="intro"><div class="kicker">{material_type.upper()}</div>'
@@ -212,6 +225,52 @@ def render_gorkhapatra_special(source_path: Path, output_path: Path) -> int:
             f'<a href="{url}" target="_blank" rel="noopener noreferrer">Original Gorkhapatra page</a></p>'
             f'<pre class="source-text">{source_text}</pre></section>'
         )
+
+    audit_sections = []
+    if evidence_dir:
+        objective_path = evidence_dir / f"gorkhapatra-objective-verification-{source_path.stem.rsplit('-', 1)[-1]}.json"
+        subjective_path = evidence_dir / f"gorkhapatra-subjective-verification-{source_path.stem.rsplit('-', 1)[-1]}.json"
+        # Current repository convention uses ISO date in the audit filename.
+        date_key = source_path.stem.replace("gorkhapatra-loksewa-", "")
+        objective_path = evidence_dir / f"gorkhapatra-objective-verification-{date_key}.json"
+        subjective_path = evidence_dir / f"gorkhapatra-subjective-verification-{date_key}.json"
+        if objective_path.is_file():
+            audit = json.loads(objective_path.read_text(encoding="utf-8"))
+            rows = []
+            for item in audit.get("items", []):
+                rows.append(
+                    "<tr><td>" + html.escape(str(item.get("question_number", ""))) +
+                    "</td><td>" + html.escape(item.get("publisher_answer", "")) +
+                    "</td><td>" + html.escape(item.get("verification_status", "")) +
+                    "</td><td>" + html.escape(item.get("editorial_note", "")) + "</td></tr>"
+                )
+            audit_sections.append(
+                '<section class="intro"><div class="kicker">FACT-CHECKING NOTES</div>'
+                '<h2>वस्तुगत प्रश्न — तथ्य जाँच</h2>'
+                '<p>मूल प्रश्न तथा उत्तर यथावत् राखिएका छन्। तलका टिप्पणीले पुष्टि, सुधार वा थप जाँच आवश्यक पर्ने बुँदा छुट्याउँछन्। '
+                '<a href="../source-evidence/' + date_key + '/gorkhapatra-objective-verification.json">पूरा २० प्रश्नको स्रोतसहितको जाँच सूची</a></p>'
+                '<div class="audit-table"><table><thead><tr><th>प्रश्न</th><th>प्रकाशित उत्तर</th><th>जाँच स्थिति</th><th>सम्पादकीय टिप्पणी</th></tr></thead><tbody>'
+                + "".join(rows) + '</tbody></table></div></section>'
+            )
+        if subjective_path.is_file():
+            audit = json.loads(subjective_path.read_text(encoding="utf-8"))
+            facts = "".join(
+                "<li>" + html.escape(item.get("claim", "")) + "</li>"
+                for item in audit.get("verification", {}).get("verified_facts", [])
+            )
+            caveats = "".join(
+                "<li>" + html.escape(item) + "</li>"
+                for item in audit.get("verification", {}).get("editorial_caveats", [])
+            )
+            audit_sections.append(
+                '<section class="intro"><div class="kicker">SOURCE CHECK</div>'
+                '<h2>विषयगत सामग्री — स्रोत जाँच</h2>'
+                '<p>चुरे क्षेत्रसम्बन्धी पहिलो प्रश्नका मुख्य भौगोलिक तथ्य आधिकारिक स्रोतबाट जाँचिएका छन्। अन्य प्रश्नहरूको मूल पाठ जस्ताको तस्तै राखिएको छ; यो जाँचलाई ती सबै उत्तरको प्रमाणीकरण नमान्नुहोस्।</p>'
+                '<h3>पुष्टि गरिएका मुख्य तथ्य</h3><ul>' + facts + '</ul>'
+                '<h3>ध्यान दिनुपर्ने कुरा</h3><ul>' + caveats + '</ul>'
+                '<p><a href="../source-evidence/' + date_key + '/gorkhapatra-subjective-verification.json">पूरा स्रोत जाँच सूची</a></p></section>'
+            )
+
     nepali_date = html.escape(report.get("issue_date_anchor_nepali") or exam_items[0].get("published_date_nepali") or "")
     document = f"""<!doctype html>
 <html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -223,15 +282,16 @@ header{{background:linear-gradient(135deg,#123e31,#1e6a4c);color:white;padding:4
 .hero,main,footer{{max-width:920px;margin:auto}}h1{{font:700 clamp(30px,5vw,48px)/1.12 Arial,sans-serif;margin:14px 0}}
 .kicker{{font:700 12px Arial,sans-serif;letter-spacing:.13em;color:#d8eee2}}.subtitle{{font:16px/1.6 Arial,sans-serif;color:#e1eee7}}
 main{{padding:24px 16px}}.intro{{background:white;border:1px solid var(--line);border-radius:15px;padding:clamp(20px,4vw,32px);margin:0 0 18px;box-shadow:0 5px 22px #183d2b08}}
-h2{{font:700 22px Arial,sans-serif;color:#1d3f31;margin:0 0 12px}}p{{margin:0 0 14px}}a{{color:#176548;text-underline-offset:3px;font-weight:700}}
+h2{{font:700 22px Arial,sans-serif;color:#1d3f31;margin:0 0 12px}}h3{{font:700 17px Arial,sans-serif;color:#274b3a;margin:20px 0 8px}}p{{margin:0 0 14px}}a{{color:#176548;text-underline-offset:3px;font-weight:700}}
 .source-text{{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfb;border:1px solid var(--line);border-radius:10px;padding:18px;font:15px/1.85 Georgia,serif}}
+.audit-table{{overflow-x:auto}}table{{width:100%;border-collapse:collapse;font:13px/1.55 Arial,sans-serif}}th,td{{border:1px solid var(--line);padding:9px;vertical-align:top;text-align:left}}th{{background:var(--soft)}}ul{{padding-left:22px}}li{{margin:5px 0}}
 footer{{padding:0 18px 40px;color:var(--muted);font:13px Arial,sans-serif}}
-@media(max-width:600px){{header{{padding:30px 18px}}main{{padding:18px 10px}}}}
+@media(max-width:600px){{header{{padding:30px 18px}}main{{padding:18px 10px}}.audit-table table{{min-width:760px}}}}
 </style></head><body>
 <header><div class="hero"><div class="kicker">GORKHAPATRA · WEDNESDAY · LOKSEWA PREPARATION</div>
 <h1>गोरखापत्र लोकसेवा विशेष</h1><div class="subtitle">{nepali_date}</div></div></header>
-<main><section class="intro"><p>यस पृष्ठमा गोरखापत्रको लोकसेवा तयारीका वस्तुगत तथा विषयगत सामग्री मात्र मूल नेपाली स्वरूपमा राखिएको छ।</p></section>
-{"".join(sections)}</main><footer>Original Nepali source text preserved. Open each source link to verify the published original.</footer>
+<main><section class="intro"><p>यस पृष्ठमा गोरखापत्रको बुधबार प्रकाशित समर्पित लोकसेवा तयारी सामग्री मात्र समावेश छ—वस्तुगत तथा विषयगत प्रश्नोत्तर। सामान्य समाचार, सिफारिस गरिएका समाचार र पूरा छापा संस्करण समावेश छैनन्।</p></section>
+{"".join(sections)}{"".join(audit_sections)}</main><footer>मूल नेपाली प्रश्नोत्तर सुरक्षित राखिएको छ। सम्पादकीय तथ्य-जाँचका टिप्पणी मूल सामग्रीबाट छुट्टै देखाइएको छ।</footer>
 </body></html>"""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(document, encoding="utf-8")
@@ -253,7 +313,7 @@ def main() -> int:
     special_output = None
     if gorkha_path and gorkha_path.is_file():
         special_output = Path("preview-output") / "specials" / f"gorkhapatra-loksewa-{folder.name}.html"
-        special_count = render_gorkhapatra_special(gorkha_path, special_output)
+        special_count = render_gorkhapatra_special(gorkha_path, special_output, Path("source-evidence") / folder.name)
         if special_count == 0:
             special_output = None
     print(json.dumps({
