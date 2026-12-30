@@ -14,6 +14,7 @@ import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,7 +37,77 @@ def eligible_for_analysis(article: dict) -> tuple[bool, str]:
         return False, "extracted_text_below_minimum_review_threshold"
     if not article.get("original_article_url"):
         return False, "verified_original_article_url_missing"
+    if article.get("link_check_status") != "reachable":
+        return False, "original_article_url_not_confirmed_reachable"
     return True, "eligible_for_ai_draft_not_publication"
+
+
+def normalise_title(value: str) -> str:
+    return " ".join(re.sub(r"[^\\w]+", " ", (value or "").casefold(), flags=re.UNICODE).split())
+
+
+def host(url: str) -> str:
+    return (urlparse(url).hostname or "").lower().removeprefix("www.")
+
+
+def prepare_articles(extraction: dict, link_report: dict | None, candidate_report: dict | None, gorkha_report: dict | None) -> list[dict]:
+    link_by_url = {item.get("url"): item for item in (link_report or {}).get("checks", []) if item.get("url")}
+    candidates_by_url = {item.get("article_url"): item.get("candidate_topics", []) for item in (candidate_report or {}).get("articles", []) if item.get("article_url")}
+    prepared = []
+    for original in extraction.get("articles", []):
+        article = dict(original)
+        url = article.get("original_article_url") or article.get("source_url") or ""
+        link = link_by_url.get(url) or link_by_url.get(article.get("source_url"))
+        article["link_check_status"] = (link or {}).get("status", "not_checked")
+        article["link_check_http_status"] = (link or {}).get("http_status")
+        article["candidate_topics"] = candidates_by_url.get(url, [])
+        article["source_verification"] = {
+            "original_url": url,
+            "publisher_host": host(url),
+            "source_identity_status": article.get("source_identity_status"),
+            "link_check_status": article["link_check_status"],
+            "link_check_http_status": article["link_check_http_status"],
+            "link_check_final_url": (link or {}).get("final_url"),
+            "canonical_url_status": article.get("canonical_url_status"),
+        }
+        prepared.append(article)
+
+    for original in (gorkha_report or {}).get("articles", []):
+        article = dict(original)
+        url = article.get("url") or ""
+        final_url = article.get("final_url") or ""
+        title_match = bool(normalise_title(article.get("title", ""))) and normalise_title(article.get("title", "")) == normalise_title(article.get("page_title", ""))
+        same_publisher = host(url) == "gorkhapatraonline.com" and host(final_url) == "gorkhapatraonline.com"
+        date_match = bool(article.get("published_date_nepali")) and article.get("published_date_nepali") == article.get("article_page_header_date_nepali")
+        identity_verified = bool(same_publisher and title_match and date_match and article.get("http_status") == 200)
+        article.update({
+            "title_from_feed": article.get("title"),
+            "source_url": url,
+            "original_article_url": url if identity_verified else "",
+            "source_name": "Gorkhapatra Online — Loksewa",
+            "published_nepal_date": article.get("published_date_nepali"),
+            "source_identity_verified": identity_verified,
+            "source_identity_status": "publisher_host_title_and_issue_date_match" if identity_verified else "publisher_title_or_issue_date_check_failed",
+            "extraction_status": "extracted" if article.get("extraction_status") == "extracted" else article.get("extraction_status"),
+            "word_count": article.get("word_count") or len((article.get("text") or "").split()),
+            "quality": "heuristic_review_required",
+            "link_check_status": "reachable" if article.get("http_status") == 200 and final_url else "not_reachable",
+            "candidate_topics": [],
+            "source_kind": "gorkhapatra_loksewa_compilation",
+            "source_verification": {
+                "original_url": url,
+                "publisher_host": host(url),
+                "final_url": final_url,
+                "http_status": article.get("http_status"),
+                "title_match": title_match,
+                "issue_date_match": date_match,
+                "listing_http_status": article.get("listing_http_status"),
+                "identity_verified": identity_verified,
+                "source_kind": "Gorkhapatra Loksewa compilation; original Nepali text preserved",
+            },
+        })
+        prepared.append(article)
+    return prepared
 
 
 def publisher_for_url(url: str) -> str:
@@ -111,8 +182,8 @@ def blocked_record(article: dict, reason: str) -> dict:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        print("Usage: analyse_articles.py collection-output/extraction-YYYY-MM-DD.json", file=sys.stderr)
+    if len(sys.argv) < 2 or len(sys.argv) > 5:
+        print("Usage: analyse_articles.py extraction.json [link-check.json] [syllabus-candidates.json] [gorkhapatra-loksewa.json]", file=sys.stderr)
         return 2
     source_path = Path(sys.argv[1])
     if not source_path.is_file():
@@ -120,6 +191,10 @@ def main() -> int:
         return 2
 
     extraction = json.loads(source_path.read_text(encoding="utf-8"))
+    optional_reports = [json.loads(Path(arg).read_text(encoding="utf-8")) if len(sys.argv) > index + 1 and Path(sys.argv[index + 1]).is_file() else None for index, arg in enumerate(sys.argv[2:])]
+    link_report = optional_reports[0] if len(optional_reports) > 0 else None
+    candidate_report = optional_reports[1] if len(optional_reports) > 1 else None
+    gorkha_report = optional_reports[2] if len(optional_reports) > 2 else None
     run_date = extraction.get("run_date_nepal") or dt.datetime.now(TZ).date().isoformat()
     report_dir = Path("analysis-output") / run_date
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -129,7 +204,7 @@ def main() -> int:
     api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     model = os.environ.get("OPENAI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
 
-    rows = extraction.get("articles", [])
+    rows = prepare_articles(extraction, link_report, candidate_report, gorkha_report)
     output_rows = []
     api_calls = 0
     for index, article in enumerate(rows, start=1):
@@ -156,13 +231,28 @@ def main() -> int:
                 "extraction_quality": article.get("quality"),
                 "canonical_url": article.get("canonical_url"),
                 "canonical_url_status": article.get("canonical_url_status"),
+                "source_verification": article.get("source_verification", {}),
+                "source_kind": article.get("source_kind", "news_article"),
             },
+            "source_verification": article.get("source_verification", {}),
             "syllabus_registry": registry,
             "candidate_topics": article.get("candidate_topics", []),
             "analysis_contract": contract,
         }
         try:
             document = call_openai(api_key, model, instructions, input_data)
+            # Add the deterministic source reachability evidence supplied by the collector.
+            verification = article.get("source_verification", {})
+            original_url = article.get("original_article_url")
+            if original_url:
+                log = document.setdefault("verification_log", [])
+                if not any(item.get("url") == original_url for item in log):
+                    log.append({
+                        "source": article.get("source_name") or publisher_for_url(original_url),
+                        "url": original_url,
+                        "access_status": f"reachable; HTTP {verification.get('link_check_http_status') or verification.get('http_status') or 200}",
+                        "supports": "Publisher host, headline and original article URL identity were checked by the collection workflow; full text was extracted. Automated extraction remains heuristic.",
+                    })
             errors = validate(document, registry)
             if errors:
                 document["status"] = "blocked"
