@@ -95,6 +95,19 @@ class AnalysisEligibilityTests(unittest.TestCase):
         self.assertEqual(len(prepared), 1)
         self.assertEqual(len(prepared[0]["source_labels"]), 2)
 
+    def test_gorkhapatra_subjective_question_collection_is_not_news_analysis_input(self):
+        listing = {"articles": [{
+            "title": "चुरे क्षेत्र विषयगत प्रश्नोत्तर", "page_title": "चुरे क्षेत्र विषयगत प्रश्नोत्तर",
+            "url": "https://gorkhapatraonline.com/news/2",
+            "final_url": "https://gorkhapatraonline.com/news/2",
+            "published_date_nepali": "१५ पुस २०८३",
+            "article_page_header_date_nepali": "१५ पुस २०८३",
+            "listing_http_status": 200, "http_status": 200,
+            "extraction_status": "extracted_candidate", "text": "प्रश्न " * 300,
+            "material_type": "Gorkhapatra subjective",
+        }]}
+        self.assertEqual(MODULE.prepare_articles({"articles": []}, None, None, listing), [])
+
     def test_gorkhapatra_exam_question_collections_are_not_news_analysis_inputs(self):
         listing = {"articles": [{
             "title": "प्रश्नोत्तर", "page_title": "प्रश्नोत्तर",
