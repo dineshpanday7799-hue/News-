@@ -5,6 +5,7 @@ on:
   # Script-only edits are checked by newspaper-tests.yml first; this trigger is
   # deliberately narrow so ordinary code commits do not scrape the publishers.
   # Updating this workflow runs a fresh, non-publishing end-to-end source smoke test.
+  # This confirms live publisher date cards and original article text after parser changes.
   push:
     branches: [main]
     paths:
