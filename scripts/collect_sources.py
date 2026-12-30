@@ -25,12 +25,6 @@ SOURCES = [
         "required_daily": True,
         "schedule": "daily",
     },
-    {
-        "name": "Gorkhapatra Online",
-        "url": "https://gorkhapatraonline.com/rss",
-        "required_daily": False,
-        "schedule": "Wednesdays only",
-    },
 ]
 OUT = Path("collection-output")
 MAX_BYTES = 8 * 1024 * 1024
@@ -130,9 +124,6 @@ def fetch_source(source: dict, today: dt.date, is_wednesday: bool) -> dict:
         "items": [],
         "error": None,
     }
-    if source["name"] == "Gorkhapatra Online" and not is_wednesday:
-        return result
-
     request = urllib.request.Request(
         source["url"],
         headers={
@@ -180,11 +171,13 @@ def main() -> int:
         "timezone": "Asia/Kathmandu",
         "weekday": today.strftime("%A"),
         "gorkhapatra_scheduled_today": is_wednesday,
+        "gorkhapatra_scope": "dedicated_loksewa_section_only" if is_wednesday else "not_scheduled",
         "overall_status": "passed" if not required_failures else "failed",
         "required_source_failures": required_failures,
         "sources": sources,
         "limitations": [
-            "RSS discovery only; not a page-by-page newspaper/e-paper audit.",
+            "The Kathmandu Post RSS discovery only; not a page-by-page newspaper audit.",
+            "General Gorkhapatra RSS is intentionally excluded. On Wednesdays, only the separate dedicated Loksewa-section collector is permitted.",
             "Feed entries are candidates, not Loksewa relevance decisions.",
             "Full article text, facts, original-link reachability, and syllabus mapping are not verified at this stage.",
             "No AI analysis, Notion update, GitHub Pages deployment, or edition publication occurs.",
@@ -199,7 +192,7 @@ def main() -> int:
         "",
         f"**Overall status:** {report['overall_status']}",
         f"**Nepal time:** {now.isoformat()}",
-        f"**Gorkhapatra scheduled:** {'Yes' if is_wednesday else 'No'}",
+        f"**Gorkhapatra special:** {'Dedicated Loksewa section only (separate collector)' if is_wednesday else 'Not scheduled'}",
         "",
         "| Source | Status | Items found | Published today (Nepal date) |",
         "|---|---:|---:|---:|",
