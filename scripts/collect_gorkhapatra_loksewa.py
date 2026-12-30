@@ -60,6 +60,7 @@ class ListingParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.links = []
         self.current = None
+        self.pending_entry = None
         self.skip = 0
         self.visible = []
         self.skip_tags = {"script", "style", "noscript", "svg", "nav", "header", "footer"}
@@ -73,6 +74,9 @@ class ListingParser(HTMLParser):
             return
         href = attrs.get("href", "")
         if tag == "a" and href:
+            # The publication date appears after each card's article link.
+            # Do not allow an undated previous card to inherit the next card's date.
+            self.pending_entry = None
             resolved = urljoin(BASE, html.unescape(href))
             parsed = urlparse(resolved)
             same_publisher = (parsed.hostname or "").lower() in {"gorkhapatraonline.com", "www.gorkhapatraonline.com"}
@@ -87,7 +91,9 @@ class ListingParser(HTMLParser):
             title = clean(" ".join(self.current["parts"]))
             if title:
                 self.current["title"] = title
+                self.current["published_date_nepali"] = None
                 self.links.append(self.current)
+                self.pending_entry = self.current
             self.current = None
 
     def handle_data(self, data):
@@ -98,6 +104,11 @@ class ListingParser(HTMLParser):
             self.visible.append(value)
             if self.current is not None:
                 self.current["parts"].append(value)
+            elif self.pending_entry is not None:
+                card_date = extract_nepali_date(value)
+                if card_date:
+                    self.pending_entry["published_date_nepali"] = card_date
+                    self.pending_entry = None
 
 
 def request_text(url: str) -> tuple[str, int, str]:
@@ -123,7 +134,8 @@ def fetch_article(item: dict) -> dict:
         "final_url": None,
         "page_title": None,
         "canonical_url": None,
-        "published_date_nepali": None,
+        "published_date_nepali": item.get("published_date_nepali"),
+        "article_page_header_date_nepali": None,
         "text": "",
         "word_count": 0,
         "extraction_status": "failed",
@@ -133,7 +145,9 @@ def fetch_article(item: dict) -> dict:
         page, status, final_url = request_text(item["url"])
         result["final_url"] = final_url
         # Preserve the publisher's Bikram Sambat date exactly; never guess a conversion.
-        result["published_date_nepali"] = extract_nepali_date(page)
+        # The page header carries today's site date even on archived articles.
+        # Keep it separate; the listing-card date is the issue-specific evidence.
+        result["article_page_header_date_nepali"] = extract_nepali_date(page)
         title = re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S)
         result["page_title"] = clean(re.sub(r"<[^>]+>", " ", title.group(1))) if title else None
         canonical = re.search(r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)', page, re.I)
@@ -173,7 +187,8 @@ def main() -> int:
             "This is the official online Loksewa category, not a page-by-page scan of the print newspaper.",
             "Bikram Sambat dates are preserved verbatim; no Gregorian conversion is guessed.",
             "Only the newest category listing page is scanned; older archive pages are not exhaustively screened.",
-            "The current issue is date-filtered only when a Bikram Sambat publication date can be extracted from the first dated article; otherwise all candidates remain explicitly unfiltered for review.",
+            "Issue filtering uses the date printed on each category listing card, not the site-wide page header date.",
+            "If the newest listing card has no date, the collector leaves the list unfiltered and marks the date filter as not applied.",
             "Extracted text is a candidate and must be checked against the original page.",
         ],
     }
