@@ -54,6 +54,16 @@ def assess(folder: Path, gorkha_path: Path | None = None,
 
     if summary is not None and summary.get("published") is not False:
         blockers.append("analysis_summary_must_confirm_not_published")
+    if summary is not None and gate is not None:
+        selected = summary.get("selected_count", 0)
+        analysed = summary.get("analysed_count", 0)
+        pending = summary.get("analysis_pending_count", 0)
+        if selected != analysed + pending:
+            blockers.append("selected_analysis_counts_do_not_reconcile")
+        if pending:
+            blockers.append("selected_articles_still_pending_analysis")
+        if analysed != gate.get("analysis_file_count", 0):
+            blockers.append("analysis_summary_count_does_not_match_quality_gate")
 
     if preview_path is None:
         preview_path = Path("preview-output") / f"{folder.name}.html"
