@@ -37,6 +37,8 @@ def main() -> int:
             "eligible_for_ai_draft": allowed,
             "decision_reason": reason,
             "original_url": article.get("original_article_url") or "",
+            "source_labels": article.get("source_labels", []),
+            "additional_source_count": len(article.get("additional_source_verification", [])),
         })
     report = {
         "schema_version": 1,
@@ -44,6 +46,12 @@ def main() -> int:
         "article_count": len(results),
         "eligible_count": sum(x["eligible_for_ai_draft"] for x in results),
         "blocked_count": sum(not x["eligible_for_ai_draft"] for x in results),
+        "unique_original_url_count": len({x["original_url"] for x in results if x["original_url"]}),
+        "duplicate_feed_merge_count": sum(x["additional_source_count"] for x in results),
+        "exam_materials_excluded_from_analysis": sum(
+            any(kind in str(item.get("material_type") or "").casefold() for kind in ("objective", "subjective"))
+            for item in (gorkha_report or {}).get("articles", [])
+        ),
         "publisher_counts": {
             name: sum(x["publisher"] == name for x in results)
             for name in sorted({x["publisher"] for x in results if x["publisher"]})
@@ -63,6 +71,9 @@ def main() -> int:
         "article_count": report["article_count"],
         "eligible_count": report["eligible_count"],
         "blocked_count": report["blocked_count"],
+        "unique_original_url_count": report["unique_original_url_count"],
+        "duplicate_feed_merge_count": report["duplicate_feed_merge_count"],
+        "exam_materials_excluded_from_analysis": report["exam_materials_excluded_from_analysis"],
         "publisher_counts": report["publisher_counts"],
         "source_kind_counts": report["source_kind_counts"],
         "paid_api_calls": 0,
