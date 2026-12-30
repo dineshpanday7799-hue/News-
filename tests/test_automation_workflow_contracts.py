@@ -14,7 +14,8 @@ class AutomationWorkflowContractTests(unittest.TestCase):
 
     def test_approved_publication_deploys_pages_in_same_run(self):
         workflow = (ROOT / ".github" / "workflows" / "publish-approved-edition.yml").read_text(encoding="utf-8")
-        self.assertIn('r"publication/20\\d{2}-\\d{2}-\\d{2}-approval\\.json"', workflow)
+        self.assertIn('re.fullmatch', workflow)
+        self.assertIn('approval_authorized', workflow)
         self.assertIn("pages: write", workflow)
         self.assertIn("id-token: write", workflow)
         self.assertIn("actions/deploy-pages@v4", workflow)
