@@ -28,6 +28,7 @@ class PreviewRendererTests(unittest.TestCase):
         self.assertIn("<li>Two</li>", rendered)
         callout = MODULE.markdown_to_html("<callout blue_bg>\n\n**P3-1.4 — Test topic**\n\nWhy relevant.\n</callout>")
         self.assertIn("<blockquote", callout)
+        self.assertIn("P3-1.4 — Test topic", callout)
         self.assertNotIn("&lt;callout", callout)
 
     def test_gorkhapatra_renderer_removes_general_news_recommendations(self):
