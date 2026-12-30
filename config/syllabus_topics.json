@@ -1,0 +1,860 @@
+{
+  "schema_version": 1,
+  "source": "Notion Master Syllabus Map — Syllabus Topic Index",
+  "source_data_source_url": "collection://445311bd-e0d0-81f4-acd4-000b6b209cce",
+  "source_page_url": "https://app.notion.com/p/445311bde0d08111820cf9a5818214ab",
+  "snapshot_date": "2026-12-30",
+  "row_count": 122,
+  "distinct_code_count": 121,
+  "duplicate_identical_rows": 1,
+  "conflicts": [],
+  "topics": [
+    {
+      "code": "P1-1.1",
+      "title": "Physical, social and economic geography of Nepal and the world",
+      "paper": "Paper I",
+      "section": "General Awareness",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.2.1",
+      "title": "Major historical events of the world",
+      "paper": "Paper I",
+      "section": "History, Culture and Social System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.2.2",
+      "title": "Political, economic and socio-cultural aspects of ancient, medieval and modern Nepalese history",
+      "paper": "Paper I",
+      "section": "History, Culture and Social System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.2.3",
+      "title": "People's movements for democracy in Nepal",
+      "paper": "Paper I",
+      "section": "History, Culture and Social System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.2.4",
+      "title": "Prevalent religions, culture, ethnicity, languages, literature and art of Nepal",
+      "paper": "Paper I",
+      "section": "History, Culture and Social System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.3",
+      "title": "Constitution, political system, rights-based issues and evolution of the Nepalese administrative system",
+      "paper": "Paper I",
+      "section": "Polity and Governance",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.4.1",
+      "title": "Infrastructure development in Nepal: agriculture, industry, trade, tourism, transportation, communication, education, health and electricity",
+      "paper": "Paper I",
+      "section": "Economic Development",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.4.2",
+      "title": "Nepalese economic issues relating to planning, resource mobilisation, growth, development and employment",
+      "paper": "Paper I",
+      "section": "Economic Development",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.4.3",
+      "title": "Nepal's economic interaction with the world",
+      "paper": "Paper I",
+      "section": "Economic Development",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.5",
+      "title": "Sustainable development, environmental ecology, ecological preservation, biodiversity, climate change, demography, urbanisation, settlement, pollution, conservation of natural resources and national heritage",
+      "paper": "Paper I",
+      "section": "Sustainable Development and Environment",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.6.1",
+      "title": "Major scientific discoveries and inventions, famous scientists and their contributions",
+      "paper": "Paper I",
+      "section": "Science and Technology",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.6.2",
+      "title": "Impact of science and technology on human life and society",
+      "paper": "Paper I",
+      "section": "Science and Technology",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.6.3",
+      "title": "General information on evolution, heredity, health and diseases",
+      "paper": "Paper I",
+      "section": "Science and Technology",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.7.1",
+      "title": "Nepal's relations with SAARC member states and China, USA, UK, Russia, France, Germany, Switzerland and Japan",
+      "paper": "Paper I",
+      "section": "International Affairs and International Institutions",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.7.2",
+      "title": "UN system, multilateral arrangements and Nepal",
+      "paper": "Paper I",
+      "section": "International Affairs and International Institutions",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P1-1.8",
+      "title": "Major events and current affairs of national and international importance: political, social, cultural, economic, scientific and sports developments; books, prizes/rewards, arts, literature, music; notable personalities and thinkers",
+      "paper": "Paper I",
+      "section": "Major Events and Current Affairs",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-1.1",
+      "title": "Fundamentals of governance: concept, context and characteristics",
+      "paper": "Paper II",
+      "section": "Section A — State and Governance",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-1.2",
+      "title": "Political and administrative structures of governance",
+      "paper": "Paper II",
+      "section": "Section A — State and Governance",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-1.3",
+      "title": "Right to information and transparency",
+      "paper": "Paper II",
+      "section": "Section A — State and Governance",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-1.4",
+      "title": "Nation building and state building",
+      "paper": "Paper II",
+      "section": "Section A — State and Governance",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-1.5",
+      "title": "Governance systems in Nepal",
+      "paper": "Paper II",
+      "section": "Section A — State and Governance",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-1.6",
+      "title": "National security management: concept, scope and existing provisions in Nepal",
+      "paper": "Paper II",
+      "section": "Section A — State and Governance",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-1.7",
+      "title": "Multi-level governance and Nepal: informal governance, civil society governance, local governance, cooperative governance, corporate governance and the United Nations Organization",
+      "paper": "Paper II",
+      "section": "Section A — State and Governance",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-2.1",
+      "title": "Constitutionalism",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-2.2",
+      "title": "Constitutional development in Nepal",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-2.3.1",
+      "title": "Present Constitution of Nepal: salient features; executive, legislature and judiciary",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-2.3.2",
+      "title": "Present Constitution of Nepal: fundamental rights, directive principles and policies of the State",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-2.3.3",
+      "title": "Functions and jurisdiction of constitutional and statutory bodies",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-2.4",
+      "title": "Human rights",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-2.5",
+      "title": "Civic sense, duties and responsibilities of people",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-2.6",
+      "title": "Sources of law and law-making process in Nepal",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-2.7",
+      "title": "Rule of law, democratic values and norms, inclusion, proportional representation and affirmative action",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-3.1",
+      "title": "Concept, functions, characteristics and role of public service",
+      "paper": "Paper II",
+      "section": "Section C — Public Service and Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-3.2",
+      "title": "Public service delivery",
+      "paper": "Paper II",
+      "section": "Section C — Public Service and Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-3.3",
+      "title": "Political neutrality, commitment, transparency and accountability",
+      "paper": "Paper II",
+      "section": "Section C — Public Service and Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-3.4",
+      "title": "Utilisation of public funds, ethics and morality",
+      "paper": "Paper II",
+      "section": "Section C — Public Service and Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-3.5",
+      "title": "Public management, civil service and bureaucracy",
+      "paper": "Paper II",
+      "section": "Section C — Public Service and Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-3.6",
+      "title": "Public policy: formulation process and analysis",
+      "paper": "Paper II",
+      "section": "Section C — Public Service and Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-3.7",
+      "title": "Public Service Charter",
+      "paper": "Paper II",
+      "section": "Section C — Public Service and Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-3.8",
+      "title": "E-governance",
+      "paper": "Paper II",
+      "section": "Section C — Public Service and Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-4.1",
+      "title": "Human Resource Management: procurement, development, utilisation and maintenance",
+      "paper": "Paper II",
+      "section": "Section D — Resource Management and Planning",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-4.2",
+      "title": "Public financial management: planning and budgeting system in Nepal",
+      "paper": "Paper II",
+      "section": "Section D — Resource Management and Planning",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-4.3",
+      "title": "Government accounting and auditing system in Nepal",
+      "paper": "Paper II",
+      "section": "Section D — Resource Management and Planning",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-4.4",
+      "title": "Financial management and social accountability",
+      "paper": "Paper II",
+      "section": "Section D — Resource Management and Planning",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-4.5",
+      "title": "Development planning and current periodic plan",
+      "paper": "Paper II",
+      "section": "Section D — Resource Management and Planning",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P2-4.6",
+      "title": "Participatory planning and development",
+      "paper": "Paper II",
+      "section": "Section D — Resource Management and Planning",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-1.1",
+      "title": "Social disputes and conflict",
+      "paper": "Paper III",
+      "section": "Section A — Social Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-1.2",
+      "title": "Social justice and equality",
+      "paper": "Paper III",
+      "section": "Section A — Social Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-1.3",
+      "title": "Social and cultural transformation",
+      "paper": "Paper III",
+      "section": "Section A — Social Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-1.4",
+      "title": "Distributive justice of resources: disparities and marginalisation (regional, caste/ethnicity, gender, rural and urban)",
+      "paper": "Paper III",
+      "section": "Section A — Social Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-1.5",
+      "title": "Social protection, social security and social responsibility",
+      "paper": "Paper III",
+      "section": "Section A — Social Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-1.6",
+      "title": "Cultural diversity and social mobilisation",
+      "paper": "Paper III",
+      "section": "Section A — Social Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-1.7",
+      "title": "Population: settlement, migration, urbanisation, ageing, refugees and displaced population",
+      "paper": "Paper III",
+      "section": "Section A — Social Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-1.8",
+      "title": "Organised crime: cybercrime, trafficking, cartelling/monopoly, terrorism, corruption and money laundering",
+      "paper": "Paper III",
+      "section": "Section A — Social Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-1.9",
+      "title": "Food sovereignty and security",
+      "paper": "Paper III",
+      "section": "Section A — Social Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-2.1",
+      "title": "Economic growth and economic development",
+      "paper": "Paper III",
+      "section": "Section B — Economic Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-2.2",
+      "title": "Major aspects of economic development: agriculture, industry, trade, tourism, foreign employment and human resources",
+      "paper": "Paper III",
+      "section": "Section B — Economic Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-2.3",
+      "title": "Role of public sector, private sector and cooperatives in economic development",
+      "paper": "Paper III",
+      "section": "Section B — Economic Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-2.4",
+      "title": "Foreign assistance and international cooperation",
+      "paper": "Paper III",
+      "section": "Section B — Economic Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-2.5",
+      "title": "Foreign investment: portfolio and direct",
+      "paper": "Paper III",
+      "section": "Section B — Economic Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-2.6",
+      "title": "Technology transfer, including intellectual property rights",
+      "paper": "Paper III",
+      "section": "Section B — Economic Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-2.7",
+      "title": "Trade, market and labour liberalisation",
+      "paper": "Paper III",
+      "section": "Section B — Economic Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-2.8",
+      "title": "Economic diplomacy",
+      "paper": "Paper III",
+      "section": "Section B — Economic Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-2.9",
+      "title": "Poverty and unemployment",
+      "paper": "Paper III",
+      "section": "Section B — Economic Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.1",
+      "title": "Human development",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.2",
+      "title": "Infrastructure development",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.3",
+      "title": "Sustainable development (land, water and natural resources: carrying capacity and development policy)",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.4",
+      "title": "Role of state and non-state actors in development",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.5",
+      "title": "Peace and conflict-sensitive development",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.6",
+      "title": "Decentralisation and local self-governance",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.7",
+      "title": "Citizen engagement in development",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.8",
+      "title": "Partnership development and community-based development",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.9",
+      "title": "Role of ICT in development",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-3.10",
+      "title": "Globalisation and development",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-4.1",
+      "title": "Ecosystem",
+      "paper": "Paper III",
+      "section": "Section D — Environmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-4.2",
+      "title": "Biodiversity and conservation",
+      "paper": "Paper III",
+      "section": "Section D — Environmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-4.3",
+      "title": "Climate change and carbon trade",
+      "paper": "Paper III",
+      "section": "Section D — Environmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-4.4",
+      "title": "Environmental degradation",
+      "paper": "Paper III",
+      "section": "Section D — Environmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-4.5",
+      "title": "Deforestation",
+      "paper": "Paper III",
+      "section": "Section D — Environmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-4.6",
+      "title": "Crisis/disaster management",
+      "paper": "Paper III",
+      "section": "Section D — Environmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-4.7",
+      "title": "Environment and development",
+      "paper": "Paper III",
+      "section": "Section D — Environmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-4.8",
+      "title": "Energy crisis and energy conservation",
+      "paper": "Paper III",
+      "section": "Section D — Environmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P3-4.9",
+      "title": "Pollution and waste management",
+      "paper": "Paper III",
+      "section": "Section D — Environmental Issues",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.1",
+      "title": "Introduction and scope of public management",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.2",
+      "title": "Personnel management: civil-service classification, recruitment, selection, appointment, placement, promotion, compensation, motivation, career development, performance appraisal and separation",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.3",
+      "title": "Organisation: concept, nature, types and organisational development",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.4",
+      "title": "Directing, controlling, hierarchy, decision-making, leadership, coordination, delegation and devolution of authority, supervision, monitoring and evaluation",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.5",
+      "title": "Evolution of Nepal's public administration, basic structure, features, reform efforts and challenges",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.6",
+      "title": "Management audit",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.7",
+      "title": "Professionalism, discipline and code of conduct",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.8",
+      "title": "Citizen involvement in public-sector performance evaluation: public hearing, social audit, public testing and third-party evaluation",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.9",
+      "title": "Innovative trends in public management",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-1.10",
+      "title": "Use of computers, internet, social networks and ICT in public service delivery: opportunities and challenges",
+      "paper": "Paper IV",
+      "section": "Section A — Public Management",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-2.1",
+      "title": "Financial procedures",
+      "paper": "Paper IV",
+      "section": "Section B — Revenue Administration",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-2.2",
+      "title": "Concept and principles of revenue",
+      "paper": "Paper IV",
+      "section": "Section B — Revenue Administration",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-2.3",
+      "title": "Public income, public expenditure and public debt",
+      "paper": "Paper IV",
+      "section": "Section B — Revenue Administration",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-2.4",
+      "title": "Tax system in Nepal: current structure and implementability — VAT, income tax, excise, customs, local and other taxes",
+      "paper": "Paper IV",
+      "section": "Section B — Revenue Administration",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-2.5",
+      "title": "Intergovernmental financial transfers and revenue sharing",
+      "paper": "Paper IV",
+      "section": "Section B — Revenue Administration",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-2.6",
+      "title": "Economic, fiscal and monetary policy",
+      "paper": "Paper IV",
+      "section": "Section B — Revenue Administration",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-2.7",
+      "title": "Budget cycle: formulation, implementation and evaluation",
+      "paper": "Paper IV",
+      "section": "Section B — Revenue Administration",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-3.1",
+      "title": "Government financial transactions: introduction, features, transaction analysis, primary records, ledger posting and reporting",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-3.2",
+      "title": "Double-entry accounting; cash-based and accrual-based systems",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-3.3",
+      "title": "Chart of Accounts, Treasury Single Account (TSA) and Revenue Management Information System (RMIS)",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-3.4",
+      "title": "Public assets, inventory/stores and deposit accounting",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-3.5",
+      "title": "Nepal Public Sector Accounting Standards and related financial-procedure laws",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-3.6",
+      "title": "Public procurement management and related legal provisions",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-4.1",
+      "title": "Introduction, purpose, types, basic principles and importance of auditing",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-4.2",
+      "title": "Government and corporate-sector auditing standards",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-4.3",
+      "title": "Irregularities and their settlement",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-4.4",
+      "title": "Audit of federal, provincial and local levels and state-owned enterprises",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-4.5",
+      "title": "Legal provisions related to the Auditor General and auditing",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-4.6",
+      "title": "National and international audit institutions: ICAN, INTOSAI and ASOSAI",
+      "paper": "Paper IV",
+      "section": "Section C — Accounting, Reporting and Auditing",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-5.1",
+      "title": "Federal system and federalism in Nepal",
+      "paper": "Paper IV",
+      "section": "Section D — Parliamentary Process and Federal System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-5.2",
+      "title": "Legislative interrelationship among federal, provincial and local levels",
+      "paper": "Paper IV",
+      "section": "Section D — Parliamentary Process and Federal System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-5.3",
+      "title": "Management procedures and law-making process",
+      "paper": "Paper IV",
+      "section": "Section D — Parliamentary Process and Federal System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-5.4",
+      "title": "Interrelationship between House of Representatives and National Assembly",
+      "paper": "Paper IV",
+      "section": "Section D — Parliamentary Process and Federal System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-5.5",
+      "title": "Interrelationship among Parliament, parliamentary committees and constitutional bodies",
+      "paper": "Paper IV",
+      "section": "Section D — Parliamentary Process and Federal System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-5.6",
+      "title": "Role of parliamentary officials, parliamentary parties and opposition",
+      "paper": "Paper IV",
+      "section": "Section D — Parliamentary Process and Federal System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-5.7",
+      "title": "Role of the Secretariat Operation and Management Committee",
+      "paper": "Paper IV",
+      "section": "Section D — Parliamentary Process and Federal System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-5.8",
+      "title": "Jurisdictions and policy provisions related to government services at federal, provincial and local levels",
+      "paper": "Paper IV",
+      "section": "Section D — Parliamentary Process and Federal System",
+      "level": "Subtopic"
+    },
+    {
+      "code": "P4-5.9",
+      "title": "Code of conduct, discipline, integrity and ethics of parliamentarians and elected representatives",
+      "paper": "Paper IV",
+      "section": "Section D — Parliamentary Process and Federal System",
+      "level": "Subtopic"
+    }
+  ]
+}
