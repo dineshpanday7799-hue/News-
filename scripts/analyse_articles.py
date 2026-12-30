@@ -43,7 +43,7 @@ def eligible_for_analysis(article: dict) -> tuple[bool, str]:
 
 
 def normalise_title(value: str) -> str:
-    return " ".join(re.sub(r"[^\\w]+", " ", (value or "").casefold(), flags=re.UNICODE).split())
+    return " ".join(re.sub(r"[^\w]+", " ", (value or "").casefold(), flags=re.UNICODE).split())
 
 
 def host(url: str) -> str:
