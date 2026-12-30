@@ -1,0 +1,141 @@
+name: Newspaper - Editorial Quality and Preview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "quality-requests/*.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: newspaper-editorial-quality
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Validate analysis, links and render preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Identify the exact dated quality request
+        id: request
+        shell: bash
+        env:
+          EVENT_PATH: ${{ github.event_path }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          from pathlib import Path
+
+          event = json.loads(Path(os.environ["EVENT_PATH"]).read_text(encoding="utf-8"))
+          changed = set()
+          for commit in event.get("commits", []):
+              changed.update(commit.get("added", []))
+              changed.update(commit.get("modified", []))
+          requests = sorted(
+              p for p in changed
+              if re.fullmatch(r"quality-requests/20\d{2}-\d{2}-\d{2}\.json", p)
+          )
+          if len(requests) != 1:
+              raise SystemExit(f"Expected exactly one dated quality request; found {requests}")
+          path = requests[0]
+          request = json.loads(Path(path).read_text(encoding="utf-8"))
+          date = request.get("edition_date", "")
+          if not re.fullmatch(r"20\d{2}-\d{2}-\d{2}", date):
+              raise SystemExit("Invalid edition_date")
+          if path != f"quality-requests/{date}.json":
+              raise SystemExit("Quality request filename does not match edition_date")
+          print(f"edition_date={date}")
+          PY
+
+      - name: Verify required dated source and analysis files
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE="${{ steps.request.outputs.edition_date }}"
+          REQUIRED=(
+            "collection-output/collection-$DATE.json"
+            "collection-output/extraction-$DATE.json"
+            "collection-output/historical-reference-audit.json"
+            "analysis-output/$DATE/analysis-summary.json"
+            "analysis-output/$DATE/screening-register.json"
+          )
+          for file in "${REQUIRED[@]}"; do
+            test -s "$file" || { echo "Required file missing or empty: $file"; exit 1; }
+          done
+
+      - name: Run repository tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Recheck today's original article URLs
+        run: python3 scripts/check_article_links.py "collection-output/collection-${{ steps.request.outputs.edition_date }}.json"
+
+      - name: Run non-publishing editorial quality gate
+        run: |
+          set -euo pipefail
+          DATE="${{ steps.request.outputs.edition_date }}"
+          python3 scripts/quality_gate.py "analysis-output/$DATE"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          date = os.environ["EDITION_DATE"]
+          report = json.loads(Path(f"analysis-output/{date}/quality-gate.json").read_text(encoding="utf-8"))
+          total = report.get("analysis_file_count", 0)
+          passed = report.get("passed_count", 0)
+          failed = report.get("failed_count", 0)
+          if total < 1 or passed != total or failed != 0:
+              raise SystemExit(f"Not publication-ready: total={total}, passed={passed}, failed={failed}")
+          print(f"All {total} selected article analyses passed.")
+          PY
+        env:
+          EDITION_DATE: ${{ steps.request.outputs.edition_date }}
+
+      - name: Render the dated daily and optional Wednesday previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE="${{ steps.request.outputs.edition_date }}"
+          GORKHA="-"
+          if [ -s "collection-output/gorkhapatra-loksewa-$DATE.json" ]; then
+            GORKHA="collection-output/gorkhapatra-loksewa-$DATE.json"
+          fi
+          python3 scripts/render_edition_preview.py "analysis-output/$DATE" "$GORKHA" "collection-output/historical-reference-audit.json"
+          test -s "preview-output/$DATE.html"
+          if [ "$GORKHA" != "-" ]; then
+            test -s "preview-output/specials/gorkhapatra-loksewa-$DATE.html"
+          fi
+
+      - name: Record publication readiness (approval remains separate)
+        run: |
+          set -euo pipefail
+          DATE="${{ steps.request.outputs.edition_date }}"
+          python3 scripts/publication_readiness.py "analysis-output/$DATE" \
+            --historical "collection-output/historical-reference-audit.json" \
+            --preview "preview-output/$DATE.html"
+          cat "analysis-output/$DATE/publication-readiness.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload exact quality-gated publication artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: newspaper-editorial-quality-${{ github.run_id }}
+          path: |
+            analysis-output/${{ steps.request.outputs.edition_date }}/
+            preview-output/${{ steps.request.outputs.edition_date }}.html
+            preview-output/specials/gorkhapatra-loksewa-${{ steps.request.outputs.edition_date }}.html
+            collection-output/
+            source-evidence/${{ steps.request.outputs.edition_date }}/
+          if-no-files-found: warn
+          retention-days: 14
