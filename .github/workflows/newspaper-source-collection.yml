@@ -6,7 +6,7 @@ on:
   # deliberately narrow so ordinary code commits do not scrape the publishers.
   # Updating this workflow runs a fresh, non-publishing end-to-end source smoke test.
   # This confirms live publisher date cards and original article text after parser changes.
-  # Also validates the latest syllabus-candidate precision changes.\n  # Wednesday Gorkhapatra print e-paper PDF and online Loksewa material are collected as separate sources.\n  # The original PDF and any extracted text travel with the daily ChatGPT packet.
+  # Also validates the latest syllabus-candidate precision changes.\n  # Wednesday Gorkhapatra print e-paper PDF and online Loksewa material are collected as separate sources.\n  # The original PDF and any extracted text travel with the daily ChatGPT packet.\n  # The viewer route is resolved to its direct PDF file= target before download.
   # Verifies that each Gorkhapatra listing-card date reaches the issue filter.
   # Verifies source identity independently of misleading foreign canonical tags.
   # Audits merged Kathmandu Post and Wednesday Gorkhapatra source evidence before any AI call.
