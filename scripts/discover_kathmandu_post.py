@@ -59,12 +59,17 @@ class LinkParser(HTMLParser):
         self.links: list[dict] = []
         self.controls: list[dict] = []
         self.script_sources: list[str] = []
+        self.inline_scripts: list[str] = []
+        self._inline_script_current: list[str] | None = None
         self._current: dict | None = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag.lower() == "script" and attrs.get("src"):
-            self.script_sources.append(attrs["src"])
+        if tag.lower() == "script":
+            if attrs.get("src"):
+                self.script_sources.append(attrs["src"])
+            else:
+                self._inline_script_current = []
         class_text = str(attrs.get("class", ""))
         id_text = str(attrs.get("id", ""))
         aria_text = str(attrs.get("aria-label", ""))
@@ -92,8 +97,13 @@ class LinkParser(HTMLParser):
     def handle_data(self, data):
         if self._current is not None:
             self._current["text"] += data
+        if self._inline_script_current is not None:
+            self._inline_script_current.append(data)
 
     def handle_endtag(self, tag):
+        if tag.lower() == "script" and self._inline_script_current is not None:
+            self.inline_scripts.append("".join(self._inline_script_current))
+            self._inline_script_current = None
         if tag.lower() in {"a", "button"} and self._current is not None:
             self._current["text"] = re.sub(r"\s+", " ", self._current["text"]).strip()
             if not self._current["text"]:
@@ -174,6 +184,11 @@ def discover(today: dt.date) -> dict:
                 "pagination_unresolved": load_more_visible and not pagination_controls,
                 "pagination_control_debug": parser.controls[:12],
                 "script_sources": parser.script_sources[:20],
+                "inline_load_more_snippets": [
+                    script[max(0, match.start()-300):match.start()+3000]
+                    for script in parser.inline_scripts
+                    for match in list(re.finditer(r"loadMore", script, flags=re.I))[:2]
+                ],
                 "load_more_source_snippet": (
                     source[max(0, re.search(r"load\s+more", source, re.I).start()-350):
                            re.search(r"load\s+more", source, re.I).start()+350]
