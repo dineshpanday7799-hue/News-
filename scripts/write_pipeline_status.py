@@ -30,6 +30,9 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
     summary = read_json(base / "analysis-summary.json")
     candidates = screening.get("candidates", [])
     candidate_count = screening.get("candidate_count")
+    register_discovered = screening.get("source_coverage", {}).get("same_day_unique_articles_discovered", discovered)
+    if not isinstance(register_discovered, int) or register_discovered < 1:
+        register_discovered = discovered
     urls = [row.get("original_url") for row in candidates if isinstance(row, dict)]
     decisions = [row.get("decision") for row in candidates if isinstance(row, dict)]
     selected_decisions = sum(value in {
@@ -43,7 +46,7 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
         screening.get("edition_date") == date
         and isinstance(candidate_count, int)
         and candidate_count > 0
-        and candidate_count == discovered
+        and candidate_count == register_discovered
         and len(candidates) == candidate_count
         and len(urls) == candidate_count
         and all(urls)
