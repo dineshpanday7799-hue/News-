@@ -20,6 +20,13 @@ class AutomationWorkflowContractTests(unittest.TestCase):
         self.assertIn("id-token: write", workflow)
         self.assertIn("actions/deploy-pages@v4", workflow)
 
+    def test_publication_requires_discovery_and_screening_coverage(self):
+        workflow = (ROOT / ".github" / "workflows" / "publish-approved-edition.yml").read_text(encoding="utf-8")
+        self.assertIn("ready_for_editorial_authorization", workflow)
+        self.assertIn("screening_urls_match_extraction_urls", workflow)
+        self.assertIn("discovered_candidates", workflow)
+        self.assertIn("publication-readiness.json", workflow)
+
     def test_source_artifact_does_not_include_pdf_files(self):
         workflow = (ROOT / ".github" / "workflows" / "newspaper-source-collection.yml").read_text(encoding="utf-8")
         self.assertNotIn("collection-output/*.pdf", workflow)
