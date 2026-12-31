@@ -25,5 +25,6 @@
     "Preserve the 2026-12-30 edition and all historical editions.",
     "Do not add general Gorkhapatra news or the full Gorkhapatra issue.",
     "Future editions require separate authorization."
-  ]
+  ],
+  "retry_after_event_discovery_fix": true
 }
