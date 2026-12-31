@@ -8,7 +8,7 @@ on:
 
 permissions:
   contents: write
-  actions: read
+  actions: write
   pages: write
   id-token: write
 
@@ -170,6 +170,31 @@ jobs:
       - name: Deploy the published edition to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+
+      - name: Record successful Pages deployment in the app status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE="${{ steps.approval.outputs.edition_date }}"
+          PAGE_URL="${{ steps.deployment.outputs.page_url }}"
+          python3 scripts/write_pipeline_status.py \
+            --date "$DATE" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-url "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --outcomes-json '{}' \
+            --record-deployment \
+            --deployment-url "$PAGE_URL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "status/$DATE.json" "status/$DATE-deployment.json" status/latest.json
+          git commit -m "Record verified Pages deployment for $DATE"
+          git push origin HEAD:main
+          # GITHUB_TOKEN pushes do not start another workflow automatically.
+          # Redeploy once so the app receives the post-deployment receipt.
+          gh workflow run deploy-pages.yml --ref main
 
       - name: Verify deployment URL
         run: |
