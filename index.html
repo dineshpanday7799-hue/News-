@@ -44,7 +44,15 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
 .legend{display:flex;align-items:center;gap:8px}
 .legend-dot{width:9px;height:9px;border-radius:50%;background:#43875b;box-shadow:0 0 0 3px #e5f1e8}
 .hint{color:#89958c}
-@media(max-width:640px){main{width:min(100% - 22px,520px);padding:34px 0 28px}.intro{margin-bottom:24px}.intro p{font-size:13px;line-height:1.65}.calendar-shell{border-radius:19px;padding:14px 11px 15px}.calendar-header{padding:0 3px 16px}.nav-btn{width:37px;height:37px;border-radius:11px}.calendar-grid{gap:5px;padding-top:12px}.weekday{font-size:9px;letter-spacing:.02em;padding:5px 0 8px}.date-cell{min-height:72px;padding:7px 5px;border-radius:9px}.date-cell .day-number{font-size:14px}.date-cell .edition-tag{width:100%;max-width:100%;justify-content:center;font-size:6px;letter-spacing:-.2px;padding:3px 1px;gap:3px;overflow:hidden}.edition-tag:before{width:4px;height:4px;flex:0 0 4px}.calendar-bottom{margin-top:14px;padding:13px 3px 0;font-size:10px}}
+.status-shell{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 auto 20px;padding:17px 20px;background:#fff;border:1px solid #e5ece6;border-radius:18px;box-shadow:0 8px 28px rgba(28,64,43,.045)}
+.status-copy{min-width:0}
+.status-title{margin:0 0 5px;color:var(--forest-dark);font-size:14px;font-weight:800}
+.status-message{margin:0;color:#68766d;font-size:13px;line-height:1.6}
+.status-link{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border:1px solid #cbdccf;border-radius:11px;background:#f5faf6;color:var(--forest);font-size:12px;font-weight:800;text-decoration:none}
+.status-link[hidden]{display:none}
+.status-shell[data-state="blocked"]{border-color:#ead9c9;background:#fffdf9}
+.status-shell[data-state="blocked"] .status-title{color:#8b4e22}
+@media(max-width:640px){main{width:min(100% - 22px,520px);padding:34px 0 28px}.status-shell{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:14px;padding:14px 15px}.status-link{width:100%}.intro{margin-bottom:24px}.intro p{font-size:13px;line-height:1.65}.calendar-shell{border-radius:19px;padding:14px 11px 15px}.calendar-header{padding:0 3px 16px}.nav-btn{width:37px;height:37px;border-radius:11px}.calendar-grid{gap:5px;padding-top:12px}.weekday{font-size:9px;letter-spacing:.02em;padding:5px 0 8px}.date-cell{min-height:72px;padding:7px 5px;border-radius:9px}.date-cell .day-number{font-size:14px}.date-cell .edition-tag{width:100%;max-width:100%;justify-content:center;font-size:6px;letter-spacing:-.2px;padding:3px 1px;gap:3px;overflow:hidden}.edition-tag:before{width:4px;height:4px;flex:0 0 4px}.calendar-bottom{margin-top:14px;padding:13px 3px 0;font-size:10px}}
 @media(max-width:370px){.calendar-grid{gap:3px}.date-cell{min-height:65px;padding:6px 3px}.date-cell .edition-tag{font-size:7px;padding:3px 4px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
@@ -56,6 +64,13 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
     <h1>Your reading calendar</h1>
     <p>Choose a date to open its newspaper insight edition. Dates marked <strong>Published</strong> have an edition available; other dates will become active when their editions are published.</p>
   </header>
+  <section class="status-shell" id="pipeline-status" data-state="waiting" aria-live="polite">
+    <div class="status-copy">
+      <h2 class="status-title" id="status-title">Today's production status</h2>
+      <p class="status-message" id="status-message">Checking whether today's newspaper collection has completed…</p>
+    </div>
+    <a class="status-link" id="status-run-link" href="#" target="_blank" rel="noopener" hidden>View workflow status</a>
+  </section>
   <section class="calendar-shell" aria-label="Newspaper edition calendar">
     <div class="calendar-header">
       <h2 class="month-label" id="month-label">December 2026</h2>
@@ -78,7 +93,10 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
   "2026-12-30":"./editions/2026-12-30-complete.html",
   "2026-12-31":"./editions/2026-12-31-complete.html"
 };
- let visibleMonth=new Date(2026,11,1);
+ const todayParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kathmandu",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const todayPart=type=>todayParts.find(part=>part.type===type)?.value||"01";
+ const todayKey=todayPart("year")+"-"+todayPart("month")+"-"+todayPart("day");
+ let visibleMonth=new Date(Number(todayPart("year")),Number(todayPart("month"))-1,1);
  const grid=document.getElementById("calendar-grid");
  const label=document.getElementById("month-label");
  const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -101,7 +119,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
    const url=editions[key];
    const cell=document.createElement(url?"a":"div");
    cell.className="date-cell "+(url?"available":"");
-   if(key==="2026-12-30")cell.classList.add("current");
+   if(key===todayKey)cell.classList.add("current");
    const number=document.createElement("span");
    number.className="day-number";number.textContent=day;cell.appendChild(number);
    if(url){
@@ -119,6 +137,53 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
   visibleMonth=new Date(visibleMonth.getFullYear(),visibleMonth.getMonth()+1,1);render();
  });
  render();
+
+ async function loadPipelineStatus(){
+  const panel=document.getElementById("pipeline-status");
+  const title=document.getElementById("status-title");
+  const message=document.getElementById("status-message");
+  const link=document.getElementById("status-run-link");
+  try{
+   const response=await fetch("./status/latest.json?refresh="+Date.now(),{cache:"no-store"});
+   if(!response.ok)throw new Error("status not available");
+   const report=await response.json();
+   const date=report.edition_date||"unknown date";
+   const workflow=report.workflow||{};
+   const coverage=report.coverage||{};
+   const editorial=report.editorial||{};
+   if(workflow.run_url){
+    link.href=workflow.run_url;
+    link.hidden=false;
+   }
+   if(date!==todayKey){
+    panel.dataset.state="waiting";
+    title.textContent="Today's production status";
+    message.textContent="No collection status has been recorded for today yet. Latest recorded status: "+date+".";
+    return;
+   }
+   if(editions[todayKey]||editorial.published===true){
+    panel.dataset.state="ready";
+    title.textContent="Today's edition is published";
+    message.textContent=(editorial.published_article_count||"The")+(editorial.published_article_count?" articles are available. ":" edition is available. ")+"The calendar below opens the published edition.";
+    return;
+   }
+   if(workflow.status==="passed"){
+    panel.dataset.state="ready";
+    title.textContent="Source collection complete";
+    message.textContent=coverage.unique_same_day_articles_discovered+" articles discovered; "+coverage.articles_extracted+" extracted; "+coverage.reachable_article_urls+" original URLs reachable. Editorial screening and analysis are still pending.";
+   }else{
+    panel.dataset.state="blocked";
+    title.textContent="Newspaper collection needs attention";
+    const failed=(workflow.failed_or_incomplete_steps||[]).join(", ");
+    message.textContent="Today's source collection did not pass all checks."+(failed?" Blocked stages: "+failed+".":" Check the workflow report for details.");
+   }
+  }catch(error){
+   panel.dataset.state="waiting";
+   title.textContent="Today's production status";
+   message.textContent="Today's collection status has not been published yet. Please check again later.";
+  }
+ }
+ loadPipelineStatus();
 })();
 </script>
 
