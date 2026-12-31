@@ -1,6 +1,10 @@
 name: Newspaper - Recovery Watchdog
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/newspaper-recovery-watchdog.yml"
   # GitHub scheduled workflows use UTC. Every 15 minutes gives failed
   # GitHub Actions jobs another opportunity without requiring paid APIs.
   schedule:
