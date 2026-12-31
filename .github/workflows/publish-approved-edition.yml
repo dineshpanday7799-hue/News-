@@ -116,9 +116,20 @@ jobs:
               raise SystemExit("Online article listing coverage is incomplete")
           if coverage.get("screening_urls_match_extraction_urls") is not True:
               raise SystemExit("Screening register does not cover the exact extracted article set")
+          if coverage.get("collection_urls_match_extraction_urls") is not True:
+              raise SystemExit("Extraction register does not cover the exact collected source URL set")
           if coverage.get("discovered_candidates") != coverage.get("screened_candidates"):
               raise SystemExit("Not every discovered candidate has an editorial decision")
-          print("Discovery, extraction and screening counts reconcile; editorial authorization remains separate.")
+          links = coverage.get("link_check", {})
+          if links.get("link_check_urls_match_extraction_urls") is not True:
+              raise SystemExit("Original-link checks do not cover the exact extracted URL set")
+          if links.get("links_checked") != links.get("link_candidates"):
+              raise SystemExit("Not every collected article URL received a reachability check")
+          if links.get("links_reachable") != links.get("links_checked") or links.get("links_unreachable", 0):
+              raise SystemExit("One or more original article URLs are not reachable")
+          if links.get("links_not_checked", 0) or links.get("link_check_truncated") is True:
+              raise SystemExit("Original-link checks were incomplete or truncated")
+          print("Collection, extraction, screening and original-link counts reconcile; editorial authorization remains separate.")
           PY
           MAIN_PREVIEW="quality-artifact/preview-output/${{ steps.approval.outputs.edition_date }}.html"
           SPECIAL_PREVIEW="quality-artifact/preview-output/specials/gorkhapatra-loksewa-${{ steps.approval.outputs.edition_date }}.html"
