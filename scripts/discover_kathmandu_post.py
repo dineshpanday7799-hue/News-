@@ -111,7 +111,7 @@ def discover(today: dt.date) -> dict:
                 link for link in parser.links
                 if link.get("rel") == "load-more" or "load more" in link.get("text", "").casefold()
             ]
-            load_more_visible = bool(re.search(r"\\bload\\s+more\\b", source, re.I))
+            load_more_visible = bool(re.search(r"\bload\s+more\b", source, re.I))
             page_results.append({
                 "name": name, "url": url, "status": "ok",
                 "http_status": status, "article_links_found": 0, "error": None,
