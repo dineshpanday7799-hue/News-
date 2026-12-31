@@ -36,6 +36,32 @@ def validate_coverage(collection: dict, extraction: dict, screening: dict,
     if discovered_count != len(extracted_rows) + int(extraction.get("not_attempted_due_to_limit", 0) or 0):
         issues.append("extraction_candidate_and_attempt_counts_do_not_reconcile")
 
+    run_date = collection.get("run_date_nepal")
+    collection_urls = set()
+    website_rows = None
+    for source in collection.get("sources", []):
+        if source.get("status") != "ok":
+            if source.get("required_today"):
+                issues.append("required_collection_source_not_ok")
+            continue
+        if source.get("name") == "The Kathmandu Post — website listings":
+            website_rows = source.get("items", [])
+        for item in source.get("items", []):
+            if item.get("published_nepal_date") == run_date:
+                url = normalise_url(item.get("url") or "")
+                if url:
+                    collection_urls.add(url)
+    if website_rows is None:
+        issues.append("website_listing_source_missing_from_collection_register")
+    else:
+        website_urls = {
+            normalise_url(item.get("url") or "")
+            for item in website_rows
+            if item.get("published_nepal_date") == run_date
+        }
+        website_urls.discard("")
+        if discovery.get("article_count") != len(website_urls):
+            issues.append("website_discovery_article_count_does_not_match_register")
     extracted_urls = []
     extraction_failures = 0
     for row in extracted_rows:
@@ -47,6 +73,8 @@ def validate_coverage(collection: dict, extraction: dict, screening: dict,
             extraction_failures += 1
     if len(extracted_urls) != len(set(extracted_urls)):
         issues.append("duplicate_article_urls_in_extraction_register")
+    if collection_urls != set(extracted_urls):
+        issues.append("extraction_urls_do_not_match_all_collected_source_urls")
     if extraction_failures:
         issues.append("one_or_more_candidates_lack_verified_full_text")
 
@@ -98,6 +126,7 @@ def validate_coverage(collection: dict, extraction: dict, screening: dict,
         "rejected_candidates": rejected,
         "blocked_candidates": blocked,
         "screening_urls_match_extraction_urls": set(screening_urls) == set(extracted_urls),
+        "collection_urls_match_extraction_urls": collection_urls == set(extracted_urls),
         "online_listing_coverage_complete": discovery.get("coverage_complete_for_declared_online_listing_scope") is True,
         "print_epaper_audited": discovery.get("print_epaper_audited") is True,
     }
