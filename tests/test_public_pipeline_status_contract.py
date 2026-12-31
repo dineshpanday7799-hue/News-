@@ -16,6 +16,16 @@ class PublicPipelineStatusContractTests(unittest.TestCase):
         self.assertIn("editions/$DATE_NEPA-complete.html", workflow)
         self.assertIn("Preserve its existing publication evidence", workflow)
 
+    def test_publishing_workflow_records_deployment_only_after_pages_succeeds(self):
+        workflow = (ROOT / ".github" / "workflows" / "publish-approved-edition.yml").read_text(encoding="utf-8")
+        self.assertIn("actions: write", workflow)
+        deploy = workflow.index("- name: Deploy the published edition to GitHub Pages")
+        receipt = workflow.index("- name: Record successful Pages deployment in the app status")
+        self.assertGreater(receipt, deploy)
+        self.assertIn("--record-deployment", workflow)
+        self.assertIn("status/$DATE-deployment.json", workflow)
+        self.assertIn("gh workflow run deploy-pages.yml --ref main", workflow)
+
     def test_calendar_shows_live_status_and_uses_nepal_current_date(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="pipeline-status"', page)
@@ -23,6 +33,8 @@ class PublicPipelineStatusContractTests(unittest.TestCase):
         self.assertIn('timeZone:"Asia/Kathmandu"', page)
         self.assertIn("let visibleMonth=new Date(Number(todayPart", page)
         self.assertIn('if(key===todayKey)cell.classList.add("current")', page)
+        self.assertIn("editorial.live_deployment_verified===true", page)
+        self.assertIn("Notion archive:", page)
 
 
 if __name__ == "__main__":
