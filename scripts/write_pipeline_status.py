@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Create a minimal public status record for the newspaper app.
-
-Only workflow state and aggregate counts are exposed. Article text, excerpts,
-screening decisions, private previews and editorial drafts are never published.
-"""
+"""Create an evidence-based public status record for the newspaper app."""
 from __future__ import annotations
 
 import argparse
@@ -13,6 +9,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Asia/Kathmandu")
+DECISIONS = {
+    "selected_direct_analysed", "selected_direct_pending_analysis",
+    "selected_supplementary_analysed", "selected_supplementary_pending_analysis",
+    "selected_pending_analysis", "contextual_only", "rejected", "blocked",
+}
 
 
 def read_json(path: Path) -> dict:
@@ -21,6 +22,83 @@ def read_json(path: Path) -> dict:
         return value if isinstance(value, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def editorial_evidence(date: str, root: Path) -> dict:
+    base = root / "analysis-output" / date
+    screening = read_json(base / "screening-register.json")
+    summary = read_json(base / "analysis-summary.json")
+    candidates = screening.get("candidates", [])
+    candidate_count = screening.get("candidate_count")
+    urls = [row.get("original_url") for row in candidates if isinstance(row, dict)]
+    decisions = [row.get("decision") for row in candidates if isinstance(row, dict)]
+    screening_ok = (
+        screening.get("edition_date") == date
+        and isinstance(candidate_count, int)
+        and candidate_count > 0
+        and len(candidates) == candidate_count
+        and len(urls) == candidate_count
+        and all(urls)
+        and len(set(urls)) == candidate_count
+        and all(value in DECISIONS for value in decisions)
+        and len(decisions) == candidate_count
+        and summary.get("edition_date") == date
+        and summary.get("screened_count") == candidate_count
+    )
+    selected = summary.get("selected_count", 0)
+    analysed = summary.get("analysed_count", 0)
+    analysis_files = summary.get("analysis_files", [])
+    analysis_ok = (
+        screening_ok
+        and isinstance(selected, int) and selected > 0
+        and analysed == selected
+        and summary.get("analysis_pending_count") == 0
+        and len(analysis_files) == analysed
+        and all((base / name).is_file() for name in analysis_files)
+    )
+
+    approval = read_json(root / "publication" / f"{date}-approval.json")
+    approval_ok = (
+        approval.get("edition_date") == date
+        and approval.get("publication_authorized") is True
+        and approval.get("editorial_review_status") == "assistant_editorial_review_passed"
+        and str(approval.get("quality_run_id", "")).isdigit()
+    )
+    publication = read_json(root / "publication" / f"{date}-publication-record.json")
+    edition_path = root / "editions" / f"{date}-complete.html"
+    publication_ok = (
+        approval_ok
+        and publication.get("edition_date") == date
+        and publication.get("main_page") == f"editions/{date}-complete.html"
+        and isinstance(publication.get("published_article_count"), int)
+        and publication.get("published_article_count") == selected
+        and edition_path.is_file()
+        and edition_path.stat().st_size > 0
+    )
+    deployment = read_json(root / "status" / f"{date}-deployment.json")
+    deployment_ok = (
+        publication_ok
+        and deployment.get("edition_date") == date
+        and deployment.get("deployment_status") == "success"
+        and str(deployment.get("deployment_run_id", "")).isdigit()
+        and bool(deployment.get("deployment_url"))
+    )
+    return {
+        "screening_complete": screening_ok,
+        "screened_article_count": candidate_count if screening_ok else None,
+        "analysis_complete": analysis_ok,
+        "analysed_article_count": analysed if analysis_ok else None,
+        "quality_check_complete": approval_ok,
+        "quality_run_id": approval.get("quality_run_id") if approval_ok else None,
+        "publication_authorized": approval_ok,
+        "publication_committed": publication_ok,
+        "published": deployment_ok,
+        "live_deployment_verified": deployment_ok,
+        "deployment_run_id": deployment.get("deployment_run_id") if deployment_ok else None,
+        "deployment_url": deployment.get("deployment_url") if deployment_ok else None,
+        "published_article_count": publication.get("published_article_count") if publication_ok else None,
+        "notion_archived": "not_reported",
+    }
 
 
 def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str],
@@ -55,13 +133,24 @@ def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str]
         source_ok = False
         failed_steps.append("gorkhapatra_loksewa")
 
-    already_published = (root / "editions" / f"{date}-complete.html").is_file()
-    publication_record = read_json(root / "publication" / f"{date}-publication-record.json")
-    editorial_state = "published" if already_published else (
-        "awaiting_chatgpt_editorial" if source_ok else "blocked_by_source_collection"
-    )
+    editorial = editorial_evidence(date, root)
+    if editorial["published"]:
+        editorial_state = "published"
+    elif editorial["publication_committed"]:
+        editorial_state = "deployment_verification_pending"
+    elif editorial["quality_check_complete"]:
+        editorial_state = "awaiting_publication"
+    elif editorial["analysis_complete"]:
+        editorial_state = "awaiting_quality_review"
+    elif editorial["screening_complete"]:
+        editorial_state = "analysis_incomplete"
+    elif source_ok:
+        editorial_state = "awaiting_chatgpt_editorial"
+    else:
+        editorial_state = "blocked_by_source_collection"
+
     status = {
-        "schema_version": 1,
+        "schema_version": 2,
         "edition_date": date,
         "updated_at_nepal": dt.datetime.now(TZ).isoformat(),
         "workflow": {
@@ -87,20 +176,49 @@ def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str]
         },
         "editorial": {
             "status": editorial_state,
-            "screening_complete": already_published,
-            "analysis_complete": already_published,
-            "quality_check_complete": already_published,
-            "published": already_published,
-            "published_article_count": publication_record.get("published_article_count") if already_published else None,
-            "notion_archived": "not_reported",
+            **editorial,
         },
         "limitations": [
-            "This status record reports source collection only unless a dated published edition already exists.",
             "The Kathmandu Post print e-paper was not audited.",
             "URL reachability does not itself prove article identity or full-text completeness.",
+            "Notion archiving is shown only after a separate read-back confirmation is recorded.",
         ],
     }
     return status
+
+
+def record_deployment(date: str, run_id: str, deployment_url: str,
+                      root: Path = Path(".")) -> dict:
+    status_path = root / "status" / f"{date}.json"
+    status = read_json(status_path)
+    if status.get("edition_date") != date:
+        raise SystemExit(f"No matching dated status record exists for {date}")
+    editorial = status.get("editorial", {})
+    if editorial.get("publication_committed") is not True:
+        raise SystemExit("Refusing to record deployment without validated publication evidence")
+    marker = {
+        "edition_date": date,
+        "deployment_status": "success",
+        "deployment_run_id": str(run_id),
+        "deployment_url": deployment_url,
+        "recorded_at_nepal": dt.datetime.now(TZ).isoformat(),
+    }
+    (root / "status" / f"{date}-deployment.json").write_text(
+        json.dumps(marker, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    editorial.update({
+        "status": "published",
+        "published": True,
+        "live_deployment_verified": True,
+        "deployment_run_id": str(run_id),
+        "deployment_url": deployment_url,
+    })
+    status["editorial"] = editorial
+    status["updated_at_nepal"] = dt.datetime.now(TZ).isoformat()
+    payload = json.dumps(status, ensure_ascii=False, indent=2) + "\n"
+    status_path.write_text(payload, encoding="utf-8")
+    (root / "status" / "latest.json").write_text(payload, encoding="utf-8")
+    return marker
 
 
 def main() -> int:
@@ -110,12 +228,20 @@ def main() -> int:
     parser.add_argument("--run-url", required=True)
     parser.add_argument("--outcomes-json", required=True)
     parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--record-deployment", action="store_true")
+    parser.add_argument("--deployment-url")
     args = parser.parse_args()
+    if args.record_deployment:
+        if not args.deployment_url:
+            parser.error("--deployment-url is required with --record-deployment")
+        result = record_deployment(args.date, args.run_id, args.deployment_url, args.root)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     outcomes = json.loads(args.outcomes_json)
     status = create_status(args.date, args.run_id, args.run_url, outcomes, args.root)
     folder = args.root / "status"
     folder.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(status, ensure_ascii=False, indent=2) + chr(10)
+    payload = json.dumps(status, ensure_ascii=False, indent=2) + "\n"
     (folder / f"{args.date}.json").write_text(payload, encoding="utf-8")
     (folder / "latest.json").write_text(payload, encoding="utf-8")
     print(json.dumps({
