@@ -37,7 +37,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
 .date-cell.available .day-number{color:var(--forest-dark)}
 .date-cell.available:hover{background:#edf6ef;border-color:#9fbea7;box-shadow:0 8px 18px rgba(32,79,49,.08);transform:translateY(-2px)}
 .date-cell .edition-tag{display:inline-flex;align-items:center;gap:5px;border-radius:99px;background:#e5f1e8;color:#286342;font-size:10px;font-weight:800;padding:5px 8px;white-space:nowrap}
-.edition-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:#43875b}
+.edition-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:#43875b}.edition-tag.pending{background:#f4f1e9;color:#826a39}.edition-tag.pending:before{background:#b28a3e}
 .date-cell.current{box-shadow:inset 0 0 0 1.5px #c49d4e}
 .date-cell.current .day-number{color:#805f20}
 .calendar-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:20px;padding-top:17px;color:#77847a;font-size:12px}
@@ -96,6 +96,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
  const todayParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kathmandu",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
  const todayPart=type=>todayParts.find(part=>part.type===type)?.value||"01";
  const todayKey=todayPart("year")+"-"+todayPart("month")+"-"+todayPart("day");
+ let currentStatus=null;
  let visibleMonth=new Date(Number(todayPart("year")),Number(todayPart("month"))-1,1);
  const grid=document.getElementById("calendar-grid");
  const label=document.getElementById("month-label");
@@ -117,15 +118,22 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
   for(let day=1;day<=total;day++){
    const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
    const url=editions[key];
-   const cell=document.createElement(url?"a":"div");
-   cell.className="date-cell "+(url?"available":"");
+   const statusEditorial=currentStatus&&currentStatus.edition_date===todayKey?(currentStatus.editorial||{}):{};
+   const liveToday=statusEditorial.published===true&&statusEditorial.live_deployment_verified===true;
+   const isPublished=Boolean(url)&&(key!==todayKey||liveToday);
+   const pendingToday=Boolean(url)&&key===todayKey&&!liveToday;
+   const cell=document.createElement(isPublished?"a":"div");
+   cell.className="date-cell "+(isPublished?"available":"");
    if(key===todayKey)cell.classList.add("current");
    const number=document.createElement("span");
    number.className="day-number";number.textContent=day;cell.appendChild(number);
-   if(url){
+   if(isPublished){
     cell.href=url;
     cell.setAttribute("aria-label",day+" "+label.textContent+", open published edition");
     const tag=document.createElement("span");tag.className="edition-tag";tag.textContent="Published";cell.appendChild(tag);
+   }else if(pendingToday){
+    cell.setAttribute("aria-label",day+" "+label.textContent+", edition update pending");
+    const tag=document.createElement("span");tag.className="edition-tag pending";tag.textContent="Update pending";cell.appendChild(tag);
    }
    grid.appendChild(cell);
   }
@@ -147,6 +155,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
    const response=await fetch("./status/latest.json?refresh="+Date.now(),{cache:"no-store"});
    if(!response.ok)throw new Error("status not available");
    const report=await response.json();
+   currentStatus=report;
+   render();
    const date=report.edition_date||"unknown date";
    const workflow=report.workflow||{};
    const coverage=report.coverage||{};
@@ -194,6 +204,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
     message.textContent="Today's source collection did not pass all checks."+(failed?" Blocked stages: "+failed+".":" Check the workflow report for details.");
    }
   }catch(error){
+   currentStatus=null;
+   render();
    panel.dataset.state="waiting";
    title.textContent="Today's production status";
    message.textContent="Today's collection status has not been published yet. Please check again later.";
