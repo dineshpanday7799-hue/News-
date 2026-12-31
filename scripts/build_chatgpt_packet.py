@@ -31,7 +31,8 @@ def index_by_url(report: dict, url_fields: tuple[str, ...]) -> dict[str, dict]:
 
 def build_packet(extraction: dict, audit: dict, candidates: dict,
                  historical: dict, gorkha: dict | None = None,
-                 gorkha_epaper: dict | None = None) -> tuple[str, dict]:
+                 gorkha_epaper: dict | None = None,
+                 kathmandu_post_epaper: dict | None = None) -> tuple[str, dict]:
     date = extraction.get("run_date_nepal") or dt.date.today().isoformat()
     audit_rows = index_by_url(audit, ("original_url", "source_url", "article_url"))
     candidate_rows = index_by_url(candidates, ("article_url", "source_url", "original_url"))
@@ -89,6 +90,7 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         "gorkhapatra_special_item_count": len(special),
         "articles": articles,
         "gorkhapatra_special_material": special,
+        "kathmandu_post_epaper_audit": kathmandu_post_epaper or {},
         "historical_audit_summary": {
             "edition_count": historical.get("historical_edition_count", 0),
             "html_file_count": historical.get("historical_html_file_count", 0),
@@ -99,7 +101,7 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         "editorial_selection_performed": False,
         "syllabus_relevance_decided": False,
         "important_instruction": (
-            "Do not treat this packet as a finished newspaper. Read each article; "
+            "Do not treat this packet as a finished newspaper. First reconcile every headline/story visible in the official Kathmandu Post print e-paper against the online candidate register. Record print-only items as candidates and retrieve their original Kathmandu Post article pages where available. Do not invent URLs. Then read every online candidate; "
             "select only genuinely Loksewa-relevant items; never force syllabus links; "
             "use exact syllabus codes and complete official titles; explain terms "
             "immediately in italicised brackets; produce the user's 14-section format "
@@ -119,7 +121,13 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         f"- Separate Gorkhapatra items: **{len(special)}**",
         f"- Historical editions scanned: **{packet['historical_audit_summary']['edition_count']}**",
         "", "## Instructions for analysis", packet["important_instruction"], "",
-        "## Article candidates",
+        "## Official Kathmandu Post print e-paper — mandatory coverage cross-check",
+        f"- Status: {(kathmandu_post_epaper or {}).get('status', 'NOT SUPPLIED')}",
+        f"- Page count: {(kathmandu_post_epaper or {}).get('page_count', 'unknown')}",
+        f"- Source: {(kathmandu_post_epaper or {}).get('source_url', 'not supplied')}",
+        "- Reconcile every visible print headline/story against the online candidate list. Any unmatched item must be investigated before screening is complete.",
+        (kathmandu_post_epaper or {}).get("full_text", "[Official e-paper text unavailable; coverage is blocked.]"),
+        "", "## Article candidates",
     ]
     for i, article in enumerate(articles, 1):
         lines += [
@@ -166,6 +174,7 @@ def main() -> int:
     parser.add_argument("--historical", type=Path, required=True)
     parser.add_argument("--gorkhapatra", type=Path)
     parser.add_argument("--gorkhapatra-epaper", type=Path)
+    parser.add_argument("--kathmandu-post-epaper", type=Path)
     args = parser.parse_args()
     extraction = read_json(args.extraction)
     audit = read_json(args.audit)
@@ -173,7 +182,8 @@ def main() -> int:
     historical = read_json(args.historical)
     gorkha = read_json(args.gorkhapatra) if args.gorkhapatra else None
     gorkha_epaper = read_json(args.gorkhapatra_epaper) if args.gorkhapatra_epaper else None
-    markdown, packet = build_packet(extraction, audit, candidates, historical, gorkha, gorkha_epaper)
+    kathmandu_post_epaper = read_json(args.kathmandu_post_epaper) if args.kathmandu_post_epaper else None
+    markdown, packet = build_packet(extraction, audit, candidates, historical, gorkha, gorkha_epaper, kathmandu_post_epaper)
     out = Path("chatgpt-packets")
     out.mkdir(parents=True, exist_ok=True)
     date = packet["date_nepal"]
