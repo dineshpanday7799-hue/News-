@@ -105,6 +105,20 @@ jobs:
                   f"Quality gate is not fully green: passed={passed}, failed={failed}, analyses={total}"
               )
           print(f"Quality gate passed for all {total} selected articles; no fixed article quota.")
+          readiness_path = Path("quality-artifact/analysis-output/${{ steps.approval.outputs.edition_date }}/publication-readiness.json")
+          readiness = json.loads(readiness_path.read_text(encoding="utf-8"))
+          if readiness.get("decision") != "ready_for_editorial_authorization":
+              raise SystemExit(f"Coverage/readiness gate did not pass: {readiness.get('blockers')}")
+          if readiness.get("blockers") != ["human_editorial_approval_not_recorded"]:
+              raise SystemExit(f"Unexpected readiness blockers: {readiness.get('blockers')}")
+          coverage = readiness.get("coverage_metrics", {})
+          if coverage.get("online_listing_coverage_complete") is not True:
+              raise SystemExit("Online article listing coverage is incomplete")
+          if coverage.get("screening_urls_match_extraction_urls") is not True:
+              raise SystemExit("Screening register does not cover the exact extracted article set")
+          if coverage.get("discovered_candidates") != coverage.get("screened_candidates"):
+              raise SystemExit("Not every discovered candidate has an editorial decision")
+          print("Discovery, extraction and screening counts reconcile; editorial authorization remains separate.")
           PY
           MAIN_PREVIEW="quality-artifact/preview-output/${{ steps.approval.outputs.edition_date }}.html"
           SPECIAL_PREVIEW="quality-artifact/preview-output/specials/gorkhapatra-loksewa-${{ steps.approval.outputs.edition_date }}.html"
