@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "edition_date": "2026-12-31",
+  "publisher_scope": "The Kathmandu Post daily candidates; Wednesday Gorkhapatra preparation material is separate",
+  "candidate_count": 4,
+  "decision_counts": {
+    "selected_direct": 4,
+    "analysed": 4,
+    "selected_pending_analysis": 0,
+    "contextual_only": 0,
+    "rejected": 0,
+    "blocked": 0
+  },
+  "note": "All four collected candidates were assessed. Selection is based on substantive syllabus relevance, not the collector's keyword hints. No Gorkhapatra special is due on Thursday.",
+  "candidates": [
+    {
+      "candidate_number": 1,
+      "headline": "A year of political transformation and climate tragedy",
+      "decision": "selected_direct_analysed",
+      "reason": "A national year-end review of major political, climate, economic and diplomatic developments; direct P1-1.8 and focused climate/disaster connections."
+    },
+    {
+      "candidate_number": 2,
+      "headline": "Nepal’s hotel boom: Who is betting billions — and on what?",
+      "decision": "selected_direct_analysed",
+      "reason": "Substantive tourism investment, accommodation capacity, infrastructure constraints and bank-sector exposure; direct economic-development syllabus fit."
+    },
+    {
+      "candidate_number": 3,
+      "headline": "NSC member secretary Mehta on National Games’ lessons",
+      "decision": "selected_direct_analysed",
+      "reason": "National Games management, event coordination, safety, integrity and post-event evaluation; direct sports current-affairs and public-management fit."
+    },
+    {
+      "candidate_number": 4,
+      "headline": "Provinces in turmoil. Majorities hang in balance, ministerial reshuffles loom",
+      "decision": "selected_direct_analysed",
+      "reason": "Five provincial government cases involving coalition arithmetic, confidence votes, Article 168 and administrative continuity; direct governance and federalism fit."
+    }
+  ]
+}
