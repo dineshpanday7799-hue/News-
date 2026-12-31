@@ -58,21 +58,17 @@ class LinkParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.links: list[dict] = []
         self.controls: list[dict] = []
-        self.script_sources: list[str] = []
-        self.inline_scripts: list[str] = []
-        self._inline_script_current: list[str] | None = None
+        self.load_more_link_index: int | None = None
         self._current: dict | None = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag.lower() == "script":
-            if attrs.get("src"):
-                self.script_sources.append(attrs["src"])
-            else:
-                self._inline_script_current = []
         class_text = str(attrs.get("class", ""))
         id_text = str(attrs.get("id", ""))
         aria_text = str(attrs.get("aria-label", ""))
+        if "load-more" in class_text.casefold() or "load more" in aria_text.casefold():
+            if self.load_more_link_index is None:
+                self.load_more_link_index = len(self.links)
         if "load" in (class_text + " " + id_text + " " + aria_text).casefold() or tag.lower() == "button":
             self.controls.append({
                 "tag": tag.lower(),
@@ -97,20 +93,14 @@ class LinkParser(HTMLParser):
     def handle_data(self, data):
         if self._current is not None:
             self._current["text"] += data
-        if self._inline_script_current is not None:
-            self._inline_script_current.append(data)
 
     def handle_endtag(self, tag):
-        if tag.lower() == "script" and self._inline_script_current is not None:
-            self.inline_scripts.append("".join(self._inline_script_current))
-            self._inline_script_current = None
         if tag.lower() in {"a", "button"} and self._current is not None:
             self._current["text"] = re.sub(r"\s+", " ", self._current["text"]).strip()
             if not self._current["text"]:
                 self._current["text"] = self._current.get("aria_label", "")
             self.links.append(self._current)
             self._current = None
-
 
 def fetch_page(url: str) -> tuple[str, int]:
     request = urllib.request.Request(
@@ -157,7 +147,6 @@ def discover(today: dt.date) -> dict:
     article_by_url: dict[str, dict] = {}
     queue = [(name, url, 0) for name, url in pages]
     visited: set[str] = set()
-    script_sources: set[str] = set()
 
     while queue:
         name, url, depth = queue.pop(0)
@@ -169,88 +158,80 @@ def discover(today: dt.date) -> dict:
             source, status = fetch_page(url)
             parser = LinkParser()
             parser.feed(source)
-            for script_src in parser.script_sources:
-                script_sources.add(urljoin(url, script_src))
-            pagination_controls = [
-                link for link in parser.links
-                if link.get("rel") == "load-more" or "load more" in link.get("text", "").casefold()
-            ]
-            load_more_visible = bool(re.search(r"\bload\s+more\b", source, re.I))
-            page_results.append({
-                "name": name, "url": url, "status": "ok",
-                "http_status": status, "article_links_found": 0, "error": None,
-                "pagination_control_detected": load_more_visible,
-                "pagination_targets_found": len(pagination_controls),
-                "pagination_unresolved": load_more_visible and not pagination_controls,
-                "pagination_control_debug": parser.controls[:12],
-                "script_sources": parser.script_sources[:20],
-                "inline_load_more_snippets": [
-                    script[max(0, match.start()-300):match.start()+3000]
-                    for script in parser.inline_scripts
-                    for match in list(re.finditer(r"loadMore", script, flags=re.I))[:2]
-                ],
-                "load_more_source_snippet": (
-                    source[max(0, re.search(r"load\s+more", source, re.I).start()-350):
-                           re.search(r"load\s+more", source, re.I).start()+350]
-                    if re.search(r"load\s+more", source, re.I) else None
-                ),
-            })
-            for link in parser.links:
+            listing_links = (
+                parser.links[:parser.load_more_link_index]
+                if parser.load_more_link_index is not None else parser.links
+            )
+            load_more_visible = (
+                parser.load_more_link_index is not None
+                or bool(re.search(r"\bload\s+more\b", source, re.I))
+            )
+            article_dates: list[str] = []
+            same_day_count = 0
+            for link in listing_links:
                 absolute = urljoin(url, html.unescape(link["href"]))
                 parsed = urlparse(absolute)
                 host = (parsed.hostname or "").removeprefix("www.")
                 if host != "kathmandupost.com":
                     continue
                 clean_url = absolute.split("#", 1)[0].rstrip("/")
-                if ARTICLE_PATH.match(parsed.path):
-                    published = article_date(clean_url)
-                    if published != today.isoformat():
-                        continue
-                    title = html.unescape(link["text"]).strip()
-                    if not title:
-                        continue
-                    row = article_by_url.setdefault(clean_url, {
-                        "title": title, "url": clean_url,
-                        "published_raw": None, "published_nepal_date": published,
-                        "published_nepal_date_source": "article_url_date_path",
-                        "summary": None, "discovery_sources": [],
-                    })
-                    if name not in row["discovery_sources"]:
-                        row["discovery_sources"].append(name)
-                    page_results[-1]["article_links_found"] += 1
-                elif (
-                    "load more" in link.get("text", "").casefold()
-                    or link.get("rel") == "load-more"
-                ):
-                    if depth < MAX_PAGES_PER_SECTION:
-                        queue.append((name + " (pagination)", absolute, depth + 1))
-                    else:
-                        page_results[-1]["pagination_unresolved"] = True
+                if not ARTICLE_PATH.match(parsed.path):
+                    continue
+                published = article_date(clean_url)
+                if not published:
+                    continue
+                article_dates.append(published)
+                if published != today.isoformat():
+                    continue
+                title = html.unescape(link["text"]).strip()
+                if not title:
+                    continue
+                row = article_by_url.setdefault(clean_url, {
+                    "title": title, "url": clean_url,
+                    "published_raw": None, "published_nepal_date": published,
+                    "published_nepal_date_source": "article_url_date_path",
+                    "summary": None, "discovery_sources": [],
+                })
+                if name not in row["discovery_sources"]:
+                    row["discovery_sources"].append(name)
+                same_day_count += 1
+
+            dates_descending = all(
+                article_dates[i] >= article_dates[i + 1]
+                for i in range(len(article_dates) - 1)
+            )
+            oldest_visible_date = article_dates[-1] if article_dates else None
+            pagination_resolved_by_date = bool(
+                load_more_visible
+                and dates_descending
+                and oldest_visible_date
+                and oldest_visible_date < today.isoformat()
+            )
+            pagination_unresolved = load_more_visible and not pagination_resolved_by_date
+            page_results.append({
+                "name": name, "url": url, "status": "ok",
+                "http_status": status, "article_links_found": same_day_count, "error": None,
+                "pagination_control_detected": load_more_visible,
+                "pagination_targets_found": 0,
+                "pagination_resolved_by_date_boundary": pagination_resolved_by_date,
+                "pagination_unresolved": pagination_unresolved,
+                "pagination_resolution_reason": (
+                    "Visible article dates are descending and the oldest visible article predates the target date; later pages cannot contain target-date articles if the publisher's chronological ordering continues."
+                    if pagination_resolved_by_date else (
+                        "Load More exists but the visible listing does not reach a verified older-date boundary."
+                        if pagination_unresolved else "No Load More control detected."
+                    )
+                ),
+                "date_order_descending": dates_descending,
+                "oldest_visible_article_date": oldest_visible_date,
+                "visible_article_date_count": len(article_dates),
+                "pagination_control_debug": parser.controls[:12],
+            })
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             page_results.append({
                 "name": name, "url": url, "status": "error",
                 "http_status": None, "article_links_found": 0,
                 "error": f"{type(exc).__name__}: {exc}",
-            })
-
-    load_more_script_evidence = []
-    for script_url in sorted(script_sources):
-        script_host = (urlparse(script_url).hostname or "").lower()
-        if script_host != "kathmandupost.com" and not script_host.endswith(".kathmandupost.com"):
-            continue
-        try:
-            js = fetch_script_asset(script_url)
-            positions = [m.start() for m in re.finditer(r"loadMore", js, flags=re.I)]
-            if positions:
-                pos = positions[0]
-                load_more_script_evidence.append({
-                    "url": script_url,
-                    "occurrence_count": len(positions),
-                    "snippet": js[max(0, pos-700):pos+6000],
-                })
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            load_more_script_evidence.append({
-                "url": script_url, "error": f"{type(exc).__name__}: {exc}",
             })
 
     failed_pages = [p for p in page_results if p["status"] != "ok"]
@@ -271,21 +252,20 @@ def discover(today: dt.date) -> dict:
             f"{len(articles)} same-day article(s) discovered"
         ),
         "coverage": {
-            "scope": "homepage_latest_and_primary_online_section_listing_pages",
+            "scope": "homepage_latest_archive_and_primary_online_section_listing_pages",
             "print_epaper_audited": False,
+            "pagination_method": "date_boundary_on_chronologically_ordered_listing_pages",
             "pages_attempted": len(page_results),
             "pages_succeeded": len(page_results) - len(failed_pages),
             "pages_failed": len(failed_pages),
             "pages_with_more_content": sum(1 for p in page_results if p.get("pagination_control_detected")),
+            "pagination_resolved_by_date_boundary": sum(1 for p in page_results if p.get("pagination_resolved_by_date_boundary")),
             "pagination_unresolved_pages": [p["url"] for p in unresolved_pagination],
-            "pagination_script_sources": sorted(script_sources),
-            "load_more_script_evidence": load_more_script_evidence,
             "article_count": len(articles),
             "coverage_complete_for_declared_online_listing_scope": not failed_pages and not unresolved_pagination and bool(articles),
             "pages": page_results,
         },
     }
-
 
 def main() -> int:
     today = dt.datetime.now(TZ).date()
