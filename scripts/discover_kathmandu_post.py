@@ -77,8 +77,10 @@ class LinkParser(HTMLParser):
             self._current["text"] += data
 
     def handle_endtag(self, tag):
-        if tag.lower() == "a" and self._current is not None:
+        if tag.lower() in {"a", "button"} and self._current is not None:
             self._current["text"] = re.sub(r"\s+", " ", self._current["text"]).strip()
+            if not self._current["text"]:
+                self._current["text"] = self._current.get("aria_label", "")
             self.links.append(self._current)
             self._current = None
 
