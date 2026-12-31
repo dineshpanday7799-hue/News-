@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
   "edition_date": "2026-12-31",
-  "request": "Run non-publishing editorial quality checks, original URL rechecks and private preview generation. Do not publish; publication approval is a separate step."
+  "request": "Run non-publishing editorial quality checks, original URL rechecks and private preview generation. Do not publish; publication approval is a separate step.",
+  "retry_after_workflow_fix": true
 }
