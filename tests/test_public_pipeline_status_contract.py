@@ -13,6 +13,8 @@ class PublicPipelineStatusContractTests(unittest.TestCase):
         self.assertIn("if: always()", workflow)
         self.assertIn("scripts/write_pipeline_status.py", workflow)
         self.assertIn("gh workflow run deploy-pages.yml --ref main", workflow)
+        self.assertIn("editions/$DATE_NEPA-complete.html", workflow)
+        self.assertIn("Preserve its existing publication evidence", workflow)
 
     def test_calendar_shows_live_status_and_uses_nepal_current_date(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
