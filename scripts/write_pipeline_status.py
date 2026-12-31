@@ -76,6 +76,13 @@ def editorial_evidence(date: str, root: Path) -> dict:
         and edition_path.stat().st_size > 0
     )
     deployment = read_json(root / "status" / f"{date}-deployment.json")
+    notion = read_json(root / "status" / f"{date}-notion.json")
+    notion_ok = (
+        notion.get("edition_date") == date
+        and notion.get("archive_status") == "verified"
+        and notion.get("read_back_verified") is True
+        and bool(notion.get("page_url"))
+    )
     deployment_ok = (
         publication_ok
         and deployment.get("edition_date") == date
@@ -97,7 +104,8 @@ def editorial_evidence(date: str, root: Path) -> dict:
         "deployment_run_id": deployment.get("deployment_run_id") if deployment_ok else None,
         "deployment_url": deployment.get("deployment_url") if deployment_ok else None,
         "published_article_count": publication.get("published_article_count") if publication_ok else None,
-        "notion_archived": "not_reported",
+        "notion_archived": "verified" if notion_ok else "not_reported",
+        "notion_page_url": notion.get("page_url") if notion_ok else None,
     }
 
 
