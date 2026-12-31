@@ -18,6 +18,23 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
             discovery.article_date("https://kathmandupost.com/national"),
         )
 
+    def test_nested_section_article_paths_are_recognised(self):
+        self.assertEqual(
+            discovery.article_date("https://kathmandupost.com/national/province-no-5/2026/12/31/example"),
+            "2026-12-31",
+        )
+        self.assertTrue(discovery.ARTICLE_PATH.match(
+            "/national/province-no-5/2026/12/31/example"
+        ))
+
+    def test_load_more_button_data_url_is_captured(self):
+        parser = discovery.LinkParser()
+        parser.feed('<button data-url="/national?page=2">Load More</button>')
+        parser.close()
+        self.assertEqual(len(parser.links), 1)
+        self.assertEqual(parser.links[0]["href"], "/national?page=2")
+        self.assertEqual(parser.links[0]["text"], "Load More")
+
     def test_discovery_deduplicates_same_story_across_sections(self):
         today = dt.date(2026, 12, 31)
         page = """
