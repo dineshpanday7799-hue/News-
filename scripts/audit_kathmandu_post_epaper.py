@@ -15,7 +15,7 @@ UA = "LoksewaNewspaperEpaperAudit/1.0 (+https://github.com/dineshpanday7799-hue/
 
 def audit(date: str) -> dict:
     url = BASE + date
-    request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/pdf,*/*"})
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Accept": "application/pdf,text/html,application/xhtml+xml,*/*", "Accept-Language": "en-US,en;q=0.9", "Referer": "https://epaper.ekantipur.com/kathmandupost", "Origin": "https://epaper.ekantipur.com"})
     try:
         with urllib.request.urlopen(request, timeout=45) as response:
             data = response.read(50_000_001)
