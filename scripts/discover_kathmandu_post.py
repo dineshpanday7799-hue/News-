@@ -24,12 +24,22 @@ TIMEOUT = 20
 MAX_PAGE_BYTES = 8 * 1024 * 1024
 MAX_PAGES_PER_SECTION = 4
 SECTION_PATHS = (
-    "national", "politics", "valley", "opinion", "money", "sports",
-    "art-culture", "health", "food", "travel", "investigations",
+    "national", "national/province-no-2", "national/province-no-5",
+    "national/province-no-3", "national/national-security",
+    "national/province-no-1", "national/gandaki-province",
+    "national/karnali-province", "national/province-no-7",
+    "politics", "valley", "valley/kathmandu", "valley/lalitpur",
+    "valley/bhaktapur", "opinion", "opinion/columns", "opinion/as-it-is",
+    "opinion/letters", "opinion/editorial", "opinion/cartoon", "money",
+    "sports", "sports/cricket", "sports/football", "sports/international-sports",
+    "art-culture", "art-culture/arts", "art-culture/brunch-with-the-post",
+    "art-culture/movie-review", "art-culture/life--style", "art-culture/theater",
+    "art-culture/art-entertainment", "art-culture/books", "art-culture/fashion",
+    "health", "food", "food/recipes", "travel", "investigations",
     "climate-environment", "world", "science-technology", "interviews",
-    "visual-stories",
+    "visual-stories", "features", "weather", "nepali-diaspora",
 )
-ARTICLE_PATH = re.compile(r"^/[^/]+/20\d{2}/\d{1,2}/\d{1,2}/[^/]+/?$")
+ARTICLE_PATH = re.compile(r"^/(?:[^/]+/)+20\d{2}/\d{1,2}/\d{1,2}/[^/]+/?$")
 
 
 def article_date(url: str) -> str | None:
@@ -51,12 +61,16 @@ class LinkParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag.lower() == "a" and attrs.get("href"):
-            self._current = {"href": attrs["href"], "text": "", "rel": attrs.get("rel", "")}
-        elif tag.lower() in {"button", "a"}:
-            target = attrs.get("data-url") or attrs.get("data-href")
-            if target:
-                self.links.append({"href": target, "text": attrs.get("aria-label", ""), "rel": "load-more"})
+        if tag.lower() in {"a", "button"} and (
+            attrs.get("href") or attrs.get("data-url") or attrs.get("data-href")
+            or attrs.get("data-load-more-url")
+        ):
+            self._current = {
+                "href": attrs.get("href") or attrs.get("data-url") or attrs.get("data-href") or attrs.get("data-load-more-url"),
+                "text": "",
+                "rel": attrs.get("rel", ""),
+                "aria_label": attrs.get("aria-label", ""),
+            }
 
     def handle_data(self, data):
         if self._current is not None:
@@ -85,7 +99,7 @@ def fetch_page(url: str) -> tuple[str, int]:
 
 
 def section_urls() -> list[tuple[str, str]]:
-    return [("homepage", BASE + "/"), ("latest", BASE + "/latest")] + [
+    return [("homepage", BASE + "/"), ("latest", BASE + "/latest"), ("headlines", BASE + "/headlines"), ("archive", BASE + "/archive")] + [
         (section, f"{BASE}/{section}") for section in SECTION_PATHS
     ]
 
