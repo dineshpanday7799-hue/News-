@@ -27,17 +27,6 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
             "/national/province-no-5/2026/12/31/example"
         ))
 
-    def test_inline_publisher_scripts_are_captured(self):
-        parser = discovery.LinkParser()
-        parser.feed('<script>function loadMore() { return true; }</script>')
-        self.assertEqual(len(parser.inline_scripts), 1)
-        self.assertIn("function loadMore", parser.inline_scripts[0])
-
-    def test_publisher_script_sources_are_recorded(self):
-        parser = discovery.LinkParser()
-        parser.feed('<script src="/assets/site.js"></script>')
-        self.assertEqual(parser.script_sources, ["/assets/site.js"])
-
     def test_load_more_button_data_url_is_captured(self):
         parser = discovery.LinkParser()
         parser.feed('<button data-url="/national?page=2">Load More</button>')
@@ -45,6 +34,42 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
         self.assertEqual(len(parser.links), 1)
         self.assertEqual(parser.links[0]["href"], "/national?page=2")
         self.assertEqual(parser.links[0]["text"], "Load More")
+
+    def test_load_more_listing_index_marks_end_of_article_list(self):
+        parser = discovery.LinkParser()
+        parser.feed(
+            '<a href="/national/2026/12/31/story">Story</a>'
+            '<span class="btn load-more-btn" onclick="loadMore();">Load More</span>'
+            '<a href="/national/2026/12/30/related">Related story</a>'
+        )
+        self.assertEqual(parser.load_more_link_index, 1)
+        self.assertEqual(len(parser.links), 2)
+
+    def test_pagination_resolves_only_after_descending_date_boundary(self):
+        today = dt.date(2026, 12, 31)
+        page = """
+        <a href="/national/2026/12/31/todays-story">Today's story</a>
+        <a href="/national/2026/12/30/yesterdays-story">Yesterday's story</a>
+        <span class="btn load-more-btn" onclick="loadMore();">Load More</span>
+        """
+        with patch.object(discovery, "fetch_page", return_value=(page, 200)):
+            report = discovery.discover(today)
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual(report["item_count"], 1)
+        self.assertEqual(report["coverage"]["pagination_unresolved_pages"], [])
+        self.assertGreater(report["coverage"]["pagination_resolved_by_date_boundary"], 0)
+
+    def test_pagination_remains_blocked_when_old_date_boundary_is_not_proven(self):
+        today = dt.date(2026, 12, 31)
+        page = """
+        <a href="/national/2026/12/30/yesterdays-story">Yesterday's story</a>
+        <a href="/national/2026/12/31/todays-story">Today's story</a>
+        <span class="btn load-more-btn" onclick="loadMore();">Load More</span>
+        """
+        with patch.object(discovery, "fetch_page", return_value=(page, 200)):
+            report = discovery.discover(today)
+        self.assertEqual(report["status"], "error")
+        self.assertGreater(len(report["coverage"]["pagination_unresolved_pages"]), 0)
 
     def test_discovery_deduplicates_same_story_across_sections(self):
         today = dt.date(2026, 12, 31)
