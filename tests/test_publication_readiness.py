@@ -44,6 +44,65 @@ class PublicationReadinessTests(unittest.TestCase):
             self.assertFalse(report["publication_authorized"])
 
 
+    def test_complete_discovery_and_screening_is_required_before_editorial_authorization(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "2026-12-31"
+            folder.mkdir()
+            collection_dir = root / "collection-output"
+            collection_dir.mkdir()
+            url = "https://kathmandupost.com/national/2026/12/31/example"
+            (collection_dir / "collection-2026-12-31.json").write_text(json.dumps({
+                "overall_status": "passed",
+                "website_discovery_coverage": {
+                    "coverage_complete_for_declared_online_listing_scope": True,
+                    "pages_failed": 0,
+                    "print_epaper_audited": False,
+                },
+            }), encoding="utf-8")
+            (collection_dir / "extraction-2026-12-31.json").write_text(json.dumps({
+                "candidate_count_today": 1, "truncated": False, "not_attempted_due_to_limit": 0,
+                "articles": [{
+                    "source_url": url, "original_article_url": url,
+                    "extraction_status": "extracted", "source_identity_verified": True,
+                }],
+            }), encoding="utf-8")
+            (folder / "screening-register.json").write_text(json.dumps({
+                "candidate_count": 1,
+                "candidates": [{
+                    "original_url": url, "decision": "selected_direct_analysed",
+                    "reason": "A defensible syllabus connection.",
+                }],
+            }), encoding="utf-8")
+            article_file = folder / "01-example.json"
+            article_file.write_text(json.dumps({"article": {
+                "original_url": url, "source_identity_verified": True, "full_text_accessed": True,
+            }}), encoding="utf-8")
+            (folder / "analysis-summary.json").write_text(json.dumps({
+                "selected_count": 1, "analysed_count": 1, "analysis_pending_count": 0,
+                "screened_count": 1, "contextual_only_count": 0, "rejected_count": 0, "blocked_count": 0,
+                "published": False,
+            }), encoding="utf-8")
+            (folder / "quality-gate.json").write_text(json.dumps({
+                "publication_authorized": False, "analysis_file_count": 1,
+                "passed_count": 1, "failed_count": 0,
+                "excluded_blocked_count": 0, "excluded_no_direct_match_count": 0,
+                "results": [{"status": "passed_nonpublishing_quality_checks", "file": str(article_file)}],
+            }), encoding="utf-8")
+            preview = root / "preview.html"
+            preview.write_text("<html>private preview</html>", encoding="utf-8")
+            history = root / "history.json"
+            history.write_text("{}", encoding="utf-8")
+            report = assess(
+                folder, historical_path=history, preview_path=preview,
+                collection_path=collection_dir / "collection-2026-12-31.json",
+                extraction_path=collection_dir / "extraction-2026-12-31.json",
+            )
+            self.assertEqual(report["decision"], "ready_for_editorial_authorization")
+            self.assertEqual(report["blockers"], ["human_editorial_approval_not_recorded"])
+            self.assertEqual(report["coverage_metrics"]["discovered_candidates"], 1)
+            self.assertFalse(report["coverage_metrics"]["print_epaper_audited"])
+
     def test_cli_writes_strictly_parseable_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "2026-12-30"
