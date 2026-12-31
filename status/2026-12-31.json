@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "edition_date": "2026-12-31",
-  "updated_at_nepal": "2026-12-31T13:38:56.052664+05:45",
+  "updated_at_nepal": "2026-12-31T13:41:02.880619+05:45",
   "workflow": {
     "name": "Newspaper - Daily Source Collection",
-    "run_id": "52926646952",
-    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/52926646952",
+    "run_id": "52926927461",
+    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/52926927461",
     "status": "passed",
     "step_outcomes": {
       "collection": "success",
@@ -46,8 +46,7 @@
     "deployment_run_id": null,
     "deployment_url": null,
     "published_article_count": null,
-    "notion_archived": "not_reported",
-    "notion_page_url": null
+    "notion_archived": "not_reported"
   },
   "limitations": [
     "The Kathmandu Post print e-paper was not audited.",
