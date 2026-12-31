@@ -153,15 +153,18 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
    const editorial=report.editorial||{};
    if(workflow.run_url){
     link.href=workflow.run_url;
+    link.textContent="Open source packet";
     link.hidden=false;
    }
    if(date!==todayKey){
+    link.textContent="View latest workflow";
     panel.dataset.state="waiting";
     title.textContent="Today's production status";
     message.textContent="No collection status has been recorded for today yet. Latest recorded status: "+date+".";
     return;
    }
    if(editions[todayKey]||editorial.published===true){
+    link.textContent="View source run";
     panel.dataset.state="ready";
     title.textContent="Today's edition is published";
     message.textContent=(editorial.published_article_count||"The")+(editorial.published_article_count?" articles are available. ":" edition is available. ")+"The calendar below opens the published edition.";
@@ -172,6 +175,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
     title.textContent="Source collection complete";
     message.textContent=coverage.unique_same_day_articles_discovered+" articles discovered; "+coverage.articles_extracted+" extracted; "+coverage.reachable_article_urls+" original URLs reachable. Editorial screening and analysis are still pending.";
    }else{
+    link.textContent="View failure details";
     panel.dataset.state="blocked";
     title.textContent="Newspaper collection needs attention";
     const failed=(workflow.failed_or_incomplete_steps||[]).join(", ");
