@@ -16,6 +16,7 @@ on:
       - "scripts/audit_kathmandu_post_epaper.py"
       - "scripts/write_pipeline_status.py"
       - "tests/test_write_pipeline_status.py"
+      - "tests/test_public_pipeline_status_contract.py"
       - "scripts/build_chatgpt_packet.py"
       - "prompts/zero_cost_editorial_handoff.md"
       - "tests/test_kathmandu_post_epaper_audit.py"
