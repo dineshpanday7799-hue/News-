@@ -107,9 +107,17 @@ def discover(today: dt.date) -> dict:
             source, status = fetch_page(url)
             parser = LinkParser()
             parser.feed(source)
+            pagination_controls = [
+                link for link in parser.links
+                if link.get("rel") == "load-more" or "load more" in link.get("text", "").casefold()
+            ]
+            load_more_visible = bool(re.search(r"\\bload\\s+more\\b", source, re.I))
             page_results.append({
                 "name": name, "url": url, "status": "ok",
                 "http_status": status, "article_links_found": 0, "error": None,
+                "pagination_control_detected": load_more_visible,
+                "pagination_targets_found": len(pagination_controls),
+                "pagination_unresolved": load_more_visible and not pagination_controls,
             })
             for link in parser.links:
                 absolute = urljoin(url, html.unescape(link["href"]))
@@ -134,11 +142,14 @@ def discover(today: dt.date) -> dict:
                     if name not in row["discovery_sources"]:
                         row["discovery_sources"].append(name)
                     page_results[-1]["article_links_found"] += 1
-                elif depth < MAX_PAGES_PER_SECTION and (
+                elif (
                     "load more" in link.get("text", "").casefold()
                     or link.get("rel") == "load-more"
                 ):
-                    queue.append((name + " (pagination)", absolute, depth + 1))
+                    if depth < MAX_PAGES_PER_SECTION:
+                        queue.append((name + " (pagination)", absolute, depth + 1))
+                    else:
+                        page_results[-1]["pagination_unresolved"] = True
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             page_results.append({
                 "name": name, "url": url, "status": "error",
@@ -147,18 +158,20 @@ def discover(today: dt.date) -> dict:
             })
 
     failed_pages = [p for p in page_results if p["status"] != "ok"]
+    unresolved_pagination = [p for p in page_results if p.get("pagination_unresolved")]
     articles = sorted(article_by_url.values(), key=lambda x: (x["title"].casefold(), x["url"]))
     return {
         "name": "The Kathmandu Post — website listings",
         "feed_url": None,
         "required_today": True,
-        "status": "ok" if not failed_pages and articles else "error",
+        "status": "ok" if not failed_pages and not unresolved_pagination and articles else "error",
         "http_status": None,
         "item_count": len(articles),
         "today_item_count": len(articles),
         "items": articles,
-        "error": None if not failed_pages and articles else (
+        "error": None if not failed_pages and not unresolved_pagination and articles else (
             f"{len(failed_pages)} required listing page(s) failed; "
+            f"{len(unresolved_pagination)} page(s) have unresolved pagination; "
             f"{len(articles)} same-day article(s) discovered"
         ),
         "coverage": {
@@ -167,8 +180,10 @@ def discover(today: dt.date) -> dict:
             "pages_attempted": len(page_results),
             "pages_succeeded": len(page_results) - len(failed_pages),
             "pages_failed": len(failed_pages),
+            "pages_with_more_content": sum(1 for p in page_results if p.get("pagination_control_detected")),
+            "pagination_unresolved_pages": [p["url"] for p in unresolved_pagination],
             "article_count": len(articles),
-            "coverage_complete_for_declared_online_listing_scope": not failed_pages and bool(articles),
+            "coverage_complete_for_declared_online_listing_scope": not failed_pages and not unresolved_pagination and bool(articles),
             "pages": page_results,
         },
     }
