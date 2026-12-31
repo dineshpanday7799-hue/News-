@@ -42,7 +42,7 @@ jobs:
           # Inspect only today's scheduled source-collection run. A push or
           # manual smoke-test failure must not cause an unattended rerun.
           RUNS="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/newspaper-source-collection.yml/runs?branch=main&per_page=30")"
-          RUN="$(python3 - "$DATE_NEPA" <<'PY'
+          RUN="$(printf '%s' "$RUNS" | python3 -c '
           import datetime, json, sys
           from zoneinfo import ZoneInfo
           date = sys.argv[1]
@@ -58,8 +58,7 @@ jobs:
                   candidates.append(run)
           candidates.sort(key=lambda r: r.get("run_number", 0), reverse=True)
           print(json.dumps(candidates[0] if candidates else {}))
-          PY
-          <<< "$RUNS")"
+          ' "$DATE_NEPA")"
 
           if [ "$RUN" = "{}" ]; then
             echo "No scheduled source-collection run exists for $DATE_NEPA. No duplicate collection is dispatched automatically."
