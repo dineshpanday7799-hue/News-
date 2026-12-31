@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "edition_date": "2026-12-31",
+  "source_run_id": 52891707636,
+  "screened_count": 4,
+  "selected_count": 4,
+  "analysed_count": 4,
+  "analysis_pending_count": 0,
+  "contextual_only_count": 0,
+  "rejected_count": 0,
+  "blocked_count": 0,
+  "analysis_files": [
+    "01-year-end-political-climate-review.json",
+    "02-hotel-investment-and-tourism-capacity.json",
+    "03-national-games-management-lessons.json",
+    "04-provincial-governments-and-coalition-instability.json"
+  ],
+  "published": false,
+  "notion_archived": false,
+  "note": "Four candidates were individually screened and selected for direct relevance to the Section Officer syllabus. All four have 14-section draft analyses. This summary does not claim independent verification of all underlying figures, legal instruments or event records; those limitations are disclosed in each verification log. Automated quality review and human publication approval remain outstanding.",
+  "quality_workflow": ".github/workflows/newspaper-editorial-quality.yml"
+}
