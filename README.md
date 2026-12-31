@@ -17,3 +17,9 @@ The system uses a zero-cost, ChatGPT-assisted workflow. No paid OpenAI API key o
 GitHub Actions automates collection, extraction, source-evidence checks, syllabus-topic discovery, historical comparison and packet preparation. A separately scheduled ChatGPT Automation is configured to retrieve that day's packet and perform editorial screening and analysis without a user-initiated chat. Its output is committed to the dated analysis folder; a quality-request manifest triggers repository tests, URL rechecks, the quality gate and preview generation. A separate approval manifest triggers controlled publication, which deploys GitHub Pages in the same run. The scheduled ChatGPT stage's unattended success is not yet proven; every stage must be checked. Notion archiving is verified separately.
 
 A green collection workflow is not a published newspaper edition. A scheduled ChatGPT task is not proof that an edition was analysed or published.
+
+
+## Coverage and publication contract
+
+- See [NEWSPAPER_COVERAGE_CONTRACT.md](docs/NEWSPAPER_COVERAGE_CONTRACT.md) for the exact source scope, pagination boundary rule, collection-to-extraction reconciliation, link-check gate, screening register contract and automation limitations.
+- Publication must fail closed when any required page, candidate, original URL, full-text extraction, screening decision or count reconciliation is missing.
