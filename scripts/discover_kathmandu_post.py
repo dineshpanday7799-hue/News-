@@ -58,10 +58,13 @@ class LinkParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.links: list[dict] = []
         self.controls: list[dict] = []
+        self.script_sources: list[str] = []
         self._current: dict | None = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag.lower() == "script" and attrs.get("src"):
+            self.script_sources.append(attrs["src"])
         class_text = str(attrs.get("class", ""))
         id_text = str(attrs.get("id", ""))
         aria_text = str(attrs.get("aria-label", ""))
@@ -149,6 +152,7 @@ def discover(today: dt.date) -> dict:
                 "pagination_targets_found": len(pagination_controls),
                 "pagination_unresolved": load_more_visible and not pagination_controls,
                 "pagination_control_debug": parser.controls[:12],
+                "script_sources": parser.script_sources[:20],
                 "load_more_source_snippet": (
                     source[max(0, re.search(r"load\s+more", source, re.I).start()-350):
                            re.search(r"load\s+more", source, re.I).start()+350]
