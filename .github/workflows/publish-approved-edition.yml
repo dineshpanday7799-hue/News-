@@ -66,6 +66,7 @@ jobs:
               raise SystemExit("Editorial review status is not passed")
           date = approval.get("edition_date", "")
           run_id = str(approval.get("quality_run_id", ""))
+          source_run_id = str(approval.get("source_run_id", ""))
           expected_path = f"publication/{date}-approval.json"
           if not re.fullmatch(r"20\d{2}-\d{2}-\d{2}", date):
               raise SystemExit("Invalid edition date")
@@ -73,8 +74,11 @@ jobs:
               raise SystemExit("Approval filename does not match its edition_date")
           if not run_id.isdigit():
               raise SystemExit("Invalid quality run ID")
+          if not source_run_id.isdigit():
+              raise SystemExit("Invalid source collection run ID")
           print(f"edition_date={date}")
           print(f"quality_run_id={run_id}")
+          print(f"source_run_id={source_run_id}")
           PY
 
       - name: Download the exact quality-gated preview artifact
@@ -85,6 +89,77 @@ jobs:
           run-id: ${{ steps.approval.outputs.quality_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: quality-artifact
+
+
+      - name: Refuse stale source approvals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EDITION_DATE: ${{ steps.approval.outputs.edition_date }}
+          APPROVED_SOURCE_RUN_ID: ${{ steps.approval.outputs.source_run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run list --workflow newspaper-source-collection.yml --limit 100 \
+            --json databaseId,createdAt,status,conclusion > source-runs.json
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          edition_date = os.environ["EDITION_DATE"]
+          approved_id = int(os.environ["APPROVED_SOURCE_RUN_ID"])
+          runs = json.loads(Path("source-runs.json").read_text(encoding="utf-8"))
+          def local_date(run):
+              stamp = datetime.fromisoformat(run["createdAt"].replace("Z", "+00:00"))
+              return stamp.astimezone(ZoneInfo("Asia/Kathmandu")).date().isoformat()
+          approved = next((r for r in runs if int(r["databaseId"]) == approved_id), None)
+          if approved is None:
+              raise SystemExit(f"Approved source run {approved_id} is not visible in the recent Actions history.")
+          if approved.get("status") != "completed" or approved.get("conclusion") != "success":
+              raise SystemExit(f"Approved source run {approved_id} did not complete successfully.")
+          newer_successes = [
+              r for r in runs
+              if local_date(r) == edition_date
+              and int(r["databaseId"]) != approved_id
+              and r.get("status") == "completed"
+              and r.get("conclusion") == "success"
+              and r["createdAt"] > approved["createdAt"]
+          ]
+          newer_active = [
+              r for r in runs
+              if local_date(r) == edition_date
+              and int(r["databaseId"]) != approved_id
+              and r.get("status") in ("queued", "in_progress")
+              and r["createdAt"] > approved["createdAt"]
+          ]
+          if newer_active:
+              ids = ", ".join(str(r["databaseId"]) for r in newer_active)
+              raise SystemExit(f"Newer same-day source collection run(s) are still active: {ids}. Wait and reconcile the complete candidate set.")
+          if newer_successes:
+              latest = max(newer_successes, key=lambda r: r["createdAt"])
+              raise SystemExit(
+                  f"Stale approval: newer successful same-day source run {latest['databaseId']} exists. "
+                  "Re-screen every candidate from the latest run and regenerate the quality approval."
+              )
+          print(f"Approved source run {approved_id} remains the latest successful same-day collection.")
+          PY
+
+      - name: Confirm quality artifact belongs to the approved source run
+        env:
+          EDITION_DATE: ${{ steps.approval.outputs.edition_date }}
+          APPROVED_SOURCE_RUN_ID: ${{ steps.approval.outputs.source_run_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          date = os.environ["EDITION_DATE"]
+          approved = int(os.environ["APPROVED_SOURCE_RUN_ID"])
+          path = Path(f"quality-artifact/analysis-output/{date}/analysis-summary.json")
+          summary = json.loads(path.read_text(encoding="utf-8"))
+          if int(summary.get("source_run_id", -1)) != approved:
+              raise SystemExit("The quality artifact's source_run_id does not match the approved source collection run.")
+          print(f"Quality artifact is tied to approved source run {approved}.")
+          PY
 
       - name: Verify quality report and build production pages
         shell: bash
