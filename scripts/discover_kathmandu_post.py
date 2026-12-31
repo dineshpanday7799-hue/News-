@@ -57,19 +57,33 @@ class LinkParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.links: list[dict] = []
+        self.controls: list[dict] = []
         self._current: dict | None = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        class_text = str(attrs.get("class", ""))
+        id_text = str(attrs.get("id", ""))
+        aria_text = str(attrs.get("aria-label", ""))
+        if "load" in (class_text + " " + id_text + " " + aria_text).casefold() or tag.lower() == "button":
+            self.controls.append({
+                "tag": tag.lower(),
+                "attributes": {
+                    k: str(v)[:500] for k, v in attrs.items()
+                    if k in {"class", "id", "href", "rel", "onclick", "aria-label"}
+                    or k.startswith("data-")
+                },
+            })
         if tag.lower() in {"a", "button"} and (
             attrs.get("href") or attrs.get("data-url") or attrs.get("data-href")
-            or attrs.get("data-load-more-url")
+            or attrs.get("data-load-more-url") or attrs.get("onclick")
         ):
             self._current = {
-                "href": attrs.get("href") or attrs.get("data-url") or attrs.get("data-href") or attrs.get("data-load-more-url"),
+                "href": attrs.get("href") or attrs.get("data-url") or attrs.get("data-href") or attrs.get("data-load-more-url") or "",
                 "text": "",
                 "rel": attrs.get("rel", ""),
                 "aria_label": attrs.get("aria-label", ""),
+                "onclick": attrs.get("onclick", ""),
             }
 
     def handle_data(self, data):
@@ -134,6 +148,12 @@ def discover(today: dt.date) -> dict:
                 "pagination_control_detected": load_more_visible,
                 "pagination_targets_found": len(pagination_controls),
                 "pagination_unresolved": load_more_visible and not pagination_controls,
+                "pagination_control_debug": parser.controls[:12],
+                "load_more_source_snippet": (
+                    source[max(0, re.search(r"load\\s+more", source, re.I).start()-350):
+                           re.search(r"load\\s+more", source, re.I).start()+350]
+                    if re.search(r"load\\s+more", source, re.I) else None
+                ),
             })
             for link in parser.links:
                 absolute = urljoin(url, html.unescape(link["href"]))
