@@ -67,6 +67,11 @@ class PublicationReadinessTests(unittest.TestCase):
                     "extraction_status": "extracted", "source_identity_verified": True,
                 }],
             }), encoding="utf-8")
+            (collection_dir / "link-check-2026-12-31.json").write_text(json.dumps({
+                "candidate_count_today": 1, "checked_count": 1, "reachable_count": 1,
+                "unreachable_count": 0, "not_checked_due_to_limit": 0, "truncated": False,
+                "checks": [{"url": url, "status": "reachable"}],
+            }), encoding="utf-8")
             (folder / "screening-register.json").write_text(json.dumps({
                 "candidate_count": 1,
                 "candidates": [{
@@ -97,11 +102,37 @@ class PublicationReadinessTests(unittest.TestCase):
                 folder, historical_path=history, preview_path=preview,
                 collection_path=collection_dir / "collection-2026-12-31.json",
                 extraction_path=collection_dir / "extraction-2026-12-31.json",
+                link_check_path=collection_dir / "link-check-2026-12-31.json",
             )
             self.assertEqual(report["decision"], "ready_for_editorial_authorization")
             self.assertEqual(report["blockers"], ["human_editorial_approval_not_recorded"])
             self.assertEqual(report["coverage_metrics"]["discovered_candidates"], 1)
             self.assertFalse(report["coverage_metrics"]["print_epaper_audited"])
+
+    def test_unreachable_original_article_url_blocks_readiness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "2026-12-31"
+            folder.mkdir()
+            collection_dir = root / "collection-output"
+            collection_dir.mkdir()
+            url = "https://kathmandupost.com/national/2026/12/31/example"
+            (collection_dir / "extraction-2026-12-31.json").write_text(json.dumps({
+                "articles": [{"source_url": url, "original_article_url": url}],
+            }), encoding="utf-8")
+            links = collection_dir / "link-check-2026-12-31.json"
+            links.write_text(json.dumps({
+                "candidate_count_today": 1, "checked_count": 1, "reachable_count": 0,
+                "unreachable_count": 1, "not_checked_due_to_limit": 0, "truncated": False,
+                "checks": [{"url": url, "status": "unreachable"}],
+            }), encoding="utf-8")
+            report = assess(
+                folder, historical_path=root / "history.json",
+                collection_path=collection_dir / "collection-2026-12-31.json",
+                extraction_path=collection_dir / "extraction-2026-12-31.json",
+                link_check_path=links,
+            )
+            self.assertIn("one_or_more_original_article_urls_not_reachable", report["blockers"])
 
     def test_cli_writes_strictly_parseable_json(self):
         with tempfile.TemporaryDirectory() as tmp:
