@@ -179,7 +179,8 @@ jobs:
         run: |
           set -euo pipefail
           DATE="${{ steps.approval.outputs.edition_date }}"
-          PAGE_URL="${{ steps.deployment.outputs.page_url }}"
+          BASE_URL="${{ steps.deployment.outputs.page_url }}"
+          PAGE_URL="${BASE_URL%/}/editions/$DATE-complete.html"
           python3 scripts/write_pipeline_status.py \
             --date "$DATE" \
             --run-id "$GITHUB_RUN_ID" \
