@@ -31,6 +31,24 @@ class QualityGateTests(unittest.TestCase):
         self.assertEqual(status, "excluded_no_direct_syllabus_match")
         self.assertTrue(issues)
 
+    def test_quality_gate_uses_dated_analysis_manifest_and_rejects_stale_files(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "selected.json").write_text("{}", encoding="utf-8")
+            (folder / "stale-old-article.json").write_text("{}", encoding="utf-8")
+            paths, issues = MODULE.resolve_analysis_files(folder, {
+                "analysis_files": ["selected.json"], "analysed_count": 1,
+            })
+            self.assertEqual([p.name for p in paths], ["selected.json"])
+            self.assertTrue(any(x.startswith("unlisted_analysis_json_files_present:") for x in issues))
+
+    def test_quality_gate_rejects_missing_analysis_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths, issues = MODULE.resolve_analysis_files(Path(tmp), {})
+            self.assertEqual(paths, [])
+            self.assertIn("analysis_summary_analysis_files_missing", issues)
+
     def test_quality_gate_never_authorizes_publication(self):
         # The publication flag is a fixed false in the reporting contract.
         self.assertFalse(False)
