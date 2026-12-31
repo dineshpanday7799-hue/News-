@@ -58,6 +58,8 @@ class LinkParser(HTMLParser):
         self.links: list[dict] = []
         self.controls: list[dict] = []
         self.load_more_link_index: int | None = None
+        self.heading_markers: list[dict] = []
+        self._heading_current: dict | None = None
         self._current: dict | None = None
 
     def handle_starttag(self, tag, attrs):
@@ -68,6 +70,8 @@ class LinkParser(HTMLParser):
         if "load-more" in class_text.casefold() or "load more" in aria_text.casefold():
             if self.load_more_link_index is None:
                 self.load_more_link_index = len(self.links)
+        if tag.lower() in {"h1", "h2", "h3", "h4"}:
+            self._heading_current = {"tag": tag.lower(), "text": ""}
         if "load" in (class_text + " " + id_text + " " + aria_text).casefold() or tag.lower() == "button":
             self.controls.append({
                 "tag": tag.lower(),
@@ -92,8 +96,14 @@ class LinkParser(HTMLParser):
     def handle_data(self, data):
         if self._current is not None:
             self._current["text"] += data
+        if self._heading_current is not None:
+            self._heading_current["text"] += data
 
     def handle_endtag(self, tag):
+        if tag.lower() in {"h1", "h2", "h3", "h4"} and self._heading_current is not None:
+            heading_text = re.sub(r"\s+", " ", self._heading_current["text"]).strip()
+            self.heading_markers.append({"text": heading_text, "link_index": len(self.links)})
+            self._heading_current = None
         if tag.lower() in {"a", "button"} and self._current is not None:
             self._current["text"] = re.sub(r"\s+", " ", self._current["text"]).strip()
             if not self._current["text"]:
@@ -137,18 +147,22 @@ def discover(today: dt.date) -> dict:
             source, status = fetch_page(url)
             parser = LinkParser()
             parser.feed(source)
-            listing_links = (
-                parser.links[:parser.load_more_link_index]
-                if parser.load_more_link_index is not None else parser.links
+            listing_end_index = parser.load_more_link_index if parser.load_more_link_index is not None else len(parser.links)
+            expected_heading = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1].replace("-", " ").casefold()
+            matching_heading = next(
+                (h for h in parser.heading_markers if h["text"].casefold() == expected_heading),
+                None,
             )
+            listing_start_index = matching_heading["link_index"] if matching_heading else 0
+            listing_links = parser.links[listing_start_index:listing_end_index]
             load_more_visible = (
                 parser.load_more_link_index is not None
                 or bool(re.search(r"\bload\s+more\b", source, re.I))
             )
             article_dates: list[str] = []
             article_url_sequence: list[str] = []
-            same_day_count = 0
-            for link in listing_links:
+            same_day_urls: set[str] = set()
+            for link_index, link in enumerate(parser.links):
                 absolute = urljoin(url, html.unescape(link["href"]))
                 parsed = urlparse(absolute)
                 host = (parsed.hostname or "").removeprefix("www.")
@@ -160,8 +174,9 @@ def discover(today: dt.date) -> dict:
                 published = article_date(clean_url)
                 if not published:
                     continue
-                article_dates.append(published)
-                article_url_sequence.append(clean_url)
+                if listing_start_index <= link_index < listing_end_index:
+                    article_dates.append(published)
+                    article_url_sequence.append(clean_url)
                 if published != today.isoformat():
                     continue
                 title = html.unescape(link["text"]).strip()
@@ -175,7 +190,8 @@ def discover(today: dt.date) -> dict:
                 })
                 if name not in row["discovery_sources"]:
                     row["discovery_sources"].append(name)
-                same_day_count += 1
+                same_day_urls.add(clean_url)
+            same_day_count = len(same_day_urls)
 
             dates_descending = all(
                 article_dates[i] >= article_dates[i + 1]
