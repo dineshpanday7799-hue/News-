@@ -146,6 +146,7 @@ def discover(today: dt.date) -> dict:
                 or bool(re.search(r"\bload\s+more\b", source, re.I))
             )
             article_dates: list[str] = []
+            article_url_sequence: list[str] = []
             same_day_count = 0
             for link in listing_links:
                 absolute = urljoin(url, html.unescape(link["href"]))
@@ -160,6 +161,7 @@ def discover(today: dt.date) -> dict:
                 if not published:
                     continue
                 article_dates.append(published)
+                article_url_sequence.append(clean_url)
                 if published != today.isoformat():
                     continue
                 title = html.unescape(link["text"]).strip()
@@ -204,6 +206,8 @@ def discover(today: dt.date) -> dict:
                 "date_order_descending": dates_descending,
                 "oldest_visible_article_date": oldest_visible_date,
                 "visible_article_date_count": len(article_dates),
+                "visible_article_date_sequence": article_dates if pagination_unresolved else None,
+                "visible_article_url_sequence": article_url_sequence if pagination_unresolved else None,
                 "pagination_control_debug": parser.controls[:12],
             })
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
