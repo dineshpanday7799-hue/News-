@@ -37,7 +37,7 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
         "selected_supplementary_analysed", "selected_supplementary_pending_analysis",
         "selected_pending_analysis",
     } for value in decisions)
-    decision_counts = screening.get("decision_counts", {})
+    decision_counts = {key: value for key, value in screening.get("decision_counts", {}).items() if value}
     actual_counts = {value: decisions.count(value) for value in set(decisions)}
     screening_ok = (
         screening.get("edition_date") == date
