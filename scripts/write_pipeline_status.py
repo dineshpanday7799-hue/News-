@@ -98,7 +98,6 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
         and notion.get("edition_date") == date
         and notion.get("archive_status") == "verified"
         and notion.get("read_back_verified") is True
-        and bool(notion.get("page_url"))
     )
     deployment_ok = (
         publication_ok
@@ -122,7 +121,6 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
         "deployment_url": deployment.get("deployment_url") if deployment_ok else None,
         "published_article_count": publication.get("published_article_count") if publication_ok else None,
         "notion_archived": "verified" if notion_ok else "not_reported",
-        "notion_page_url": notion.get("page_url") if notion_ok else None,
     }
 
 
