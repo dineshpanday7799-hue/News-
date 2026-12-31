@@ -35,6 +35,8 @@ class PublicPipelineStatusContractTests(unittest.TestCase):
         self.assertIn('if(key===todayKey)cell.classList.add("current")', page)
         self.assertIn("editorial.live_deployment_verified===true", page)
         self.assertIn("Notion archive:", page)
+        self.assertIn("Update pending", page)
+        self.assertIn("liveToday=statusEditorial.published===true&&statusEditorial.live_deployment_verified===true", page)
 
 
 if __name__ == "__main__":
