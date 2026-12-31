@@ -58,8 +58,6 @@ class LinkParser(HTMLParser):
         self.links: list[dict] = []
         self.controls: list[dict] = []
         self.load_more_link_index: int | None = None
-        self.heading_markers: list[dict] = []
-        self._heading_current: dict | None = None
         self._current: dict | None = None
 
     def handle_starttag(self, tag, attrs):
@@ -70,8 +68,6 @@ class LinkParser(HTMLParser):
         if "load-more" in class_text.casefold() or "load more" in aria_text.casefold():
             if self.load_more_link_index is None:
                 self.load_more_link_index = len(self.links)
-        if tag.lower() in {"h1", "h2", "h3", "h4"}:
-            self._heading_current = {"tag": tag.lower(), "text": ""}
         if "load" in (class_text + " " + id_text + " " + aria_text).casefold() or tag.lower() == "button":
             self.controls.append({
                 "tag": tag.lower(),
@@ -96,14 +92,8 @@ class LinkParser(HTMLParser):
     def handle_data(self, data):
         if self._current is not None:
             self._current["text"] += data
-        if self._heading_current is not None:
-            self._heading_current["text"] += data
 
     def handle_endtag(self, tag):
-        if tag.lower() in {"h1", "h2", "h3", "h4"} and self._heading_current is not None:
-            heading_text = re.sub(r"\s+", " ", self._heading_current["text"]).strip()
-            self.heading_markers.append({"text": heading_text, "link_index": len(self.links)})
-            self._heading_current = None
         if tag.lower() in {"a", "button"} and self._current is not None:
             self._current["text"] = re.sub(r"\s+", " ", self._current["text"]).strip()
             if not self._current["text"]:
@@ -148,9 +138,7 @@ def discover(today: dt.date) -> dict:
             parser = LinkParser()
             parser.feed(source)
             listing_end_index = parser.load_more_link_index if parser.load_more_link_index is not None else len(parser.links)
-            listing_start_index = 0
-            section_article_prefix = None
-            listing_links = parser.links[listing_start_index:listing_end_index]
+            listing_links = parser.links[:listing_end_index]
             load_more_visible = (
                 parser.load_more_link_index is not None
                 or bool(re.search(r"\bload\s+more\b", source, re.I))
@@ -170,10 +158,9 @@ def discover(today: dt.date) -> dict:
                 published = article_date(clean_url)
                 if not published:
                     continue
-                if listing_start_index <= link_index < listing_end_index:
-                    if section_article_prefix is None or parsed.path.startswith(section_article_prefix):
-                        article_dates.append(published)
-                        article_url_sequence.append(clean_url)
+                if link_index < listing_end_index:
+                    article_dates.append(published)
+                    article_url_sequence.append(clean_url)
                 if published != today.isoformat():
                     continue
                 title = html.unescape(link["text"]).strip()
@@ -219,7 +206,6 @@ def discover(today: dt.date) -> dict:
                 "date_order_descending": dates_descending,
                 "oldest_visible_article_date": oldest_visible_date,
                 "visible_article_date_count": len(article_dates),
-                "pagination_date_boundary_prefix": section_article_prefix,
                 "visible_article_date_sequence": article_dates if pagination_unresolved else None,
                 "visible_article_url_sequence": article_url_sequence if pagination_unresolved else None,
                 "pagination_control_debug": parser.controls[:12],
