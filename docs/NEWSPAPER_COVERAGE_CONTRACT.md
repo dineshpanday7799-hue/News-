@@ -16,7 +16,7 @@ For a listing with a “Load More” control, the collector may close same-day d
 
 This is a date-boundary inference based on the publisher's chronological listing order. If the ordering is not descending, the visible list does not reach an older-date boundary, or a required page fails, collection is incomplete and downstream stages must stop.
 
-The collector does **not** audit the print e-paper or claim that it has reviewed every item in the printed edition. The coverage report must retain this limitation.
+The source workflow also attempts the publisher-linked official e-paper endpoint for the same Nepal-local date. It validates the PDF response, records the page count, extracts text from every page with Poppler, and passes the complete text into the editorial packet. The editorial stage must reconcile every print headline/story against the online candidate register and investigate every unmatched item. A downloaded PDF alone is not proof of reconciliation. If the e-paper cannot be downloaded or text-extracted, the run records the failure and publication readiness is blocked; it must never silently fall back to claiming complete coverage.
 
 ### Gorkhapatra — Wednesdays only
 
@@ -26,14 +26,15 @@ Use only the dedicated Loksewa / लोक सेवा aspirant-preparation sec
 
 Before editorial analysis or publication, the following sets and counts must reconcile:
 
-1. **Collection:** the configured listing pages complete; the website discovery register has a non-zero article set; required sources succeed.
-2. **Extraction:** the exact union of same-day article URLs in the RSS and website registers equals the extracted article URL set. No silent caps, truncation, duplicate URLs, missing full text, or unverified source identity.
-3. **Link checks:** every extracted original URL is checked; the checked URL set equals the extracted URL set; every link is reachable.
-4. **Editorial screening:** the screening register has exactly one row for every extracted URL, with the exact original URL, headline, one allowed decision, and a substantive reason. No candidate may be silently omitted.
-5. **Analysis:** summary counts reconcile exactly with the screening decisions. Every selected article is analysed or explicitly pending; publication cannot proceed with pending analysis.
-6. **Quality and preview:** all selected analyses pass non-publishing quality checks and the dated private HTML preview exists.
-7. **Publication:** the separate publishing workflow independently rechecks coverage, URL and screening reconciliation, link reachability, quality and the approval manifest before deployment.
-8. **Archive:** verify the actual deployed edition and calendar URLs. Update and read back the matching Notion archive separately.
+1. **Collection:** the configured listing pages complete; the website discovery register has a non-zero article set; required sources succeed; the official dated e-paper is downloaded and every page's text is extracted.
+2. **Print/online reconciliation:** every e-paper headline/story is checked against the online candidate register. Every unmatched item is added as a candidate with a verified original Kathmandu Post URL where one exists, or clearly marked unavailable; the reconciliation log accounts for all pages. No e-paper extraction alone counts as editorial reconciliation.
+3. **Extraction:** the exact union of same-day article URLs in the RSS and website registers equals the extracted article URL set. No silent caps, truncation, duplicate URLs, missing full text, or unverified source identity.
+4. **Link checks:** every extracted original URL is checked; the checked URL set equals the extracted URL set; every link is reachable.
+5. **Editorial screening:** the screening register has exactly one row for every extracted URL, with the exact original URL, headline, one allowed decision, and a substantive reason. No candidate may be silently omitted.
+6. **Analysis:** summary counts reconcile exactly with the screening decisions. Every selected article is analysed or explicitly pending; publication cannot proceed with pending analysis.
+7. **Quality and preview:** all selected analyses pass non-publishing quality checks and the dated private HTML preview exists.
+8. **Publication:** the separate publishing workflow independently rechecks coverage, URL and screening reconciliation, link reachability, quality and the approval manifest before deployment.
+9. **Archive:** verify the actual deployed edition and calendar URLs. Update and read back the matching Notion archive separately.
 
 ## Machine-readable screening decisions
 
