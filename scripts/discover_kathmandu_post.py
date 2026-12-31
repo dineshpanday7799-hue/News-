@@ -220,6 +220,9 @@ def discover(today: dt.date) -> dict:
 
     load_more_script_evidence = []
     for script_url in sorted(script_sources):
+        script_host = (urlparse(script_url).hostname or "").lower()
+        if script_host != "kathmandupost.com" and not script_host.endswith(".kathmandupost.com"):
+            continue
         try:
             js = fetch_script_asset(script_url)
             positions = [m.start() for m in re.finditer(r"loadMore", js, flags=re.I)]
