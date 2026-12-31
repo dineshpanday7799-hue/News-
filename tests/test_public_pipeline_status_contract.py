@@ -15,6 +15,8 @@ class PublicPipelineStatusContractTests(unittest.TestCase):
         self.assertIn("gh workflow run deploy-pages.yml --ref main", workflow)
         self.assertIn("editions/$DATE_NEPA-complete.html", workflow)
         self.assertIn("Preserve its existing publication evidence", workflow)
+        self.assertIn("for attempt in 1 2 3", workflow)
+        self.assertIn("Status push raced with another main-branch commit", workflow)
 
     def test_publishing_workflow_records_deployment_only_after_pages_succeeds(self):
         workflow = (ROOT / ".github" / "workflows" / "publish-approved-edition.yml").read_text(encoding="utf-8")
@@ -26,6 +28,7 @@ class PublicPipelineStatusContractTests(unittest.TestCase):
         self.assertIn("Refuse stale source approvals", workflow)
         self.assertIn("newer successful same-day source run", workflow)
         self.assertIn("Confirm quality artifact belongs to the approved source run", workflow)
+        self.assertIn("Deployment receipt push raced with another main-branch commit", workflow)
         self.assertIn("status/$DATE-deployment.json", workflow)
         self.assertIn("gh workflow run deploy-pages.yml --ref main", workflow)
 
