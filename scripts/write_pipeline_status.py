@@ -47,6 +47,7 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
         and isinstance(candidate_count, int)
         and candidate_count > 0
         and candidate_count == register_discovered
+        and (discovered == 0 or candidate_count == discovered)
         and len(candidates) == candidate_count
         and len(urls) == candidate_count
         and all(urls)
