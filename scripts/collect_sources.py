@@ -30,7 +30,6 @@ SOURCES = [
 ]
 OUT = Path("collection-output")
 MAX_BYTES = 8 * 1024 * 1024
-MAX_ITEMS = 150
 
 
 def local_date(value: str | None) -> str | None:
@@ -88,7 +87,7 @@ def parse_feed(data: bytes) -> list[dict]:
                 entries.append(node)
 
     output = []
-    for item in entries[:MAX_ITEMS]:
+    for item in entries:
         title = child_text(item, ("title",))
         link = child_text(item, ("link",))
         if not link:
