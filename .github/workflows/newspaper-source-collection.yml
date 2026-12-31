@@ -14,6 +14,8 @@ on:
       - "scripts/extract_articles.py"
       - "scripts/check_article_links.py"
       - "scripts/audit_kathmandu_post_epaper.py"
+      - "scripts/write_pipeline_status.py"
+      - "tests/test_write_pipeline_status.py"
       - "scripts/build_chatgpt_packet.py"
       - "prompts/zero_cost_editorial_handoff.md"
       - "tests/test_kathmandu_post_epaper_audit.py"
@@ -215,3 +217,45 @@ jobs:
         run: |
           echo "A required newspaper feed could not be collected. The report artifact has been saved for diagnosis."
           exit 1
+
+      - name: Publish safe pipeline status to the app
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COLLECTION_OUTCOME: ${{ steps.collection.outcome }}
+          LINK_CHECK_OUTCOME: ${{ steps.link_check.outcome }}
+          EXTRACTION_OUTCOME: ${{ steps.extraction.outcome }}
+          SYLLABUS_OUTCOME: ${{ steps.syllabus_candidates.outcome }}
+          INPUT_AUDIT_OUTCOME: ${{ steps.input_audit.outcome }}
+          HISTORICAL_OUTCOME: ${{ steps.historical_audit.outcome }}
+          GORKHAPATRA_OUTCOME: ${{ steps.gorkhapatra_loksewa.outcome }}
+        run: |
+          set -euo pipefail
+          DATE_NEPA="${{ steps.nepal_date.outputs.date }}"
+          if [ -z "$DATE_NEPA" ]; then DATE_NEPA=$(TZ=Asia/Kathmandu date +%F); fi
+          OUTCOMES=$(python3 - <<'PY'
+          import json, os
+          keys = ("COLLECTION_OUTCOME", "LINK_CHECK_OUTCOME", "EXTRACTION_OUTCOME",
+                  "SYLLABUS_OUTCOME", "INPUT_AUDIT_OUTCOME", "HISTORICAL_OUTCOME",
+                  "GORKHAPATRA_OUTCOME")
+          names = ("collection", "link_check", "extraction", "syllabus_candidates",
+                   "input_audit", "historical_audit", "gorkhapatra_loksewa")
+          print(json.dumps({name: os.environ.get(key, "skipped") for key, name in zip(keys, names)}))
+          PY
+          )
+          python3 scripts/write_pipeline_status.py \
+            --date "$DATE_NEPA" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-url "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --outcomes-json "$OUTCOMES"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "status/$DATE_NEPA.json" status/latest.json
+          if ! git diff --cached --quiet; then
+            git pull --rebase origin main
+            git commit -m "Update daily newspaper pipeline status for $DATE_NEPA"
+            git push origin HEAD:main
+          fi
+          gh workflow run deploy-pages.yml --ref main
+          echo "Public app status updated; Pages deployment dispatched."
+
