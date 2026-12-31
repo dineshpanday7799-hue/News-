@@ -227,7 +227,7 @@ def discover(today: dt.date) -> dict:
         try:
             js = fetch_script_asset(script_url)
             match = re.search(
-                r"(?:function\\s+loadMore\\s*\\(|loadMore\\s*=\\s*function)",
+                r"(?:function\s+loadMore\s*\(|loadMore\s*=\s*function)",
                 js, flags=re.I,
             )
             if match:
