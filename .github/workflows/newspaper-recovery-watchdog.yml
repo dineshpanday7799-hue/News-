@@ -1,0 +1,155 @@
+name: Newspaper - Recovery Watchdog
+
+on:
+  # GitHub scheduled workflows use UTC. Every 15 minutes gives failed
+  # GitHub Actions jobs another opportunity without requiring paid APIs.
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: newspaper-recovery-watchdog
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    name: Detect and retry failed source collection
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Detect failed scheduled collection and retry safely
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE_NEPA="$(TZ=Asia/Kathmandu date +%F)"
+          STATE_DIR="status/retry"
+          STATE_FILE="$STATE_DIR/$DATE_NEPA-github-actions.json"
+          mkdir -p "$STATE_DIR"
+
+          # Inspect only today's scheduled source-collection run. A push or
+          # manual smoke-test failure must not cause an unattended rerun.
+          RUNS="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/newspaper-source-collection.yml/runs?branch=main&per_page=30")"
+          RUN="$(python3 - "$DATE_NEPA" <<'PY'
+          import datetime, json, sys
+          from zoneinfo import ZoneInfo
+          date = sys.argv[1]
+          runs = json.load(sys.stdin).get("workflow_runs", [])
+          tz = ZoneInfo("Asia/Kathmandu")
+          candidates = []
+          for run in runs:
+              created = run.get("created_at")
+              if not created or run.get("event") != "schedule":
+                  continue
+              local_date = datetime.datetime.fromisoformat(created.replace("Z", "+00:00")).astimezone(tz).date().isoformat()
+              if local_date == date:
+                  candidates.append(run)
+          candidates.sort(key=lambda r: r.get("run_number", 0), reverse=True)
+          print(json.dumps(candidates[0] if candidates else {}))
+          PY
+          <<< "$RUNS")"
+
+          if [ "$RUN" = "{}" ]; then
+            echo "No scheduled source-collection run exists for $DATE_NEPA. No duplicate collection is dispatched automatically."
+            exit 0
+          fi
+
+          RUN_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("id",""))' <<< "$RUN")"
+          STATUS="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("status",""))' <<< "$RUN")"
+          CONCLUSION="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("conclusion") or "")' <<< "$RUN")"
+          ATTEMPT="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("run_attempt",1))' <<< "$RUN")"
+          RUN_URL="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("html_url",""))' <<< "$RUN")"
+
+          if [ "$STATUS" != "completed" ] || [ "$CONCLUSION" != "failure" ]; then
+            echo "Latest scheduled source run is not a completed failure (status=$STATUS, conclusion=$CONCLUSION). No retry needed."
+            exit 0
+          fi
+
+          if [ "$ATTEMPT" -ge 4 ]; then
+            python3 - "$STATE_FILE" "$DATE_NEPA" "$RUN_ID" "$ATTEMPT" "$RUN_URL" <<'PY'
+          import datetime, json, pathlib, sys
+          p, date, run_id, attempt, url = sys.argv[1:]
+          state = {}
+          path = pathlib.Path(p)
+          if path.exists():
+              try: state = json.loads(path.read_text(encoding="utf-8"))
+              except Exception: pass
+          state.update({
+              "date": date,
+              "github_workflow": "newspaper-source-collection.yml",
+              "run_id": run_id,
+              "run_url": url,
+              "last_observed_attempt": int(attempt),
+              "github_retry_status": "retry_exhausted",
+              "max_retries": 3,
+              "updated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "note": "Initial attempt plus three failed-job retries exhausted. Human diagnosis is required; no publication is authorized."
+          })
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+          PY
+            echo "Retry limit exhausted for run $RUN_ID."
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
+            python3 - "$STATE_FILE" "$DATE_NEPA" "$RUN_ID" "$ATTEMPT" "$RUN_URL" <<'PY'
+          import datetime, json, pathlib, sys
+          p, date, run_id, attempt, url = sys.argv[1:]
+          path = pathlib.Path(p)
+          state = {}
+          if path.exists():
+              try: state = json.loads(path.read_text(encoding="utf-8"))
+              except Exception: pass
+          history = state.get("retry_history", [])
+          history.append({
+              "requested_after_attempt": int(attempt),
+              "requested_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "action": "rerun_failed_jobs",
+              "result": "accepted_by_github"
+          })
+          state.update({
+              "date": date,
+              "github_workflow": "newspaper-source-collection.yml",
+              "run_id": run_id,
+              "run_url": url,
+              "last_observed_attempt": int(attempt),
+              "retry_history": history,
+              "retry_count": len(history),
+              "max_retries": 3,
+              "github_retry_status": "retry_requested",
+              "updated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "chatgpt_execution": "separate_chatgpt_automation; github_cannot_restart_a_chatgpt_session",
+              "publication_authorized": False
+          })
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+          PY
+            echo "Requested retry for failed jobs in run $RUN_ID (failed attempt $ATTEMPT)."
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$STATE_FILE"
+          if ! git diff --cached --quiet; then
+            git commit -m "Record newspaper recovery attempt for $DATE_NEPA"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Explain the GPT execution boundary
+        if: always()
+        run: |
+          {
+            echo "### Recovery boundary"
+            echo "- This watchdog can inspect and retry GitHub Actions failed jobs."
+            echo "- It cannot invoke or restart a ChatGPT scheduled-task session."
+            echo "- GPT editorial failures remain checkpointed for the next supported ChatGPT execution."
+            echo "- No retry path can bypass editorial quality approval or publication authorization."
+          } >> "$GITHUB_STEP_SUMMARY"
