@@ -117,6 +117,24 @@ def fetch_page(url: str) -> tuple[str, int]:
     return body.decode("utf-8", errors="replace"), status
 
 
+def fetch_script_asset(url: str) -> str:
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if host != "kathmandupost.com" and not host.endswith(".kathmandupost.com"):
+        raise ValueError(f"Refusing non-publisher script host: {host}")
+    request = urllib.request.Request(
+        url, headers={"User-Agent": USER_AGENT, "Accept": "application/javascript,text/javascript,*/*"}
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        body = response.read(2 * 1024 * 1024 + 1)
+        final_host = (urlparse(response.geturl()).hostname or "").lower()
+    if len(body) > 2 * 1024 * 1024:
+        raise ValueError("Publisher script exceeded 2 MB diagnostic limit")
+    if final_host != "kathmandupost.com" and not final_host.endswith(".kathmandupost.com"):
+        raise ValueError(f"Publisher script redirected outside publisher: {final_host}")
+    return body.decode("utf-8", errors="replace")
+
+
 def section_urls() -> list[tuple[str, str]]:
     return [("homepage", BASE + "/"), ("latest", BASE + "/latest"), ("headlines", BASE + "/headlines"), ("archive", BASE + "/archive")] + [
         (section, f"{BASE}/{section}") for section in SECTION_PATHS
@@ -129,6 +147,7 @@ def discover(today: dt.date) -> dict:
     article_by_url: dict[str, dict] = {}
     queue = [(name, url, 0) for name, url in pages]
     visited: set[str] = set()
+    script_sources: set[str] = set()
 
     while queue:
         name, url, depth = queue.pop(0)
@@ -140,6 +159,8 @@ def discover(today: dt.date) -> dict:
             source, status = fetch_page(url)
             parser = LinkParser()
             parser.feed(source)
+            for script_src in parser.script_sources:
+                script_sources.add(urljoin(url, script_src))
             pagination_controls = [
                 link for link in parser.links
                 if link.get("rel") == "load-more" or "load more" in link.get("text", "").casefold()
@@ -197,6 +218,28 @@ def discover(today: dt.date) -> dict:
                 "error": f"{type(exc).__name__}: {exc}",
             })
 
+    load_more_script_evidence = []
+    for script_url in sorted(script_sources):
+        parsed_script = urlparse(script_url)
+        script_path = parsed_script.path.casefold()
+        if not any(token in script_path for token in ("common", "main", "app", "site")):
+            continue
+        try:
+            js = fetch_script_asset(script_url)
+            match = re.search(
+                r"(?:function\\s+loadMore\\s*\\(|loadMore\\s*=\\s*function)",
+                js, flags=re.I,
+            )
+            if match:
+                load_more_script_evidence.append({
+                    "url": script_url,
+                    "snippet": js[max(0, match.start()-500):match.start()+5000],
+                })
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            load_more_script_evidence.append({
+                "url": script_url, "error": f"{type(exc).__name__}: {exc}",
+            })
+
     failed_pages = [p for p in page_results if p["status"] != "ok"]
     unresolved_pagination = [p for p in page_results if p.get("pagination_unresolved")]
     articles = sorted(article_by_url.values(), key=lambda x: (x["title"].casefold(), x["url"]))
@@ -222,6 +265,8 @@ def discover(today: dt.date) -> dict:
             "pages_failed": len(failed_pages),
             "pages_with_more_content": sum(1 for p in page_results if p.get("pagination_control_detected")),
             "pagination_unresolved_pages": [p["url"] for p in unresolved_pagination],
+            "pagination_script_sources": sorted(script_sources),
+            "load_more_script_evidence": load_more_script_evidence,
             "article_count": len(articles),
             "coverage_complete_for_declared_online_listing_scope": not failed_pages and not unresolved_pagination and bool(articles),
             "pages": page_results,
