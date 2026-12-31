@@ -233,6 +233,7 @@ jobs:
           set -euo pipefail
           DATE_NEPA="${{ steps.nepal_date.outputs.date }}"
           if [ -z "$DATE_NEPA" ]; then DATE_NEPA=$(TZ=Asia/Kathmandu date +%F); fi
+          git pull --rebase origin main
           OUTCOMES=$(python3 - <<'PY'
           import json, os
           keys = ("COLLECTION_OUTCOME", "LINK_CHECK_OUTCOME", "EXTRACTION_OUTCOME",
@@ -252,7 +253,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "status/$DATE_NEPA.json" status/latest.json
           if ! git diff --cached --quiet; then
-            git pull --rebase origin main
             git commit -m "Update daily newspaper pipeline status for $DATE_NEPA"
             git push origin HEAD:main
           fi
