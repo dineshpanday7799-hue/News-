@@ -17,6 +17,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from discover_kathmandu_post import discover as discover_kathmandu_post
+
 TZ = ZoneInfo("Asia/Kathmandu")
 SOURCES = [
     {
@@ -159,6 +161,10 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
 
     sources = [fetch_source(source, today, is_wednesday) for source in SOURCES]
+    # RSS is retained as one discovery input, but it is no longer treated as
+    # the whole newspaper. Crawl the homepage, latest page and primary sections.
+    website_discovery = discover_kathmandu_post(today)
+    sources.append(website_discovery)
     required_failures = [
         source["name"] for source in sources
         if source["required_today"] and source["status"] != "ok"
@@ -175,8 +181,11 @@ def main() -> int:
         "overall_status": "passed" if not required_failures else "failed",
         "required_source_failures": required_failures,
         "sources": sources,
+        "website_discovery_coverage": website_discovery.get("coverage", {}),
         "limitations": [
-            "The Kathmandu Post RSS discovery only; not a page-by-page newspaper audit.",
+            "The Kathmandu Post is discovered through RSS plus homepage, latest and primary online section listings. This is not a full print e-paper audit.",
+            "Website listing completeness is measured against the declared set of online pages; missing pages fail the required discovery stage.",
+            "The print e-paper is not audited by this collector and must not be described as fully reviewed.",
             "General Gorkhapatra RSS is intentionally excluded. On Wednesdays, only the separate dedicated Loksewa-section collector is permitted.",
             "Feed entries are candidates, not Loksewa relevance decisions.",
             "Full article text, facts, original-link reachability, and syllabus mapping are not verified at this stage.",
