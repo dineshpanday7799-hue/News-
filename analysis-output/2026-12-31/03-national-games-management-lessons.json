@@ -78,7 +78,7 @@
     {
       "number": 14,
       "title": "Sources and Verification Log",
-      "content": "The original Kathmandu Post page was marked identity-verified and reachable by the collector's HTTP check; the extraction packet supplied 2,112 words. Its canonical metadata incorrectly points to a Google placeholder, so the original URL listed above is used. The page could not be independently reopened through the browser in this review. All operational details are attributed to Mehta or the interviewer's questions; independent event records, investigation findings, contractor payment records and approved 11th Games plans were not retrieved. Access date: 31 December 2026."
+      "content": "The original Kathmandu Post interview page was reopened directly; the headline, publisher and 31 December publication date match the extracted article, and the full interview text was accessed. The dated collector register also records the original URL as reachable. The canonical metadata field contained a Google placeholder; the separately verified original URL is used.\n\nAll operational details in the interview are attributed to NSC Member Secretary Ram Charitra Mehta or to the interviewer's questions. The alleged unregistered Madhesh participant remained under investigation in the interview; no final finding or sanction is asserted. Independent event schedules, injury/incident records, investigation findings, contractor payment certificates and an approved 11th National Games plan were not retrieved. Access date: 31 December 2026."
     }
   ],
   "direct_syllabus_connections": [
@@ -100,10 +100,10 @@
   "supplementary_context": [],
   "verification_log": [
     {
-      "source": "The Kathmandu Post, original interview; collector source-identity and HTTP link-check records",
+      "source": "The Kathmandu Post — original interview, directly reopened; full text accessed",
       "url": "https://kathmandupost.com/sports/2026/12/31/nsc-member-secretary-mehta-on-national-games-lessons",
-      "access_status": "reachable — collector HTTP check; title and publisher identity marked verified; browser re-open unavailable in this review",
-      "supports": "Interview content, Mehta's explanations, reported operational issues and proposed reforms in the supplied 2,112-word extraction."
+      "access_status": "reachable — original page opened successfully; publisher, title and date matched; full text accessed",
+      "supports": "Interview statements, reported operational problems and Mehta's explanations."
     }
   ],
   "blockers": []
