@@ -220,20 +220,15 @@ def discover(today: dt.date) -> dict:
 
     load_more_script_evidence = []
     for script_url in sorted(script_sources):
-        parsed_script = urlparse(script_url)
-        script_path = parsed_script.path.casefold()
-        if not any(token in script_path for token in ("common", "main", "app", "site")):
-            continue
         try:
             js = fetch_script_asset(script_url)
-            match = re.search(
-                r"(?:function\s+loadMore\s*\(|loadMore\s*=\s*function)",
-                js, flags=re.I,
-            )
-            if match:
+            positions = [m.start() for m in re.finditer(r"loadMore", js, flags=re.I)]
+            if positions:
+                pos = positions[0]
                 load_more_script_evidence.append({
                     "url": script_url,
-                    "snippet": js[max(0, match.start()-500):match.start()+5000],
+                    "occurrence_count": len(positions),
+                    "snippet": js[max(0, pos-700):pos+6000],
                 })
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             load_more_script_evidence.append({
