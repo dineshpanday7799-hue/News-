@@ -16,7 +16,7 @@ For a listing with a “Load More” control, the collector may close same-day d
 
 This is a date-boundary inference based on the publisher's chronological listing order. If the ordering is not descending, the visible list does not reach an older-date boundary, or a required page fails, collection is incomplete and downstream stages must stop.
 
-The source workflow also attempts the publisher-linked official e-paper endpoint for the same Nepal-local date. It validates the PDF response, records the page count, extracts text from every page with Poppler, and passes the complete text into the editorial packet. The editorial stage must reconcile every print headline/story against the online candidate register and investigate every unmatched item. A downloaded PDF alone is not proof of reconciliation. If the e-paper cannot be downloaded or text-extracted, the run records the failure and publication readiness is blocked; it must never silently fall back to claiming complete coverage.
+The publisher-linked e-paper is not accessed automatically. The publisher's e-paper terms prohibit automated/non-human access and systematic retrieval without written permission. The repository includes a local-PDF extraction utility for a lawfully obtained copy, but it does not download the e-paper. If a PDF is separately supplied, the editorial stage can extract and reconcile its pages. Without that supplied PDF or written permission for an authorized integration, the edition must describe its coverage as online-listing scope only and must not claim print-edition completeness.
 
 ### Gorkhapatra — Wednesdays only
 
@@ -26,8 +26,8 @@ Use only the dedicated Loksewa / लोक सेवा aspirant-preparation sec
 
 Before editorial analysis or publication, the following sets and counts must reconcile:
 
-1. **Collection:** the configured listing pages complete; the website discovery register has a non-zero article set; required sources succeed; the official dated e-paper is downloaded and every page's text is extracted.
-2. **Print/online reconciliation:** every e-paper headline/story is checked against the online candidate register. Every unmatched item is added as a candidate with a verified original Kathmandu Post URL where one exists, or clearly marked unavailable; the reconciliation log accounts for all pages. No e-paper extraction alone counts as editorial reconciliation.
+1. **Collection:** the configured online listing pages complete; the website discovery register has a non-zero article set; required online sources succeed.
+2. **Coverage declaration:** record the exact online listing scope and state that the print e-paper was not audited unless a lawfully obtained PDF was separately supplied and reconciled page by page.
 3. **Extraction:** the exact union of same-day article URLs in the RSS and website registers equals the extracted article URL set. No silent caps, truncation, duplicate URLs, missing full text, or unverified source identity.
 4. **Link checks:** every extracted original URL is checked; the checked URL set equals the extracted URL set; every link is reachable.
 5. **Editorial screening:** the screening register has exactly one row for every extracted URL, with the exact original URL, headline, one allowed decision, and a substantive reason. No candidate may be silently omitted.
