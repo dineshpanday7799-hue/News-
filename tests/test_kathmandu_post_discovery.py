@@ -45,6 +45,32 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
         self.assertEqual(parser.load_more_link_index, 1)
         self.assertEqual(len(parser.links), 2)
 
+    def test_section_heading_marks_start_after_global_news_links(self):
+        parser = discovery.LinkParser()
+        parser.feed(
+            '<a href="/national/2026/12/31/global-story">Global story</a>'
+            '<h3>As it is</h3>'
+            '<a href="/as-it-is/2022/01/29/old-story">Old story</a>'
+            '<span class="load-more-btn">Load More</span>'
+        )
+        self.assertEqual(parser.heading_markers[0]["text"], "As it is")
+        self.assertEqual(parser.heading_markers[0]["link_index"], 1)
+
+    def test_section_pagination_ignores_global_news_links_for_date_order(self):
+        today = dt.date(2026, 12, 31)
+        page = """
+        <a href="/national/2026/12/31/global-story">Global story</a>
+        <h3>As it is</h3>
+        <a href="/as-it-is/2022/01/29/old-story">Old story</a>
+        <a href="/as-it-is/2021/12/01/older-story">Older story</a>
+        <span class="btn load-more-btn" onclick="loadMore();">Load More</span>
+        """
+        with patch.object(discovery, "fetch_page", return_value=(page, 200)):
+            report = discovery.discover(today)
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual(report["item_count"], 1)
+        self.assertEqual(report["coverage"]["pagination_unresolved_pages"], [])
+
     def test_pagination_resolves_only_after_descending_date_boundary(self):
         today = dt.date(2026, 12, 31)
         page = """
