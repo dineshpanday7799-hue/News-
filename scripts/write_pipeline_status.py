@@ -93,7 +93,9 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
     deployment = read_json(root / "status" / f"{date}-deployment.json")
     notion = read_json(root / "status" / f"{date}-notion.json")
     notion_ok = (
-        notion.get("edition_date") == date
+        publication_ok
+        and deployment.get("deployment_status") == "success"
+        and notion.get("edition_date") == date
         and notion.get("archive_status") == "verified"
         and notion.get("read_back_verified") is True
         and bool(notion.get("page_url"))
