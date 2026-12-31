@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Discover same-day Kathmandu Post articles across the public website.
+
+This is broader than RSS, but deliberately does not claim to audit the print e-paper.
+It records every page attempted and fails closed when a required listing page fails.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import re
+import urllib.error
+import urllib.request
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("Asia/Kathmandu")
+BASE = "https://kathmandupost.com"
+USER_AGENT = "LoksewaNewspaperDiscovery/1.0 (+https://github.com/dineshpanday7799-hue/News-)"
+TIMEOUT = 20
+MAX_PAGE_BYTES = 8 * 1024 * 1024
+MAX_PAGES_PER_SECTION = 4
+SECTION_PATHS = (
+    "national", "politics", "valley", "opinion", "money", "sports",
+    "art-culture", "health", "food", "travel", "investigations",
+    "climate-environment", "world", "science-technology", "interviews",
+    "visual-stories",
+)
+ARTICLE_PATH = re.compile(r"^/[^/]+/20\d{2}/\d{1,2}/\d{1,2}/[^/]+/?$")
+
+
+def article_date(url: str) -> str | None:
+    path = urlparse(url).path
+    match = re.search(r"/(20\d{2})/(\d{1,2})/(\d{1,2})/", path)
+    if not match:
+        return None
+    try:
+        return dt.date(*map(int, match.groups())).isoformat()
+    except ValueError:
+        return None
+
+
+class LinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links: list[dict] = []
+        self._current: dict | None = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag.lower() == "a" and attrs.get("href"):
+            self._current = {"href": attrs["href"], "text": "", "rel": attrs.get("rel", "")}
+        elif tag.lower() in {"button", "a"}:
+            target = attrs.get("data-url") or attrs.get("data-href")
+            if target:
+                self.links.append({"href": target, "text": attrs.get("aria-label", ""), "rel": "load-more"})
+
+    def handle_data(self, data):
+        if self._current is not None:
+            self._current["text"] += data
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "a" and self._current is not None:
+            self._current["text"] = re.sub(r"\s+", " ", self._current["text"]).strip()
+            self.links.append(self._current)
+            self._current = None
+
+
+def fetch_page(url: str) -> tuple[str, int]:
+    request = urllib.request.Request(
+        url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"}
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        body = response.read(MAX_PAGE_BYTES + 1)
+        status = response.status
+        final_url = response.geturl()
+    if len(body) > MAX_PAGE_BYTES:
+        raise ValueError("Listing page exceeded 8 MB safety limit")
+    if (urlparse(final_url).hostname or "").removeprefix("www.") != "kathmandupost.com":
+        raise ValueError(f"Listing page redirected outside publisher: {final_url}")
+    return body.decode("utf-8", errors="replace"), status
+
+
+def section_urls() -> list[tuple[str, str]]:
+    return [("homepage", BASE + "/"), ("latest", BASE + "/latest")] + [
+        (section, f"{BASE}/{section}") for section in SECTION_PATHS
+    ]
+
+
+def discover(today: dt.date) -> dict:
+    pages = section_urls()
+    page_results = []
+    article_by_url: dict[str, dict] = {}
+    queue = [(name, url, 0) for name, url in pages]
+    visited: set[str] = set()
+
+    while queue:
+        name, url, depth = queue.pop(0)
+        url = url.rstrip("/") if urlparse(url).path != "/" else url
+        if url in visited:
+            continue
+        visited.add(url)
+        try:
+            source, status = fetch_page(url)
+            parser = LinkParser()
+            parser.feed(source)
+            page_results.append({
+                "name": name, "url": url, "status": "ok",
+                "http_status": status, "article_links_found": 0, "error": None,
+            })
+            for link in parser.links:
+                absolute = urljoin(url, html.unescape(link["href"]))
+                parsed = urlparse(absolute)
+                host = (parsed.hostname or "").removeprefix("www.")
+                if host != "kathmandupost.com":
+                    continue
+                clean_url = absolute.split("#", 1)[0].rstrip("/")
+                if ARTICLE_PATH.match(parsed.path):
+                    published = article_date(clean_url)
+                    if published != today.isoformat():
+                        continue
+                    title = html.unescape(link["text"]).strip()
+                    if not title:
+                        continue
+                    row = article_by_url.setdefault(clean_url, {
+                        "title": title, "url": clean_url,
+                        "published_raw": None, "published_nepal_date": published,
+                        "published_nepal_date_source": "article_url_date_path",
+                        "summary": None, "discovery_sources": [],
+                    })
+                    if name not in row["discovery_sources"]:
+                        row["discovery_sources"].append(name)
+                    page_results[-1]["article_links_found"] += 1
+                elif depth < MAX_PAGES_PER_SECTION and (
+                    "load more" in link.get("text", "").casefold()
+                    or link.get("rel") == "load-more"
+                ):
+                    queue.append((name + " (pagination)", absolute, depth + 1))
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            page_results.append({
+                "name": name, "url": url, "status": "error",
+                "http_status": None, "article_links_found": 0,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+    failed_pages = [p for p in page_results if p["status"] != "ok"]
+    articles = sorted(article_by_url.values(), key=lambda x: (x["title"].casefold(), x["url"]))
+    return {
+        "name": "The Kathmandu Post — website listings",
+        "feed_url": None,
+        "required_today": True,
+        "status": "ok" if not failed_pages and articles else "error",
+        "http_status": None,
+        "item_count": len(articles),
+        "today_item_count": len(articles),
+        "items": articles,
+        "error": None if not failed_pages and articles else (
+            f"{len(failed_pages)} required listing page(s) failed; "
+            f"{len(articles)} same-day article(s) discovered"
+        ),
+        "coverage": {
+            "scope": "homepage_latest_and_primary_online_section_listing_pages",
+            "print_epaper_audited": False,
+            "pages_attempted": len(page_results),
+            "pages_succeeded": len(page_results) - len(failed_pages),
+            "pages_failed": len(failed_pages),
+            "article_count": len(articles),
+            "coverage_complete_for_declared_online_listing_scope": not failed_pages and bool(articles),
+            "pages": page_results,
+        },
+    }
+
+
+def main() -> int:
+    today = dt.datetime.now(TZ).date()
+    report = discover(today)
+    output = Path("collection-output")
+    output.mkdir(parents=True, exist_ok=True)
+    path = output / f"website-discovery-{today.isoformat()}.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "report": str(path), "status": report["status"],
+        "article_count": report["item_count"],
+        "pages_attempted": report["coverage"]["pages_attempted"],
+        "pages_succeeded": report["coverage"]["pages_succeeded"],
+        "pages_failed": report["coverage"]["pages_failed"],
+        "print_epaper_audited": False,
+    }, ensure_ascii=False, indent=2))
+    return 0 if report["status"] == "ok" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
