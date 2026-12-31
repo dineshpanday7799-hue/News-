@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Asia/Kathmandu")
 TIMEOUT = 20
 MAX_BYTES = 2_500_000
-MAX_ARTICLES = 60
+MAX_ARTICLES = 500  # Safety ceiling; exceeding it fails the stage instead of claiming full coverage.
 USER_AGENT = "LoksewaNewspaperExtractor/1.0 (+https://github.com/dineshpanday7799-hue/News-)"
 
 
@@ -342,7 +342,7 @@ def main() -> int:
     }, indent=2))
     # Keep the report for diagnosis, but fail the stage when no article text
     # could be extracted. A green workflow must not mean empty extraction.
-    return 1 if counts["extracted_count"] == 0 else 0
+    return 1 if counts["extracted_count"] == 0 or counts["truncated"] else 0
 
 
 if __name__ == "__main__":
