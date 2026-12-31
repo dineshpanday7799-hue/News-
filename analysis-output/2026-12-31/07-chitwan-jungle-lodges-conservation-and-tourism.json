@@ -78,7 +78,7 @@
     {
       "number": 14,
       "title": "Sources and Verification Log",
-      "content": "The original Kathmandu Post article was reopened directly; its title, publisher and 31 December 2026 date match, and the full extracted text was accessed. The collector's dated source register also records the original URL as reachable.\n\nPrimary checks: Nepal Law Commission's National Parks and Wildlife Conservation Act, 2029 (especially section 6); the Law Commission listing for the Forest and Environment-related Ordinance, 2083; Nepal Tourism Board's Chitwan National Park profile; and the 16 December 2026 Kathmandu Post report explaining the ordinance's separate buffer-zone and existing-lodge provisions and quoting the DNPWC Director General. The full Gazette text, historical lease register, Supreme Court judgment and latest DNPWC biodiversity inventory were not retrieved. Conflicting figures are left unresolved rather than silently harmonised. Access date: 31 December 2026."
+      "content": "The original Kathmandu Post article was reopened directly; its title, publisher and 31 December 2026 date match, and the full extracted text was accessed. The collector's dated source register also records the original URL as reachable.\n\nPrimary checks: Nepal Law Commission's National Parks and Wildlife Conservation Act, 2029 (especially section 6); the Law Commission listing for the Forest and Environment-related Ordinance, 2083; Nepal Tourism Board's Chitwan National Park profile; and the 16 December 2026 Kantipur/Ekantipur report explaining the ordinance's separate buffer-zone and existing-lodge provisions and quoting the DNPWC Director General. The report was available in search-indexed full text, although its direct page could not be opened. The full Gazette text, historical lease register, Supreme Court judgment and latest DNPWC biodiversity inventory were not retrieved. Conflicting figures are left unresolved rather than silently harmonised. Access date: 31 December 2026."
     }
   ],
   "direct_syllabus_connections": [
@@ -136,13 +136,13 @@
     {
       "source": "Nepal Law Commission — Forest and Environment-related Ordinance, 2083",
       "url": "https://lawcommission.gov.np/content/13648/certain-nepal-acts-on-forests-and-environment-/",
-      "access_status": "official Ordinance listing located; full clause text not independently extracted",
+      "access_status": "official Law Commission listing located in search; direct page open unavailable and full Gazette clauses not independently extracted",
       "supports": "Existence and official publication of the 2083 Ordinance amending forest/environment laws."
     },
     {
-      "source": "The Kathmandu Post — 16 December 2026 report on the ordinance and Chitwan lodges",
-      "url": "https://kathmandupost.com/money/2026/12/16/will-the-new-ordinance-allow-hotels-to-operate-inside-chitwan-national-park",
-      "access_status": "original report accessed; full text and DNPWC Director General's explanation visible",
+      "source": "The Kathmandu Post / Kantipur — 16 December 2026 report on the ordinance and Chitwan lodges",
+      "url": "https://ekantipur.com/business/2026/12/16/will-the-new-ordinance-allow-hotels-to-operate-inside-chitwan-national-park-00-23.html",
+      "access_status": "search-indexed full report accessed, including clause explanations and DNPWC Director General's statement; direct page open unavailable",
       "supports": "Five-year provision applies to existing operating lodges; 30-year provision concerns buffer-zone land; closed Chitwan lodges are not automatically covered."
     },
     {
