@@ -150,9 +150,9 @@ def discover(today: dt.date) -> dict:
                 "pagination_unresolved": load_more_visible and not pagination_controls,
                 "pagination_control_debug": parser.controls[:12],
                 "load_more_source_snippet": (
-                    source[max(0, re.search(r"load\\s+more", source, re.I).start()-350):
-                           re.search(r"load\\s+more", source, re.I).start()+350]
-                    if re.search(r"load\\s+more", source, re.I) else None
+                    source[max(0, re.search(r"load\s+more", source, re.I).start()-350):
+                           re.search(r"load\s+more", source, re.I).start()+350]
+                    if re.search(r"load\s+more", source, re.I) else None
                 ),
             })
             for link in parser.links:
