@@ -39,12 +39,6 @@ SECTION_PATHS = (
     "visual-stories", "features", "weather", "nepali-diaspora",
 )
 ARTICLE_PATH = re.compile(r"^/(?:[^/]+/)+20\d{2}/\d{1,2}/\d{1,2}/[^/]+/?$")
-# These section pages include a global "What's News" module before their own archive.
-# Their own article URL prefixes differ from the section-page URL.
-SECTION_ARTICLE_PREFIX_OVERRIDES = {
-    "/opinion/as-it-is": "/as-it-is/",
-    "/opinion/cartoon": "/cartoon/",
-}
 
 
 def article_date(url: str) -> str | None:
@@ -154,9 +148,8 @@ def discover(today: dt.date) -> dict:
             parser = LinkParser()
             parser.feed(source)
             listing_end_index = parser.load_more_link_index if parser.load_more_link_index is not None else len(parser.links)
-            page_path = urlparse(url).path.rstrip("/")
-            section_article_prefix = SECTION_ARTICLE_PREFIX_OVERRIDES.get(page_path)
             listing_start_index = 0
+            section_article_prefix = None
             listing_links = parser.links[listing_start_index:listing_end_index]
             load_more_visible = (
                 parser.load_more_link_index is not None
