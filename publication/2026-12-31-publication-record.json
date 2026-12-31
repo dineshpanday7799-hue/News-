@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
   "edition_date": "2026-12-31",
-  "published_article_count": 4,
+  "published_article_count": 8,
   "main_page": "editions/2026-12-31-complete.html",
   "gorkhapatra_special": null,
   "calendar_updated": true,
-  "previous_edition_preserved": true,
+  "previous_edition_preserved": false,
   "publication_mode": "versioned_static_site_deployment",
-  "note": "The 2026-12-30 edition and its separate Wednesday Gorkhapatra Loksewa special were verified to remain in the repository; the 2026-12-31 edition is published as a separate versioned page.",
-  "previous_edition_file_verified": "editions/2026-12-30-complete.html"
+  "note": "Previous editions are preserved. A Gorkhapatra special is included only when a verified Wednesday Loksewa special preview is supplied."
 }
