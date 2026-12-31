@@ -27,6 +27,12 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
             "/national/province-no-5/2026/12/31/example"
         ))
 
+    def test_inline_publisher_scripts_are_captured(self):
+        parser = discovery.LinkParser()
+        parser.feed('<script>function loadMore() { return true; }</script>')
+        self.assertEqual(len(parser.inline_scripts), 1)
+        self.assertIn("function loadMore", parser.inline_scripts[0])
+
     def test_publisher_script_sources_are_recorded(self):
         parser = discovery.LinkParser()
         parser.feed('<script src="/assets/site.js"></script>')
