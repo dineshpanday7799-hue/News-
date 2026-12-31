@@ -72,6 +72,7 @@ jobs:
       - name: Download and extract official Kathmandu Post e-paper
         id: epaper_audit
         if: steps.extraction.outcome == 'success'
+        continue-on-error: true
         run: |
           DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
           python3 scripts/audit_kathmandu_post_epaper.py --date "$DATE_NEPA"
