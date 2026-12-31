@@ -61,7 +61,7 @@ class PipelineStatusTests(unittest.TestCase):
             self.assertTrue(report["editorial"]["analysis_complete"])
             self.assertFalse(report["editorial"]["quality_check_complete"])
             self.assertFalse(report["editorial"]["published"])
-            self.assertEqual(report["editorial"]["status"], "analysis_incomplete" if False else "analysis_incomplete")
+            self.assertEqual(report["editorial"]["status"], "awaiting_quality_review")
             self.assertFalse(report["coverage"]["print_epaper_audited"])
 
     def test_failed_source_stage_is_blocked(self):
