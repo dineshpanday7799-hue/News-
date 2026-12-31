@@ -163,7 +163,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
    const editorial=report.editorial||{};
    if(workflow.run_url){
     link.href=workflow.run_url;
-    link.textContent="Open source packet";
+    link.textContent="Open collection run";
     link.hidden=false;
    }
    if(date!==todayKey){
@@ -195,7 +195,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
     const analysis=editorial.analysis_complete===true?"complete":"pending";
     const quality=editorial.quality_check_complete===true?"passed":"pending";
     const publication=editorial.publication_committed===true?"committed":"pending";
-    message.textContent=coverage.unique_same_day_articles_discovered+" articles discovered; "+coverage.articles_extracted+" extracted; "+coverage.reachable_article_urls+" original URLs reachable. Screening: "+screening+". Analysis: "+analysis+". Quality review: "+quality+". Publication: "+publication+". Notion archive: "+(editorial.notion_archived==="verified"?"verified":"not verified")+".";
+    message.textContent=coverage.unique_same_day_articles_discovered+" articles discovered; "+coverage.articles_extracted+" extracted; "+coverage.reachable_article_urls+" original URLs reachable. Screening: "+screening+". Analysis: "+analysis+". Quality review: "+quality+". Publication: "+publication+". Notion archive: "+(editorial.notion_archived==="verified"?"verified":"not verified")+". The source packet is attached to the collection run; editorial work must be completed separately.";
    }else{
     link.textContent="View failure details";
     panel.dataset.state="blocked";
