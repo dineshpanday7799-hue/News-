@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "edition_date": "2026-12-31",
+  "updated_at_nepal": "2026-12-31T11:53:41.548489+05:45",
+  "workflow": {
+    "name": "Newspaper - Daily Source Collection",
+    "run_id": "52913361279",
+    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/52913361279",
+    "status": "passed",
+    "step_outcomes": {
+      "collection": "success",
+      "link_check": "success",
+      "extraction": "success",
+      "syllabus_candidates": "success",
+      "input_audit": "success",
+      "historical_audit": "success",
+      "gorkhapatra_loksewa": "skipped"
+    },
+    "failed_or_incomplete_steps": []
+  },
+  "coverage": {
+    "scope": "The Kathmandu Post configured online homepage, latest, archive and primary news-section listing pages",
+    "listing_pages_attempted": 49,
+    "listing_pages_succeeded": 49,
+    "listing_pages_failed": 0,
+    "unique_same_day_articles_discovered": 12,
+    "articles_extracted": 12,
+    "article_urls_checked": 12,
+    "reachable_article_urls": 12,
+    "unreachable_article_urls": 0,
+    "online_listing_scope_complete": true,
+    "print_epaper_audited": false
+  },
+  "editorial": {
+    "status": "published",
+    "screening_complete": true,
+    "analysis_complete": true,
+    "quality_check_complete": true,
+    "published": true,
+    "published_article_count": 8,
+    "notion_archived": "not_reported"
+  },
+  "limitations": [
+    "This status record reports source collection only unless a dated published edition already exists.",
+    "The Kathmandu Post print e-paper was not audited.",
+    "URL reachability does not itself prove article identity or full-text completeness."
+  ]
+}
