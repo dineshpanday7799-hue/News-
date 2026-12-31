@@ -163,17 +163,29 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
     message.textContent="No collection status has been recorded for today yet. Latest recorded status: "+date+".";
     return;
    }
-   if(editions[todayKey]||editorial.published===true){
-    link.textContent="View source run";
+   if(editorial.published===true && editorial.live_deployment_verified===true){
+    link.textContent="View deployed edition";
+    if(editorial.deployment_url)link.href=editorial.deployment_url;
     panel.dataset.state="ready";
     title.textContent="Today's edition is published";
-    message.textContent=(editorial.published_article_count||"The")+(editorial.published_article_count?" articles are available. ":" edition is available. ")+"The calendar below opens the published edition.";
+    message.textContent=(editorial.published_article_count||"The")+" "+(editorial.published_article_count?"articles are live. ":"edition is live. ")+"The calendar below opens the published edition.";
+    return;
+   }
+   if(editorial.publication_committed===true){
+    link.textContent="View source run";
+    panel.dataset.state="waiting";
+    title.textContent="Edition prepared; deployment confirmation pending";
+    message.textContent="The dated edition and approval record exist, but a successful Pages deployment has not yet been confirmed. The system will not label it live until that receipt is recorded.";
     return;
    }
    if(workflow.status==="passed"){
     panel.dataset.state="ready";
     title.textContent="Source collection complete";
-    message.textContent=coverage.unique_same_day_articles_discovered+" articles discovered; "+coverage.articles_extracted+" extracted; "+coverage.reachable_article_urls+" original URLs reachable. Editorial screening and analysis are still pending.";
+    const screening=editorial.screening_complete===true?"complete":"pending";
+    const analysis=editorial.analysis_complete===true?"complete":"pending";
+    const quality=editorial.quality_check_complete===true?"passed":"pending";
+    const publication=editorial.publication_committed===true?"committed":"pending";
+    message.textContent=coverage.unique_same_day_articles_discovered+" articles discovered; "+coverage.articles_extracted+" extracted; "+coverage.reachable_article_urls+" original URLs reachable. Screening: "+screening+". Analysis: "+analysis+". Quality review: "+quality+". Publication: "+publication+". Notion archive: "+(editorial.notion_archived==="verified"?"verified":"not verified")+".";
    }else{
     link.textContent="View failure details";
     panel.dataset.state="blocked";
