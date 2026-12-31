@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from write_pipeline_status import create_status
+from write_pipeline_status import create_status, record_deployment
 
 
 class PipelineStatusTests(unittest.TestCase):
@@ -16,59 +16,121 @@ class PipelineStatusTests(unittest.TestCase):
             "overall_status": "passed",
             "website_discovery_coverage": {
                 "pages_attempted": 49, "pages_succeeded": 49, "pages_failed": 0,
-                "article_count": 12,
+                "article_count": 2,
                 "coverage_complete_for_declared_online_listing_scope": True,
             },
         }), encoding="utf-8")
         (collection / "extraction-2026-12-31.json").write_text(json.dumps({
-            "candidate_count_today": 12, "extracted_count": 12, "truncated": False,
+            "candidate_count_today": 2, "extracted_count": 2, "truncated": False,
         }), encoding="utf-8")
         (collection / "link-check-2026-12-31.json").write_text(json.dumps({
-            "candidate_count_today": 12, "checked_count": 12, "reachable_count": 12,
+            "candidate_count_today": 2, "checked_count": 2, "reachable_count": 2,
             "unreachable_count": 0, "truncated": False,
         }), encoding="utf-8")
+        analysis = root / "analysis-output" / "2026-12-31"
+        analysis.mkdir(parents=True)
+        candidates = [
+            {"original_url": "https://example.com/a", "decision": "selected_direct_analysed"},
+            {"original_url": "https://example.com/b", "decision": "rejected"},
+        ]
+        (analysis / "screening-register.json").write_text(json.dumps({
+            "edition_date": "2026-12-31", "candidate_count": 2, "candidates": candidates,
+        }), encoding="utf-8")
+        (analysis / "article-a.json").write_text("{}", encoding="utf-8")
+        (analysis / "analysis-summary.json").write_text(json.dumps({
+            "edition_date": "2026-12-31", "screened_count": 2, "selected_count": 1,
+            "analysed_count": 1, "analysis_pending_count": 0,
+            "analysis_files": ["article-a.json"],
+        }), encoding="utf-8")
 
-    def test_complete_online_collection_is_reported_as_editorial_pending(self):
+    def outcomes(self):
+        return {name: "success" for name in (
+            "collection", "link_check", "extraction", "syllabus_candidates",
+            "input_audit", "historical_audit",
+        )}
+
+    def test_complete_collection_reports_editorial_stages_separately(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.make_inputs(root)
-            outcomes = {name: "success" for name in (
-                "collection", "link_check", "extraction", "syllabus_candidates",
-                "input_audit", "historical_audit",
-            )}
-            report = create_status("2026-12-31", "123", "https://github.com/example/run/123", outcomes, root)
+            report = create_status("2026-12-31", "123", "https://github.com/example/run/123", self.outcomes(), root)
             self.assertEqual(report["workflow"]["status"], "passed")
             self.assertEqual(report["coverage"]["listing_pages_succeeded"], 49)
-            self.assertEqual(report["coverage"]["unique_same_day_articles_discovered"], 12)
-            self.assertEqual(report["editorial"]["status"], "awaiting_chatgpt_editorial")
+            self.assertEqual(report["coverage"]["unique_same_day_articles_discovered"], 2)
+            self.assertTrue(report["editorial"]["screening_complete"])
+            self.assertTrue(report["editorial"]["analysis_complete"])
+            self.assertFalse(report["editorial"]["quality_check_complete"])
+            self.assertFalse(report["editorial"]["published"])
+            self.assertEqual(report["editorial"]["status"], "analysis_incomplete" if False else "analysis_incomplete")
             self.assertFalse(report["coverage"]["print_epaper_audited"])
 
-    def test_missing_or_failed_source_stage_is_blocked(self):
+    def test_failed_source_stage_is_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.make_inputs(root)
-            outcomes = {name: "success" for name in (
-                "collection", "link_check", "extraction", "syllabus_candidates",
-                "input_audit", "historical_audit",
-            )}
+            outcomes = self.outcomes()
             outcomes["link_check"] = "failure"
             report = create_status("2026-12-31", "123", "https://github.com/example/run/123", outcomes, root)
             self.assertEqual(report["workflow"]["status"], "blocked")
             self.assertIn("link_check", report["workflow"]["failed_or_incomplete_steps"])
 
-    def test_existing_dated_edition_is_not_misreported_as_pending(self):
+    def test_html_file_alone_never_means_published(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.make_inputs(root)
             (root / "editions").mkdir()
             (root / "editions" / "2026-12-31-complete.html").write_text("<html/>", encoding="utf-8")
-            outcomes = {name: "success" for name in (
-                "collection", "link_check", "extraction", "syllabus_candidates",
-                "input_audit", "historical_audit",
-            )}
-            report = create_status("2026-12-31", "123", "https://github.com/example/run/123", outcomes, root)
-            self.assertEqual(report["editorial"]["status"], "published")
-            self.assertTrue(report["editorial"]["published"])
+            report = create_status("2026-12-31", "123", "https://github.com/example/run/123", self.outcomes(), root)
+            self.assertFalse(report["editorial"]["published"])
+            self.assertFalse(report["editorial"]["publication_committed"])
+
+    def test_publication_requires_matching_approval_record_and_edition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_inputs(root)
+            (root / "publication").mkdir()
+            (root / "editions").mkdir()
+            (root / "editions" / "2026-12-31-complete.html").write_text("<html/>", encoding="utf-8")
+            (root / "publication" / "2026-12-31-approval.json").write_text(json.dumps({
+                "edition_date": "2026-12-31", "publication_authorized": True,
+                "editorial_review_status": "assistant_editorial_review_passed",
+                "quality_run_id": "456",
+            }), encoding="utf-8")
+            (root / "publication" / "2026-12-31-publication-record.json").write_text(json.dumps({
+                "edition_date": "2026-12-31", "main_page": "editions/2026-12-31-complete.html",
+                "published_article_count": 1,
+            }), encoding="utf-8")
+            report = create_status("2026-12-31", "123", "https://github.com/example/run/123", self.outcomes(), root)
+            self.assertTrue(report["editorial"]["quality_check_complete"])
+            self.assertTrue(report["editorial"]["publication_committed"])
+            self.assertFalse(report["editorial"]["published"])
+            self.assertEqual(report["editorial"]["status"], "deployment_verification_pending")
+
+    def test_deployment_receipt_marks_published_only_after_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_inputs(root)
+            (root / "publication").mkdir()
+            (root / "editions").mkdir()
+            (root / "status").mkdir()
+            (root / "editions" / "2026-12-31-complete.html").write_text("<html/>", encoding="utf-8")
+            (root / "publication" / "2026-12-31-approval.json").write_text(json.dumps({
+                "edition_date": "2026-12-31", "publication_authorized": True,
+                "editorial_review_status": "assistant_editorial_review_passed",
+                "quality_run_id": "456",
+            }), encoding="utf-8")
+            (root / "publication" / "2026-12-31-publication-record.json").write_text(json.dumps({
+                "edition_date": "2026-12-31", "main_page": "editions/2026-12-31-complete.html",
+                "published_article_count": 1,
+            }), encoding="utf-8")
+            initial = create_status("2026-12-31", "123", "https://github.com/example/run/123", self.outcomes(), root)
+            (root / "status" / "2026-12-31.json").write_text(json.dumps(initial), encoding="utf-8")
+            receipt = record_deployment("2026-12-31", "789", "https://example.github.io/edition.html", root)
+            self.assertEqual(receipt["deployment_status"], "success")
+            updated = json.loads((root / "status" / "latest.json").read_text(encoding="utf-8"))
+            self.assertTrue(updated["editorial"]["published"])
+            self.assertTrue(updated["editorial"]["live_deployment_verified"])
+            self.assertEqual(updated["editorial"]["deployment_run_id"], "789")
 
 
 if __name__ == "__main__":
