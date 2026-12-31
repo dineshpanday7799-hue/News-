@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "edition_date": "2026-12-31",
+  "quality_run_id": "52903549564",
+  "publication_authorized": true,
+  "editorial_review_status": "assistant_editorial_review_passed",
+  "authorization_basis": "The user explicitly instructed the assistant to complete and publish today's edition to the existing Android app. The assistant completed article-by-article screening, prepared all 14-section analyses, checked the exact syllabus registry, reviewed source extraction and link-check evidence, inspected the quality report and readiness report, and authorized this dated publication only.",
+  "approval_scope": "Publish only the 31 December 2026 Kathmandu Post daily edition. No Gorkhapatra Loksewa special is due because this date is Thursday.",
+  "future_publication_authorized": false,
+  "checks": {
+    "selected_kathmandu_post_articles": 4,
+    "complete_14_section_analyses": 4,
+    "automated_quality_gate": "4 passed, 0 failed",
+    "repository_tests": "passed",
+    "original_article_urls": "4 of 4 reachable; HTTP 200; no redirects in collector link-check",
+    "syllabus_mappings": "checked against config/syllabus_topics.json; exact codes and complete official titles",
+    "key_developments": "all four sections exceed the 1,200-character minimum and preserve article chronology",
+    "private_preview": "generated successfully; four articles present",
+    "source_caveats": "canonical metadata contained a Google placeholder; original article URLs were used. Figures and institutional claims not independently corroborated are explicitly attributed in the verification logs.",
+    "gorkhapatra": "not applicable; Thursday, no Wednesday dedicated Loksewa special"
+  },
+  "publication_safeguards": [
+    "Publish a versioned 2026-12-31-complete page; do not overwrite prior editions.",
+    "Update only the 2026-12-31 calendar target.",
+    "Preserve the 2026-12-30 edition and all historical editions.",
+    "Do not add general Gorkhapatra news or the full Gorkhapatra issue.",
+    "Future editions require separate authorization."
+  ]
+}
