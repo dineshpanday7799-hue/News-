@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
-from validate_screening_register import validate_coverage
+from validate_screening_register import normalise_url, validate_coverage
 
 TZ = ZoneInfo("Asia/Kathmandu")
 
@@ -28,15 +28,18 @@ def load_json(path: Path) -> dict | None:
 
 def assess(folder: Path, gorkha_path: Path | None = None,
            historical_path: Path | None = None, preview_path: Path | None = None,
-           collection_path: Path | None = None, extraction_path: Path | None = None) -> dict:
+           collection_path: Path | None = None, extraction_path: Path | None = None,
+           link_check_path: Path | None = None) -> dict:
     blockers: list[str] = []
     gate = load_json(folder / "quality-gate.json")
     summary = load_json(folder / "analysis-summary.json")
     screening = load_json(folder / "screening-register.json")
     collection_path = collection_path or Path("collection-output") / f"collection-{folder.name}.json"
     extraction_path = extraction_path or Path("collection-output") / f"extraction-{folder.name}.json"
+    link_check_path = link_check_path or Path("collection-output") / f"link-check-{folder.name}.json"
     collection = load_json(collection_path)
     extraction = load_json(extraction_path)
+    link_check = load_json(link_check_path)
 
     if gate is None:
         blockers.append("quality_gate_report_missing")
@@ -48,10 +51,37 @@ def assess(folder: Path, gorkha_path: Path | None = None,
         blockers.append("dated_source_collection_report_missing")
     if extraction is None:
         blockers.append("dated_article_extraction_report_missing")
+    if link_check is None:
+        blockers.append("dated_article_link_check_report_missing")
     coverage_metrics = {}
     if collection is not None and extraction is not None and screening is not None:
         coverage_issues, coverage_metrics = validate_coverage(collection, extraction, screening, summary)
         blockers.extend(f"coverage:{issue}" for issue in coverage_issues)
+    if link_check is not None and extraction is not None:
+        extracted_urls = {
+            normalise_url(row.get("source_url") or row.get("original_article_url") or "")
+            for row in extraction.get("articles", [])
+        }
+        checked_rows = link_check.get("checks", [])
+        checked_urls = {normalise_url(row.get("url") or "") for row in checked_rows}
+        link_metrics = {
+            "link_candidates": link_check.get("candidate_count_today"),
+            "links_checked": link_check.get("checked_count"),
+            "links_reachable": link_check.get("reachable_count"),
+            "links_unreachable": link_check.get("unreachable_count"),
+            "links_not_checked": link_check.get("not_checked_due_to_limit"),
+            "link_check_truncated": link_check.get("truncated"),
+            "link_check_urls_match_extraction_urls": checked_urls == extracted_urls,
+        }
+        coverage_metrics["link_check"] = link_metrics
+        if link_check.get("truncated") is True or link_check.get("not_checked_due_to_limit", 0):
+            blockers.append("article_link_check_incomplete_or_truncated")
+        if link_check.get("candidate_count_today") != link_check.get("checked_count"):
+            blockers.append("article_link_check_candidate_count_mismatch")
+        if link_check.get("reachable_count") != link_check.get("checked_count") or link_check.get("unreachable_count", 0):
+            blockers.append("one_or_more_original_article_urls_not_reachable")
+        if checked_urls != extracted_urls:
+            blockers.append("link_check_urls_do_not_match_extraction_urls")
     if gate is not None:
         if gate.get("publication_authorized") is not False:
             blockers.append("quality_gate_must_explicitly_remain_non_publishing")
