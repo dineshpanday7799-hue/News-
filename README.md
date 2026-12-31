@@ -23,3 +23,8 @@ A green collection workflow is not a published newspaper edition. A scheduled Ch
 
 - See [NEWSPAPER_COVERAGE_CONTRACT.md](docs/NEWSPAPER_COVERAGE_CONTRACT.md) for the exact source scope, pagination boundary rule, collection-to-extraction reconciliation, link-check gate, screening register contract and automation limitations.
 - Publication must fail closed when any required page, candidate, original URL, full-text extraction, screening decision or count reconciliation is missing.
+
+
+## Daily production status
+
+The Android app calendar displays a live daily production-status panel. GitHub Actions publishes only the date, workflow state, and aggregate collection counts; it does not expose article text or private editorial packets. The calendar opens the current Nepal-local month automatically. Source collection status is not a published edition: editorial analysis, quality review, publication and Notion archiving remain separate stages.
