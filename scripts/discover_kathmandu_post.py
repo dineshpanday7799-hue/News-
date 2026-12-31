@@ -39,6 +39,12 @@ SECTION_PATHS = (
     "visual-stories", "features", "weather", "nepali-diaspora",
 )
 ARTICLE_PATH = re.compile(r"^/(?:[^/]+/)+20\d{2}/\d{1,2}/\d{1,2}/[^/]+/?$")
+# These section pages include a global "What's News" module before their own archive.
+# Their own article URL prefixes differ from the section-page URL.
+SECTION_ARTICLE_PREFIX_OVERRIDES = {
+    "/opinion/as-it-is": "/as-it-is/",
+    "/opinion/cartoon": "/cartoon/",
+}
 
 
 def article_date(url: str) -> str | None:
@@ -148,12 +154,9 @@ def discover(today: dt.date) -> dict:
             parser = LinkParser()
             parser.feed(source)
             listing_end_index = parser.load_more_link_index if parser.load_more_link_index is not None else len(parser.links)
-            expected_heading = urlparse(url).path.rstrip("/").rsplit("/", 1)[-1].replace("-", " ").casefold()
-            matching_heading = next(
-                (h for h in parser.heading_markers if h["text"].casefold() == expected_heading),
-                None,
-            )
-            listing_start_index = matching_heading["link_index"] if matching_heading else 0
+            page_path = urlparse(url).path.rstrip("/")
+            section_article_prefix = SECTION_ARTICLE_PREFIX_OVERRIDES.get(page_path)
+            listing_start_index = 0
             listing_links = parser.links[listing_start_index:listing_end_index]
             load_more_visible = (
                 parser.load_more_link_index is not None
@@ -175,8 +178,9 @@ def discover(today: dt.date) -> dict:
                 if not published:
                     continue
                 if listing_start_index <= link_index < listing_end_index:
-                    article_dates.append(published)
-                    article_url_sequence.append(clean_url)
+                    if section_article_prefix is None or parsed.path.startswith(section_article_prefix):
+                        article_dates.append(published)
+                        article_url_sequence.append(clean_url)
                 if published != today.isoformat():
                     continue
                 title = html.unescape(link["text"]).strip()
@@ -222,6 +226,7 @@ def discover(today: dt.date) -> dict:
                 "date_order_descending": dates_descending,
                 "oldest_visible_article_date": oldest_visible_date,
                 "visible_article_date_count": len(article_dates),
+                "pagination_date_boundary_prefix": section_article_prefix,
                 "visible_article_date_sequence": article_dates if pagination_unresolved else None,
                 "visible_article_url_sequence": article_url_sequence if pagination_unresolved else None,
                 "pagination_control_debug": parser.controls[:12],
