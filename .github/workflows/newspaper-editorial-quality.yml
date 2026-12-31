@@ -60,8 +60,31 @@ jobs:
               raise SystemExit("Invalid edition_date")
           if path != f"quality-requests/{date}.json":
               raise SystemExit("Quality request filename does not match edition_date")
+          source_run_id = str(request.get("source_run_id", ""))
+          if not source_run_id.isdigit():
+              raise SystemExit("Invalid or missing source_run_id")
           print(f"edition_date={date}")
+          print(f"source_run_id={source_run_id}")
           PY
+
+      - name: Download the exact dated source-collection artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: newspaper-source-register-${{ steps.request.outputs.source_run_id }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.request.outputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source-artifact
+
+      - name: Restore the collected source evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "source-artifact/collection-output/collection-${{ steps.request.outputs.edition_date }}.json"
+          cp -R source-artifact/collection-output .
+          if [ -d source-artifact/source-evidence ]; then
+            cp -R source-artifact/source-evidence .
+          fi
 
       - name: Verify required dated source and analysis files
         shell: bash
