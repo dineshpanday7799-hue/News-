@@ -24,7 +24,7 @@ def read_json(path: Path) -> dict:
         return {}
 
 
-def editorial_evidence(date: str, root: Path) -> dict:
+def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
     base = root / "analysis-output" / date
     screening = read_json(base / "screening-register.json")
     summary = read_json(base / "analysis-summary.json")
@@ -32,18 +32,28 @@ def editorial_evidence(date: str, root: Path) -> dict:
     candidate_count = screening.get("candidate_count")
     urls = [row.get("original_url") for row in candidates if isinstance(row, dict)]
     decisions = [row.get("decision") for row in candidates if isinstance(row, dict)]
+    selected_decisions = sum(value in {
+        "selected_direct_analysed", "selected_direct_pending_analysis",
+        "selected_supplementary_analysed", "selected_supplementary_pending_analysis",
+        "selected_pending_analysis",
+    } for value in decisions)
+    decision_counts = screening.get("decision_counts", {})
+    actual_counts = {value: decisions.count(value) for value in set(decisions)}
     screening_ok = (
         screening.get("edition_date") == date
         and isinstance(candidate_count, int)
         and candidate_count > 0
+        and candidate_count == discovered
         and len(candidates) == candidate_count
         and len(urls) == candidate_count
         and all(urls)
         and len(set(urls)) == candidate_count
         and all(value in DECISIONS for value in decisions)
         and len(decisions) == candidate_count
+        and decision_counts == actual_counts
         and summary.get("edition_date") == date
         and summary.get("screened_count") == candidate_count
+        and summary.get("selected_count") == selected_decisions
     )
     selected = summary.get("selected_count", 0)
     analysed = summary.get("analysed_count", 0)
@@ -59,7 +69,8 @@ def editorial_evidence(date: str, root: Path) -> dict:
 
     approval = read_json(root / "publication" / f"{date}-approval.json")
     approval_ok = (
-        approval.get("edition_date") == date
+        analysis_ok
+        and approval.get("edition_date") == date
         and approval.get("publication_authorized") is True
         and approval.get("editorial_review_status") == "assistant_editorial_review_passed"
         and str(approval.get("quality_run_id", "")).isdigit()
@@ -141,7 +152,7 @@ def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str]
         source_ok = False
         failed_steps.append("gorkhapatra_loksewa")
 
-    editorial = editorial_evidence(date, root)
+    editorial = editorial_evidence(date, root, discovered)
     if editorial["published"]:
         editorial_state = "published"
     elif editorial["publication_committed"]:
@@ -225,7 +236,10 @@ def record_deployment(date: str, run_id: str, deployment_url: str,
     status["updated_at_nepal"] = dt.datetime.now(TZ).isoformat()
     payload = json.dumps(status, ensure_ascii=False, indent=2) + "\n"
     status_path.write_text(payload, encoding="utf-8")
-    (root / "status" / "latest.json").write_text(payload, encoding="utf-8")
+    latest_path = root / "status" / "latest.json"
+    latest = read_json(latest_path)
+    if not latest.get("edition_date") or str(latest.get("edition_date")) <= date:
+        latest_path.write_text(payload, encoding="utf-8")
     return marker
 
 
