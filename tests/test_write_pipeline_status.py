@@ -35,6 +35,7 @@ class PipelineStatusTests(unittest.TestCase):
         ]
         (analysis / "screening-register.json").write_text(json.dumps({
             "edition_date": "2026-12-31", "candidate_count": 2, "candidates": candidates,
+            "decision_counts": {"selected_direct_analysed": 1, "rejected": 1},
         }), encoding="utf-8")
         (analysis / "article-a.json").write_text("{}", encoding="utf-8")
         (analysis / "analysis-summary.json").write_text(json.dumps({
