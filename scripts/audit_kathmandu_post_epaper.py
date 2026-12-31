@@ -42,11 +42,11 @@ def audit(date: str) -> dict:
                 except ValueError: pass
         if not text.strip() or not pages:
             raise ValueError("PDF returned but page count or extractable text is missing")
-        page_texts = [part.strip() for part in text.split("\\f")]
+        page_texts = [part.strip() for part in text.split(chr(12))]
         while page_texts and not page_texts[-1]:
             page_texts.pop()
-        labelled_text = "\\n\\n".join(
-            f"========== PRINT PAGE {index} ==========" + ("\\n" + page if page else "\\n[No extractable text on this page]")
+        labelled_text = (chr(10) + chr(10)).join(
+            f"========== PRINT PAGE {index} ==========" + (chr(10) + page if page else chr(10) + "[No extractable text on this page]")
             for index, page in enumerate(page_texts, 1)
         )
         return {"date_nepal": date, "publisher": "The Kathmandu Post", "status": "extracted",
@@ -68,7 +68,7 @@ def main() -> int:
     report=audit(a.date)
     a.output.mkdir(parents=True, exist_ok=True)
     target=a.output / f"kathmandu-post-epaper-{a.date}.json"
-    target.write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\\n", encoding="utf-8")
+    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k != "full_text"}, ensure_ascii=False, indent=2))
     return 0 if report["status"] == "extracted" else 1
 
