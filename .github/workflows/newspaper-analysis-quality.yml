@@ -1,17 +1,14 @@
-name: Newspaper - Editorial Quality and Preview
+name: Newspaper - Manual Legacy Quality Check (date-specific)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "analysis-output/**"
-      - "scripts/quality_gate.py"
-      - "scripts/validate_analysis.py"
-      - "scripts/render_edition_preview.py"
-      - "scripts/publication_readiness.py"
-      - ".github/workflows/newspaper-analysis-quality.yml"
+  # Deprecated manual-only compatibility workflow. The canonical production
+  # path is quality-requests/YYYY-MM-DD.json -> newspaper-editorial-quality.yml.
   workflow_dispatch:
     inputs:
+      edition_date:
+        description: "Nepal-local edition date (YYYY-MM-DD)"
+        required: true
+        type: string
       source_run_id:
         description: "GitHub Actions source-collection run ID containing the packet artifact"
         required: true
@@ -39,20 +36,13 @@ jobs:
         shell: bash
         env:
           INPUT_RUN_ID: ${{ inputs.source_run_id }}
+          INPUT_DATE: ${{ inputs.edition_date }}
         run: |
           set -euo pipefail
-          if [ -n "${INPUT_RUN_ID:-}" ]; then
-            RUN_ID="$INPUT_RUN_ID"
-          else
-            RUN_ID="$(python3 - <<'PY'
-          import json
-          from pathlib import Path
-          data = json.loads(Path("analysis-output/2026-12-30/analysis-summary.json").read_text())
-          print(data["source_run_id"])
-          PY
-          )"
-          fi
-          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          [[ "$INPUT_DATE" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}$ ]]
+          [[ "$INPUT_RUN_ID" =~ ^[0-9]+$ ]]
+          echo "run_id=$INPUT_RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "edition_date=$INPUT_DATE" >> "$GITHUB_OUTPUT"
 
       - name: Download exact source packet artifact
         uses: actions/download-artifact@v4
@@ -67,9 +57,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s source-packet/collection-output/historical-reference-audit.json
-          test -s source-packet/collection-output/gorkhapatra-loksewa-2026-12-30.json
-          test -s source-packet/collection-output/link-check-2026-12-30.json
+          DATE="${{ steps.source.outputs.edition_date }}"
+          test -s "source-packet/collection-output/historical-reference-audit.json"
+          test -s "source-packet/collection-output/collection-$DATE.json"
+          test -s "source-packet/collection-output/extraction-$DATE.json"
+          test -s "source-packet/collection-output/link-check-$DATE.json"
 
       - name: Check Python syntax and configuration
         run: |
@@ -81,22 +73,27 @@ jobs:
         run: python3 -m unittest discover -s tests -v
 
       - name: Run non-publishing article quality gate
-        run: python3 scripts/quality_gate.py analysis-output/2026-12-30
+        run: python3 scripts/quality_gate.py "analysis-output/${{ steps.source.outputs.edition_date }}"
 
       - name: Render private Kathmandu Post and Gorkhapatra previews
         run: |
+          DATE="${{ steps.source.outputs.edition_date }}"
+          GORKHA="-"
+          if [ -s "source-packet/collection-output/gorkhapatra-loksewa-$DATE.json" ]; then
+            GORKHA="source-packet/collection-output/gorkhapatra-loksewa-$DATE.json"
+          fi
           python3 scripts/render_edition_preview.py \
-            analysis-output/2026-12-30 \
-            source-packet/collection-output/gorkhapatra-loksewa-2026-12-30.json \
+            "analysis-output/$DATE" "$GORKHA" \
             source-packet/collection-output/historical-reference-audit.json
 
       - name: Assess publication readiness without publishing
         run: |
-          python3 scripts/publication_readiness.py \
-            analysis-output/2026-12-30 \
-            --gorkhapatra source-packet/collection-output/gorkhapatra-loksewa-2026-12-30.json \
-            --historical source-packet/collection-output/historical-reference-audit.json \
-            --preview preview-output/2026-12-30.html
+          DATE="${{ steps.source.outputs.edition_date }}"
+          ARGS=("analysis-output/$DATE" --historical source-packet/collection-output/historical-reference-audit.json --preview "preview-output/$DATE.html")
+          if [ -s "source-packet/collection-output/gorkhapatra-loksewa-$DATE.json" ]; then
+            ARGS+=(--gorkhapatra "source-packet/collection-output/gorkhapatra-loksewa-$DATE.json")
+          fi
+          python3 scripts/publication_readiness.py "${ARGS[@]}"
 
       - name: Upload quality report and private previews
         if: always()
@@ -104,10 +101,8 @@ jobs:
         with:
           name: newspaper-editorial-quality-${{ github.run_id }}
           path: |
-            analysis-output/2026-12-30/quality-gate.json
-            analysis-output/2026-12-30/publication-readiness.json
-            analysis-output/2026-12-30/screening-register.json
-            preview-output/2026-12-30.html
-            preview-output/specials/gorkhapatra-loksewa-2026-12-30.html
+            analysis-output/${{ steps.source.outputs.edition_date }}/
+            preview-output/${{ steps.source.outputs.edition_date }}.html
+            preview-output/specials/gorkhapatra-loksewa-${{ steps.source.outputs.edition_date }}.html
           if-no-files-found: warn
           retention-days: 14
