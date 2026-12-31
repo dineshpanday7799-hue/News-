@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Asia/Kathmandu")
 TIMEOUT = 12
-MAX_LINKS = 80
+MAX_LINKS = 500  # Safety ceiling; exceeding it fails the stage instead of claiming all links were checked.
 USER_AGENT = "LoksewaNewspaperLinkChecker/1.0 (+https://github.com/dineshpanday7799-hue/News-)"
 
 
@@ -154,7 +154,7 @@ def main() -> int:
         "truncated": report["truncated"],
     }, indent=2))
     # A link failure is recorded for review; it does not invalidate collection.
-    return 0
+    return 1 if report["truncated"] else 0
 
 
 if __name__ == "__main__":
