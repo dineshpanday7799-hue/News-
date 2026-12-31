@@ -5,7 +5,9 @@
   "main_page": "editions/2026-12-31-complete.html",
   "gorkhapatra_special": null,
   "calendar_updated": true,
-  "previous_edition_preserved": false,
+  "previous_edition_preserved": true,
   "publication_mode": "versioned_static_site_deployment",
-  "note": "Previous editions are preserved. A Gorkhapatra special is included only when a verified Wednesday Loksewa special preview is supplied."
+  "note": "Previous editions are preserved. A Gorkhapatra special is included only when a verified Wednesday Loksewa special preview is supplied.",
+  "previous_edition_file_verified": "editions/archive/2026-12-31-four-article-superseded.html",
+  "archive_note": "The earlier four-article 31 December page was preserved as editions/archive/2026-12-31-four-article-superseded.html before the corrected eight-article edition replaced the calendar target."
 }
