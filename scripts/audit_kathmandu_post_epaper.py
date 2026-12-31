@@ -42,10 +42,17 @@ def audit(date: str) -> dict:
                 except ValueError: pass
         if not text.strip() or not pages:
             raise ValueError("PDF returned but page count or extractable text is missing")
+        page_texts = [part.strip() for part in text.split("\\f")]
+        while page_texts and not page_texts[-1]:
+            page_texts.pop()
+        labelled_text = "\\n\\n".join(
+            f"========== PRINT PAGE {index} ==========" + ("\\n" + page if page else "\\n[No extractable text on this page]")
+            for index, page in enumerate(page_texts, 1)
+        )
         return {"date_nepal": date, "publisher": "The Kathmandu Post", "status": "extracted",
                 "source_url": url, "final_url": final_url, "http_status": status,
                 "content_type": content_type, "pdf_bytes": len(data), "page_count": pages,
-                "text_char_count": len(text), "full_text": text,
+                "text_char_count": len(text), "extracted_page_text_count": len(page_texts), "page_texts": page_texts, "full_text": labelled_text,
                 "headline_reconciliation": "required_manual_editorial_cross_check",
                 "note": "All page text is supplied to the editorial stage. Do not claim print coverage complete until every print headline/story has been reconciled against the online register."}
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
