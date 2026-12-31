@@ -2,6 +2,7 @@
   "schema_version": 1,
   "edition_date": "2026-12-31",
   "source_run_id": "52908707934",
-  "purpose": "Run the full non-publishing editorial quality gate on the complete 12-candidate screening register and eight selected 14-section analyses.",
-  "publication_authorized": false
+  "purpose": "Re-run non-publishing quality checks after final verification-log refinements and the later UN casualty-count update.",
+  "publication_authorized": false,
+  "review_revision": 2
 }
