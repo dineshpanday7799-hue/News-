@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "edition_date": "2026-12-31",
-  "updated_at_nepal": "2026-12-31T13:27:18.261366+05:45",
+  "updated_at_nepal": "2026-12-31T13:27:43.572616+05:45",
   "workflow": {
     "name": "Newspaper - Daily Source Collection",
-    "run_id": "52925402222",
-    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/52925402222",
+    "run_id": "52925451218",
+    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/52925451218",
     "status": "blocked",
     "step_outcomes": {
       "collection": "skipped",
