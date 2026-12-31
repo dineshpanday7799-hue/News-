@@ -61,6 +61,44 @@ def classify(document: dict, registry: dict) -> tuple[str, list[str]]:
     return ("passed_nonpublishing_quality_checks", []) if not issues else ("failed", issues)
 
 
+def resolve_analysis_files(folder: Path, summary: dict) -> tuple[list[Path], list[str]]:
+    """Use the dated summary as the manifest; never sweep in stale JSON silently."""
+    issues: list[str] = []
+    raw = summary.get("analysis_files")
+    if not isinstance(raw, list):
+        records = summary.get("analysis_records")
+        if isinstance(records, list):
+            raw = [row.get("file") for row in records if isinstance(row, dict) and row.get("file")]
+        else:
+            raw = []
+    if not raw:
+        return [], ["analysis_summary_analysis_files_missing"]
+    paths: list[Path] = []
+    names: set[str] = set()
+    for value in raw:
+        name = Path(str(value)).name
+        if not name.endswith(".json") or name in {"analysis-summary.json", "screening-register.json", "quality-gate.json", "publication-readiness.json"}:
+            issues.append("analysis_summary_contains_invalid_analysis_file_entry")
+            continue
+        if name in names:
+            issues.append("analysis_summary_contains_duplicate_analysis_file")
+            continue
+        names.add(name)
+        path = folder / name
+        if not path.is_file():
+            issues.append(f"analysis_summary_references_missing_file:{name}")
+            continue
+        paths.append(path)
+    reserved = {"analysis-summary.json", "screening-register.json", "quality-gate.json", "publication-readiness.json"}
+    extras = sorted(p.name for p in folder.glob("*.json") if p.name not in reserved and p.name not in names)
+    if extras:
+        issues.append("unlisted_analysis_json_files_present:" + ",".join(extras))
+    if isinstance(summary.get("analysed_count"), int) and summary.get("analysis_files") is not None:
+        if summary["analysed_count"] != len(raw):
+            issues.append("analysis_summary_analysed_count_does_not_match_analysis_files")
+    return paths, issues
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("Usage: quality_gate.py analysis-output/YYYY-MM-DD", file=sys.stderr)
@@ -71,9 +109,20 @@ def main() -> int:
         return 2
     registry = json.loads(Path("config/syllabus_topics.json").read_text(encoding="utf-8"))
     results = []
-    for path in sorted(folder.glob("*.json")):
-        if path.name in {"analysis-summary.json", "screening-register.json"}:
-            continue
+    summary_path = folder / "analysis-summary.json"
+    try:
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        summary = {}
+    analysis_paths, manifest_issues = resolve_analysis_files(folder, summary)
+    if manifest_issues:
+        results.append({
+            "file": str(summary_path),
+            "headline": "Analysis file manifest",
+            "status": "failed",
+            "issues": manifest_issues,
+        })
+    for path in analysis_paths:
         try:
             document = json.loads(path.read_text(encoding="utf-8"))
             status, issues = classify(document, registry)
