@@ -63,6 +63,10 @@ jobs:
         run: |
           python3 scripts/extract_articles.py "collection-output/collection-$(TZ=Asia/Kathmandu date +%F).json"
 
+      - name: Install PDF text utilities
+        if: steps.extraction.outcome == 'success'
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
       - name: Download and extract official Kathmandu Post e-paper
         id: epaper_audit
         if: steps.extraction.outcome == 'success'
@@ -147,7 +151,7 @@ jobs:
           python3 scripts/publication_readiness.py "${ARGS[@]}"
 
       - name: Build free ChatGPT-ready article packet
-        if: always() && steps.extraction.outcome == 'success' && steps.epaper_audit.outcome == 'success' && steps.input_audit.outcome == 'success' && steps.historical_audit.outcome == 'success' && steps.syllabus_candidates.outcome == 'success'
+        if: always() && steps.extraction.outcome == 'success' && steps.epaper_audit.outcome != 'skipped' && steps.input_audit.outcome == 'success' && steps.historical_audit.outcome == 'success' && steps.syllabus_candidates.outcome == 'success'
         run: |
           DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
           ARGS=(--extraction "collection-output/extraction-$DATE_NEPA.json")
