@@ -140,11 +140,15 @@ jobs:
         if: always() && steps.collection.outcome == 'success'
         run: |
           DATE_NEPA=$(TZ=Asia/Kathmandu date +%F)
-          ARGS=("analysis-output/$DATE_NEPA")
-          [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=(--gorkhapatra "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
-          [ -f "collection-output/historical-reference-audit.json" ] && ARGS+=(--historical "collection-output/historical-reference-audit.json")
-          [ -f "preview-output/$DATE_NEPA.html" ] && ARGS+=(--preview "preview-output/$DATE_NEPA.html")
-          python3 scripts/publication_readiness.py "${ARGS[@]}"
+          if [ -f "editions/$DATE_NEPA-complete.html" ]; then
+            echo "A dated edition is already present. Preserve its existing publication evidence; do not overwrite its readiness report with a source-only preflight."
+          else
+            ARGS=("analysis-output/$DATE_NEPA")
+            [ -f "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json" ] && ARGS+=(--gorkhapatra "collection-output/gorkhapatra-loksewa-$DATE_NEPA.json")
+            [ -f "collection-output/historical-reference-audit.json" ] && ARGS+=(--historical "collection-output/historical-reference-audit.json")
+            [ -f "preview-output/$DATE_NEPA.html" ] && ARGS+=(--preview "preview-output/$DATE_NEPA.html")
+            python3 scripts/publication_readiness.py "${ARGS[@]}"
+          fi
 
       - name: Build free ChatGPT-ready article packet
         if: always() && steps.extraction.outcome == 'success' && steps.input_audit.outcome == 'success' && steps.historical_audit.outcome == 'success' && steps.syllabus_candidates.outcome == 'success'
