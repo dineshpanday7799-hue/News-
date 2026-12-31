@@ -260,7 +260,19 @@ jobs:
           git add "status/$DATE_NEPA.json" status/latest.json
           if ! git diff --cached --quiet; then
             git commit -m "Update daily newspaper pipeline status for $DATE_NEPA"
-            git push origin HEAD:main
+            PUSHED=0
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                PUSHED=1
+                break
+              fi
+              echo "Status push raced with another main-branch commit; rebasing and retrying (attempt $attempt/3)."
+              git pull --rebase origin main
+            done
+            if [ "$PUSHED" -ne 1 ]; then
+              echo "Could not publish the status receipt after three attempts."
+              exit 1
+            fi
           fi
           gh workflow run deploy-pages.yml --ref main
           echo "Public app status updated; Pages deployment dispatched."
