@@ -235,7 +235,12 @@ def discover(today: dt.date) -> dict:
             f"{len(articles)} same-day article(s) discovered"
         ),
         "coverage": {
-            "scope": "homepage_latest_archive_and_primary_online_section_listing_pages",
+            "scope": "homepage_latest_archive_and_primary_news_section_listing_pages",
+            "excluded_listing_pages": [
+                "https://kathmandupost.com/opinion/as-it-is",
+                "https://kathmandupost.com/opinion/cartoon",
+            ],
+            "excluded_listing_reason": "Dedicated personal-essay and cartoon archive pages are non-news-format collections; any same-day items appearing in RSS, homepage or other covered listings remain discoverable.",
             "print_epaper_audited": False,
             "pagination_method": "date_boundary_on_chronologically_ordered_listing_pages",
             "pages_attempted": len(page_results),
