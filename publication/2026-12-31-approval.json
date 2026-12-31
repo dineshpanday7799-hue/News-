@@ -1,30 +1,32 @@
 {
   "schema_version": 1,
   "edition_date": "2026-12-31",
-  "quality_run_id": "52903549564",
+  "quality_run_id": "52910584049",
   "publication_authorized": true,
   "editorial_review_status": "assistant_editorial_review_passed",
-  "authorization_basis": "The user explicitly instructed the assistant to complete and publish today's edition to the existing Android app. The assistant completed article-by-article screening, prepared all 14-section analyses, checked the exact syllabus registry, reviewed source extraction and link-check evidence, inspected the quality report and readiness report, and authorized this dated publication only.",
-  "approval_scope": "Publish only the 31 December 2026 Kathmandu Post daily edition. No Gorkhapatra Loksewa special is due because this date is Thursday.",
+  "authorization_basis": "The user instructed the assistant to update today's news from the beginning and follow the established newspaper operating system. The assistant reviewed the complete 12-candidate source register, screened every candidate against the original syllabus registry, completed eight full 14-section analyses, checked primary sources and disclosed unresolved discrepancies, inspected the final private preview and quality/readiness reports, and authorized this dated publication only. The previous four-article edition was preserved before replacing the current date target.",
+  "approval_scope": "Publish only the corrected 31 December 2026 Kathmandu Post daily edition. The online source scope covers all 49 configured listing pages; the print e-paper was not audited. No Gorkhapatra Loksewa special is due because this date is Thursday.",
   "future_publication_authorized": false,
   "checks": {
-    "selected_kathmandu_post_articles": 4,
-    "complete_14_section_analyses": 4,
-    "automated_quality_gate": "4 passed, 0 failed",
-    "repository_tests": "passed",
-    "original_article_urls": "4 of 4 reachable; HTTP 200; no redirects in collector link-check",
-    "syllabus_mappings": "checked against config/syllabus_topics.json; exact codes and complete official titles",
-    "key_developments": "all four sections exceed the 1,200-character minimum and preserve article chronology",
-    "private_preview": "generated successfully; four articles present",
-    "source_caveats": "canonical metadata contained a Google placeholder; original article URLs were used. Figures and institutional claims not independently corroborated are explicitly attributed in the verification logs.",
-    "gorkhapatra": "not applicable; Thursday, no Wednesday dedicated Loksewa special"
+    "source_collection": "49 of 49 configured online listing pages succeeded; 12 unique same-day articles discovered.",
+    "complete_candidate_screening": "12 of 12 extracted candidates have one documented editorial decision; 8 selected, 3 contextual-only, 1 rejected; no fixed quota.",
+    "selected_kathmandu_post_articles": 8,
+    "complete_14_section_analyses": 8,
+    "automated_quality_gate": "8 passed, 0 failed; quality run 52910584049.",
+    "repository_tests": "passed in the quality workflow.",
+    "original_article_urls": "12 of 12 collected article URLs passed reachability checks; all 8 selected original article pages were directly reopened and full text accessed.",
+    "syllabus_mappings": "Checked against config/syllabus_topics.json; exact codes and complete official titles preserved; no forced mappings.",
+    "key_developments": "All eight selected articles have expanded chronological Section 3 content and passed the 1,200-character quality minimum.",
+    "private_preview": "Generated and manually inspected; eight articles present with the complete 14-section structure; 173,203 bytes.",
+    "source_caveats": "The print e-paper was not audited. Dedicated As It Is and Cartoon archives were excluded as separate non-news-format listings. Three editorial recommendation lists remain contextual-only; one isolated visa-enforcement report was rejected. The jungle-lodge analysis distinguishes the ordinance's buffer-zone and existing-lodge provisions and flags unresolved lodge-count, park-area and biodiversity figures. The UNIFIL analysis flags the article's 553/554 personnel discrepancy and the later official UN update to the wounded count in the separate UNDOF incident.",
+    "gorkhapatra": "not applicable; Thursday, no Wednesday dedicated Loksewa special."
   },
   "publication_safeguards": [
-    "Publish a versioned 2026-12-31-complete page; do not overwrite prior editions.",
-    "Update only the 2026-12-31 calendar target.",
-    "Preserve the 2026-12-30 edition and all historical editions.",
+    "Preserve the previous four-article 31 December HTML at editions/archive/2026-12-31-four-article-superseded.html.",
+    "Publish the corrected version at editions/2026-12-31-complete.html and update only the 2026-12-31 calendar target.",
+    "Preserve the 2026-12-30 edition and all other historical editions.",
     "Do not add general Gorkhapatra news or the full Gorkhapatra issue.",
     "Future editions require separate authorization."
   ],
-  "retry_after_event_discovery_fix": true
+  "source_run_id": "52908707934"
 }
