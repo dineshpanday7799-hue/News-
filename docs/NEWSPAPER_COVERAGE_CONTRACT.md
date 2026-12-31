@@ -6,7 +6,9 @@ This document defines what the system may claim, what it must verify, and when i
 
 ### The Kathmandu Post — every day
 
-The collector combines the publisher RSS feed with the homepage, latest page, headlines page, archive page, and the configured primary online section/subsection listings. RSS is a discovery and cross-check input; it is not treated as the complete newspaper.
+The collector combines the publisher RSS feed with the homepage, latest page, headlines page, archive page, and the configured primary online news section/subsection listings. RSS is a discovery and cross-check input; it is not treated as the complete newspaper.
+
+The dedicated “As it is” personal-essay archive and Cartoon archive are excluded as separate non-news-format listings. A same-day item from either format is still eligible for discovery if it appears in RSS, the homepage, or another covered listing. These exclusions are recorded in the collection report.
 
 For a listing with a “Load More” control, the collector may close same-day discovery only when:
 - article URL dates visible before the control are in non-increasing order (newest first); and
