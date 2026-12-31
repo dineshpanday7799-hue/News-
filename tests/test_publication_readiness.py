@@ -54,9 +54,16 @@ class PublicationReadinessTests(unittest.TestCase):
             url = "https://kathmandupost.com/national/2026/12/31/example"
             (collection_dir / "collection-2026-12-31.json").write_text(json.dumps({
                 "overall_status": "passed",
+                "run_date_nepal": "2026-12-31",
+                "sources": [{
+                    "name": "The Kathmandu Post — website listings",
+                    "status": "ok",
+                    "items": [{"url": url, "published_nepal_date": "2026-12-31"}],
+                }],
                 "website_discovery_coverage": {
                     "coverage_complete_for_declared_online_listing_scope": True,
                     "pages_failed": 0,
+                    "article_count": 1,
                     "print_epaper_audited": False,
                 },
             }), encoding="utf-8")
