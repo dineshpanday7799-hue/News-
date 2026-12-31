@@ -1,41 +1,136 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "edition_date": "2026-12-31",
-  "publisher_scope": "The Kathmandu Post daily candidates; Wednesday Gorkhapatra preparation material is separate",
-  "candidate_count": 4,
+  "publisher_scope": "The Kathmandu Post daily online edition; Gorkhapatra Loksewa preparation material is a separate Wednesday-only special.",
+  "source_coverage": {
+    "configured_listing_pages": 49,
+    "pages_succeeded": 49,
+    "pages_failed": 0,
+    "pagination_unresolved_pages": 0,
+    "same_day_unique_articles_discovered": 12,
+    "full_text_extracted": 12,
+    "original_urls_link_checked_reachable": 12,
+    "print_epaper_audited": false,
+    "excluded_listing_pages": [
+      "https://kathmandupost.com/opinion/as-it-is",
+      "https://kathmandupost.com/opinion/cartoon"
+    ],
+    "excluded_listing_reason": "Dedicated personal-essay and cartoon archives are excluded as separate non-news-format listings; any same-day items appearing in RSS, homepage or other covered listings remain eligible.",
+    "scope_note": "This is a completed audit of the configured online homepage/archive/news-section listing scope, not a claim that every item in the printed e-paper was audited."
+  },
+  "candidate_count": 12,
   "decision_counts": {
-    "selected_direct": 4,
-    "analysed": 4,
-    "selected_pending_analysis": 0,
-    "contextual_only": 0,
-    "rejected": 0,
+    "selected_direct_analysed": 8,
+    "selected_direct_pending_analysis": 0,
+    "contextual_only": 3,
+    "rejected": 1,
     "blocked": 0
   },
-  "note": "All four collected candidates were assessed. Selection is based on substantive syllabus relevance, not the collector's keyword hints. No Gorkhapatra special is due on Thursday.",
+  "note": "All 12 unique same-day online candidates were extracted and individually screened. No fixed article quota was used. Eight were selected for full analysis; three editorial recommendation lists were retained as contextual-only; one isolated enforcement incident was rejected. The print e-paper was not audited. No Gorkhapatra special is due on Thursday, 31 December 2026.",
   "candidates": [
     {
       "candidate_number": 1,
-      "headline": "A year of political transformation and climate tragedy",
-      "decision": "selected_direct_analysed",
-      "reason": "A national year-end review of major political, climate, economic and diplomatic developments; direct P1-1.8 and focused climate/disaster connections."
+      "headline": "Nepal deports 27 Chinese nationals for violating visa rules",
+      "section": "National",
+      "original_url": "https://kathmandupost.com/national/2026/12/31/nepal-deports-27-chinese-nationals-for-violating-visa-rules",
+      "decision": "rejected",
+      "reason": "A single immigration-enforcement incident involving 27 individuals; the article does not establish a broader policy change, systemic administrative failure or major national-security development. The generic current-affairs connection is too weak for a full Loksewa analysis."
     },
     {
       "candidate_number": 2,
-      "headline": "Nepal’s hotel boom: Who is betting billions — and on what?",
+      "headline": "UN peacekeeping mission in Lebanon set to end after nearly 50 years",
+      "section": "National",
+      "original_url": "https://kathmandupost.com/national/2026/12/31/un-peacekeeping-mission-in-lebanon-set-to-end-after-nearly-50-years",
       "decision": "selected_direct_analysed",
-      "reason": "Substantive tourism investment, accommodation capacity, infrastructure constraints and bank-sector exposure; direct economic-development syllabus fit."
+      "analysis_file": "05-unifil-nepal-peacekeeping-and-withdrawal.json",
+      "reason": "Directly concerns Nepal's long contribution to the UN system, troop-contributing role and the end of a major UN peacekeeping mission. Selected under P1-1.7.2 and P2-1.7. The analysis adds Resolution 2844 and flags the article's 553/554 troop-count inconsistency."
     },
     {
       "candidate_number": 3,
-      "headline": "NSC member secretary Mehta on National Games’ lessons",
+      "headline": "New Year truce goes into effect after Kyiv, Moscow swap POWs",
+      "section": "World",
+      "original_url": "https://kathmandupost.com/world/2026/12/31/new-year-truce-goes-into-effect-after-kyiv-moscow-swap-pows",
       "decision": "selected_direct_analysed",
-      "reason": "National Games management, event coordination, safety, integrity and post-event evaluation; direct sports current-affairs and public-management fit."
+      "analysis_file": "06-ukraine-temporary-ceasefire-and-prisoner-exchange.json",
+      "reason": "A significant international current-affairs development in the Russia–Ukraine war: a temporary ceasefire, prisoner exchange and US-facilitated diplomatic channel. Selected under P1-1.8, while clearly distinguishing a 48-hour truce from a peace settlement."
     },
     {
       "candidate_number": 4,
-      "headline": "Provinces in turmoil. Majorities hang in balance, ministerial reshuffles loom",
+      "headline": "10 International books worth reading from 2026",
+      "section": "Books",
+      "original_url": "https://kathmandupost.com/books/2026/12/31/10-international-books-worth-reading-from-2026",
+      "decision": "contextual_only",
+      "reason": "The article expressly describes a subjective editorial reading list, not an official award, major publication announcement or substantive cultural-policy development. Although the syllabus includes books and literature, this recommendation list does not meet the edition's importance threshold."
+    },
+    {
+      "candidate_number": 5,
+      "headline": "10 best Nepali films of 2026",
+      "section": "Culture & Lifestyle",
+      "original_url": "https://kathmandupost.com/art-culture/2026/12/31/10-best-nepali-films-of-2026",
+      "decision": "contextual_only",
+      "reason": "An editorial selection of films rather than a report of a major award, policy change, industry event or measurable cultural development. It remains useful cultural background but is not selected for a full analysis."
+    },
+    {
+      "candidate_number": 6,
+      "headline": "7 Nepali books worth reading 2026",
+      "section": "Culture & Lifestyle",
+      "original_url": "https://kathmandupost.com/art-culture/2026/12/31/7-nepali-books-worth-reading-2026",
+      "decision": "contextual_only",
+      "reason": "A subjective editor-curated reading list, not a dedicated report on a major literary award or a verifiable national publishing development. The list can inform general reading but is not sufficiently news-significant for a full Loksewa analysis."
+    },
+    {
+      "candidate_number": 7,
+      "headline": "Nepal’s pioneering jungle lodges await a second life",
+      "section": "Money",
+      "original_url": "https://kathmandupost.com/money/2026/12/31/nepal-s-pioneering-jungle-lodges-await-a-second-life",
       "decision": "selected_direct_analysed",
-      "reason": "Five provincial government cases involving coalition arithmetic, confidence votes, Article 168 and administrative continuity; direct governance and federalism fit."
+      "analysis_file": "07-chitwan-jungle-lodges-conservation-and-tourism.json",
+      "reason": "Direct tourism-development and biodiversity issue: proposed revival of historic lodges inside Chitwan National Park, protected-area law, buffer-zone rules and conservation safeguards. Selected under P1-1.4.1, P1-1.5, P3-2.2, P3-4.2 and P3-4.7. Legal analysis corrects the misconception that the new ordinance automatically reopens the closed lodges."
+    },
+    {
+      "candidate_number": 8,
+      "headline": "Nepali sports hit new highs and familiar lows in 2026",
+      "section": "Sports",
+      "original_url": "https://kathmandupost.com/sports/2026/12/31/nepali-sports-hit-new-highs-and-familiar-lows-in-2026",
+      "decision": "selected_direct_analysed",
+      "analysis_file": "08-nepali-sports-2026-year-review.json",
+      "reason": "A substantive year-end review of major national sports achievements and institutional failures, including cricket, football governance, Asian Games, para-sport and the National Games. Directly relevant under P1-1.8."
+    },
+    {
+      "candidate_number": 9,
+      "headline": "A year of political transformation and climate tragedy",
+      "section": "National",
+      "original_url": "https://kathmandupost.com/national/2026/12/31/a-year-of-political-transformation-and-climate-tragedy",
+      "decision": "selected_direct_analysed",
+      "analysis_file": "01-year-end-political-climate-review.json",
+      "reason": "A national year-end review of the March election and political transition, climate disaster, reconstruction needs, employment, macroeconomic conditions and diplomacy. Direct links to P1-1.8, P1-1.5, P3-4.6 and P1-1.7.2; election and disaster figures were cross-checked against primary sources."
+    },
+    {
+      "candidate_number": 10,
+      "headline": "Nepal’s hotel boom: Who is betting billions — and on what?",
+      "section": "Money",
+      "original_url": "https://kathmandupost.com/money/2026/12/31/nepal-s-hotel-boom-who-is-betting-billions-and-on-what",
+      "decision": "selected_direct_analysed",
+      "analysis_file": "02-hotel-investment-and-tourism-capacity.json",
+      "reason": "Substantive tourism infrastructure, investment pipeline, demand-capacity mismatch, hotel occupancy and bank credit exposure. Directly relevant under P1-1.4.1, P1-1.4.2, P3-2.2 and P3-2.3."
+    },
+    {
+      "candidate_number": 11,
+      "headline": "NSC member secretary Mehta on National Games’ lessons",
+      "section": "Sports",
+      "original_url": "https://kathmandupost.com/sports/2026/12/31/nsc-member-secretary-mehta-on-national-games-lessons",
+      "decision": "selected_direct_analysed",
+      "analysis_file": "03-national-games-management-lessons.json",
+      "reason": "A detailed interview on National Games planning, coordination, eligibility, safety, procurement and post-event evaluation. Directly relevant to sports current affairs and public-management functions under P1-1.8 and P4-1.4."
+    },
+    {
+      "candidate_number": 12,
+      "headline": "Provinces in turmoil. Majorities hang in balance, ministerial reshuffles loom",
+      "section": "Politics",
+      "original_url": "https://kathmandupost.com/politics/2026/12/31/provinces-in-turmoil-majorities-hang-in-balance-ministerial-reshuffles-loom",
+      "decision": "selected_direct_analysed",
+      "analysis_file": "04-provincial-governments-and-coalition-instability.json",
+      "reason": "Five province case studies on government formation, confidence votes, coalition arithmetic, cabinet instability and central-party influence. Directly relevant to P1-1.3, P2-1.2, P2-1.5 and P4-5.1. The analysis corrects the Gandaki assembly count and narrows the Political Parties Act claim to its actual whip provisions."
     }
   ]
 }
