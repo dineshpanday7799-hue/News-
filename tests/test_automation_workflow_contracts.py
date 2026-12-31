@@ -24,6 +24,9 @@ class AutomationWorkflowContractTests(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "publish-approved-edition.yml").read_text(encoding="utf-8")
         self.assertIn("ready_for_editorial_authorization", workflow)
         self.assertIn("screening_urls_match_extraction_urls", workflow)
+        self.assertIn("collection_urls_match_extraction_urls", workflow)
+        self.assertIn("link_check_urls_match_extraction_urls", workflow)
+        self.assertIn("links_reachable", workflow)
         self.assertIn("discovered_candidates", workflow)
         self.assertIn("publication-readiness.json", workflow)
 
