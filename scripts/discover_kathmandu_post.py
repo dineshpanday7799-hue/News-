@@ -22,7 +22,6 @@ BASE = "https://kathmandupost.com"
 USER_AGENT = "LoksewaNewspaperDiscovery/1.0 (+https://github.com/dineshpanday7799-hue/News-)"
 TIMEOUT = 20
 MAX_PAGE_BYTES = 8 * 1024 * 1024
-MAX_PAGES_PER_SECTION = 4
 SECTION_PATHS = (
     "national", "national/province-no-2", "national/province-no-5",
     "national/province-no-3", "national/national-security",
@@ -117,24 +116,6 @@ def fetch_page(url: str) -> tuple[str, int]:
     return body.decode("utf-8", errors="replace"), status
 
 
-def fetch_script_asset(url: str) -> str:
-    parsed = urlparse(url)
-    host = (parsed.hostname or "").lower()
-    if host != "kathmandupost.com" and not host.endswith(".kathmandupost.com"):
-        raise ValueError(f"Refusing non-publisher script host: {host}")
-    request = urllib.request.Request(
-        url, headers={"User-Agent": USER_AGENT, "Accept": "application/javascript,text/javascript,*/*"}
-    )
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-        body = response.read(2 * 1024 * 1024 + 1)
-        final_host = (urlparse(response.geturl()).hostname or "").lower()
-    if len(body) > 2 * 1024 * 1024:
-        raise ValueError("Publisher script exceeded 2 MB diagnostic limit")
-    if final_host != "kathmandupost.com" and not final_host.endswith(".kathmandupost.com"):
-        raise ValueError(f"Publisher script redirected outside publisher: {final_host}")
-    return body.decode("utf-8", errors="replace")
-
-
 def section_urls() -> list[tuple[str, str]]:
     return [("homepage", BASE + "/"), ("latest", BASE + "/latest"), ("headlines", BASE + "/headlines"), ("archive", BASE + "/archive")] + [
         (section, f"{BASE}/{section}") for section in SECTION_PATHS
@@ -145,11 +126,9 @@ def discover(today: dt.date) -> dict:
     pages = section_urls()
     page_results = []
     article_by_url: dict[str, dict] = {}
-    queue = [(name, url, 0) for name, url in pages]
     visited: set[str] = set()
 
-    while queue:
-        name, url, depth = queue.pop(0)
+    for name, url in pages:
         url = url.rstrip("/") if urlparse(url).path != "/" else url
         if url in visited:
             continue
