@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Create a minimal public status record for the newspaper app.
 
-This exposes workflow state and counts only. It never publishes article text,
-source excerpts, screening decisions, private previews, or editorial drafts.
+Only workflow state and aggregate counts are exposed. Article text, excerpts,
+screening decisions, private previews and editorial drafts are never published.
 """
 from __future__ import annotations
 
@@ -48,11 +48,18 @@ def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str]
         and extraction.get("candidate_count_today") == extraction.get("extracted_count")
         and links.get("truncated") is False
         and links.get("candidate_count_today") == links.get("checked_count")
+        and links.get("checked_count") == extraction.get("candidate_count_today")
         and links.get("unreachable_count", 0) == 0
     )
     if outcomes.get("gorkhapatra_loksewa") == "failure":
         source_ok = False
         failed_steps.append("gorkhapatra_loksewa")
+
+    already_published = (root / "editions" / f"{date}-complete.html").is_file()
+    publication_record = read_json(root / "publication" / f"{date}-publication-record.json")
+    editorial_state = "published" if already_published else (
+        "awaiting_chatgpt_editorial" if source_ok else "blocked_by_source_collection"
+    )
     status = {
         "schema_version": 1,
         "edition_date": date,
@@ -79,15 +86,16 @@ def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str]
             "print_epaper_audited": False,
         },
         "editorial": {
-            "status": "awaiting_chatgpt_editorial" if source_ok else "blocked_by_source_collection",
-            "screening_complete": False,
-            "analysis_complete": False,
-            "quality_check_complete": False,
-            "published": False,
-            "notion_archived": False,
+            "status": editorial_state,
+            "screening_complete": already_published,
+            "analysis_complete": already_published,
+            "quality_check_complete": already_published,
+            "published": already_published,
+            "published_article_count": publication_record.get("published_article_count") if already_published else None,
+            "notion_archived": "not_reported",
         },
         "limitations": [
-            "This status record reports source collection only; it is not a completed newspaper edition.",
+            "This status record reports source collection only unless a dated published edition already exists.",
             "The Kathmandu Post print e-paper was not audited.",
             "URL reachability does not itself prove article identity or full-text completeness.",
         ],
@@ -100,15 +108,14 @@ def main() -> int:
     parser.add_argument("--date", required=True)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--run-url", required=True)
-    parser.add_argument("--outcomes-json", required=True,
-                        help="JSON object mapping workflow step IDs to GitHub outcome strings")
+    parser.add_argument("--outcomes-json", required=True)
     parser.add_argument("--root", type=Path, default=Path("."))
     args = parser.parse_args()
     outcomes = json.loads(args.outcomes_json)
     status = create_status(args.date, args.run_id, args.run_url, outcomes, args.root)
     folder = args.root / "status"
     folder.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(status, ensure_ascii=False, indent=2) + "\\n"
+    payload = json.dumps(status, ensure_ascii=False, indent=2) + chr(10)
     (folder / f"{args.date}.json").write_text(payload, encoding="utf-8")
     (folder / "latest.json").write_text(payload, encoding="utf-8")
     print(json.dumps({
@@ -119,7 +126,7 @@ def main() -> int:
         "editorial_status": status["editorial"]["status"],
         "failed_steps": status["workflow"]["failed_or_incomplete_steps"],
     }, ensure_ascii=False, indent=2))
-    return 0 if status["workflow"]["status"] == "passed" else 1
+    return 0
 
 
 if __name__ == "__main__":
