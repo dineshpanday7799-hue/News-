@@ -23,6 +23,9 @@ class PublicPipelineStatusContractTests(unittest.TestCase):
         receipt = workflow.index("- name: Record successful Pages deployment in the app status")
         self.assertGreater(receipt, deploy)
         self.assertIn("--record-deployment", workflow)
+        self.assertIn("Refuse stale source approvals", workflow)
+        self.assertIn("newer successful same-day source run", workflow)
+        self.assertIn("Confirm quality artifact belongs to the approved source run", workflow)
         self.assertIn("status/$DATE-deployment.json", workflow)
         self.assertIn("gh workflow run deploy-pages.yml --ref main", workflow)
 
