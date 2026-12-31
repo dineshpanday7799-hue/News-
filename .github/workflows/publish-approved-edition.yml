@@ -46,6 +46,10 @@ jobs:
           for commit in event.get("commits", []):
               changed.update(commit.get("added", []))
               changed.update(commit.get("modified", []))
+          if not changed:
+              candidates = sorted(Path("publication").glob("20??-??-??-approval.json"))
+              if candidates:
+                  changed.add(str(candidates[-1]))
           approvals = sorted(
               p for p in changed
               if re.fullmatch(r"publication/20\d{2}-\d{2}-\d{2}-approval\.json", p)
