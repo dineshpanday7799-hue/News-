@@ -5,6 +5,7 @@
   "source_run_id": "53102253509",
   "publication_authorized": true,
   "editorial_review_status": "automated_quality_gate_passed",
-  "authorization_basis": "all automated source coverage, extraction, screening, article quality, original-link and preview checks passed",
-  "notion_archiving": "post_publication_independent"
+  "authorization_basis": "all automated source coverage, extraction, screening, article quality, original-link and preview checks passed; publication workflow receipt retry",
+  "notion_archiving": "post_publication_independent",
+  "authorization_revision": 2
 }
