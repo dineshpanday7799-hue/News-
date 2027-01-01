@@ -89,7 +89,7 @@ def markdown_to_html(source: str) -> str:
         flush_table()
         if line.startswith("<callout "):
             flush_paragraph(); flush_list()
-            match = re.match(r'<callout\\s+color="(green_bg|blue_bg|purple_bg)">', line)
+            match = re.match(r'<callout\s+color="(green_bg|blue_bg|purple_bg)">', line)
             css_class = f"callout {match.group(1)}" if match else "syllabus-callout"
             out.append(f'<blockquote class="{css_class}">')
             remainder = line.split(">", 1)[1].strip() if ">" in line else ""
