@@ -33,7 +33,7 @@
     {
       "number": 5,
       "title": "Concepts and Important Terms",
-      "content": "**Physical progress** (*the proportion of planned construction work actually completed*).\n**Financial progress** (*the proportion of planned project expenditure recorded as spent; it is not the same as physical completion or value for money*).\n**Detailed Project Report (DPR)** (*the technical and financial plan used to define scope, design, cost and implementation*).\n**Construction package** (*a defined portion of a project procured and managed as a separate contract or work lot*).\n**Substructure** (*the foundation and supporting parts of a bridge below the main deck or superstructure*).\n**Tunnel breakthrough** (*the point when excavation from opposing ends or drives meets and creates a continuous passage*).\n**Land acquisition** (*the legal process of obtaining land required for a public project, subject to applicable law and compensation*).\n**Single-bid tender** (*a procurement process in which only one bid is received; this may require scrutiny but is not automatically proof of corruption*).\n**Critical path** (*the chain of dependent activities that determines the earliest possible project completion date*)."
+      "content": "**Physical progress** *(the proportion of planned construction work actually completed)*.\n**Financial progress** *(the proportion of planned project expenditure recorded as spent; it is not the same as physical completion or value for money)*.\n**Detailed Project Report (DPR)** *(the technical and financial plan used to define scope, design, cost and implementation)*.\n**Construction package** *(a defined portion of a project procured and managed as a separate contract or work lot)*.\n**Substructure** *(the foundation and supporting parts of a bridge below the main deck or superstructure)*.\n**Tunnel breakthrough** *(the point when excavation from opposing ends or drives meets and creates a continuous passage)*.\n**Land acquisition** *(the legal process of obtaining land required for a public project, subject to applicable law and compensation)*.\n**Single-bid tender** *(a procurement process in which only one bid is received; this may require scrutiny but is not automatically proof of corruption)*.\n**Critical path** *(the chain of dependent activities that determines the earliest possible project completion date)*."
     },
     {
       "number": 6,
@@ -109,7 +109,7 @@
     {
       "source": "The Kathmandu Post original article",
       "url": "https://kathmandupost.com/national/2027/01/01/lamsal-threatens-contractors-but-defends-army-over-kathmandu-tarai-expressway-delays",
-      "access_status": "Full extracted article read; original URL, title and 1 January 2027 date match source packet.",
+      "access_status": "Original article URL reachable in the dated source collector's 11/11 link check; Full extracted article read; original URL, title and 1 January 2027 date match source packet.",
       "supports": "Minister and lawmakers' statements, 52% physical and 53% financial progress, project chronology, construction packages, bridge/tunnel and road progress, land-acquisition issues and subcommittee."
     },
     {
