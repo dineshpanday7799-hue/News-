@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "edition_date": "2027-01-01",
-  "source_run_id": "53080122896",
-  "purpose": "Re-run quality gate and regenerate private preview after adding required green, blue and purple syllabus-mapping panels.",
+  "source_run_id": "53102253509",
+  "purpose": "Reconcile the latest complete 13-article Nepal-local source collection, rescreen all candidates, run the full editorial quality gate and publish only if every automated requirement passes.",
   "publication_authorized": false,
-  "review_revision": 6
+  "review_revision": 7
 }
