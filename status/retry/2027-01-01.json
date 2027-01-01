@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "edition_date": "2027-01-01",
+  "source_run_id": "53080122896",
+  "source_run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53080122896",
+  "source_artifact_id": 18378600849,
+  "source_artifact_name": "newspaper-source-register-53080122896",
+  "current_stage": "blocked_source_collection",
+  "completed_stages": [
+    "source_run_located",
+    "source_artifact_downloaded",
+    "collection_report_inspected",
+    "notion_syllabus_index_schema_fetched",
+    "repository_analysis_contract_read",
+    "repository_syllabus_snapshot_read"
+  ],
+  "blocked_stages": [
+    "complete_online_listing_coverage",
+    "article_url_checks",
+    "article_extraction",
+    "candidate_screening",
+    "article_analysis",
+    "quality_review",
+    "preview",
+    "publication",
+    "notion_archive"
+  ],
+  "attempt_counts": {
+    "source_collection_run_attempt": 3,
+    "manual_source_retry": 0,
+    "artifact_download": 1
+  },
+  "coverage": {
+    "pages_attempted": 49,
+    "pages_succeeded": 49,
+    "pages_failed": 0,
+    "unique_same_day_articles_discovered": 9,
+    "unresolved_pagination_pages": [
+      "https://kathmandupost.com/national"
+    ],
+    "online_listing_coverage_complete": false,
+    "articles_extracted": 0
+  },
+  "last_error": "Source workflow concluded failure: The Kathmandu Post website listings stage had one unresolved pagination page (national) and declared online listing coverage incomplete. Article link checking and extraction were skipped.",
+  "publication_authorized": false,
+  "next_action": "Wait for GitHub recovery watchdog to complete any remaining permitted retries; when a successful same-date source run is available, use that newest run and its artifact, then restart screening."
+}
