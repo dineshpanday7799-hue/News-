@@ -4,14 +4,21 @@
   "source_run_id": 53080122896,
   "screened_count": 11,
   "selected_count": 6,
-  "analysed_count": 0,
-  "analysis_pending_count": 6,
+  "analysed_count": 6,
+  "analysis_pending_count": 0,
   "contextual_only_count": 4,
   "rejected_count": 1,
   "blocked_count": 0,
-  "analysis_files": [],
+  "analysis_files": [
+    "article-01-opposition-winter-session.json",
+    "article-05-kirtipur-heritage.json",
+    "article-06-national-para-games.json",
+    "article-08-ddc-alleged-fraud.json",
+    "article-09-china-party-briefing.json",
+    "article-11-kathmandu-tarai-expressway.json"
+  ],
   "published": false,
   "notion_archived": false,
-  "note": "All 11 unique same-day candidates in the complete declared online listing scope were screened. Six direct-syllabus stories are selected pending full source comparison, primary-source verification and 14-section analysis. Four are contextual-only; one is rejected. Collection and extraction are complete; analysis, quality review, preview, publication and Notion archive are not complete. The print e-paper was not audited.",
+  "note": "All 11 unique same-day candidates were screened. Six directly syllabus-relevant articles have complete 14-section analyses and are awaiting automated quality review and human editorial authorization. Four contextual-only; one rejected. The source packet's online listing scope was complete; print e-paper was not audited. No edition is published or archived.",
   "quality_workflow": ".github/workflows/newspaper-editorial-quality.yml"
 }
