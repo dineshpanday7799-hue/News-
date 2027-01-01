@@ -22,7 +22,7 @@ class AutomationWorkflowContractTests(unittest.TestCase):
 
     def test_publication_requires_discovery_and_screening_coverage(self):
         workflow = (ROOT / ".github" / "workflows" / "publish-approved-edition.yml").read_text(encoding="utf-8")
-        self.assertIn("ready_for_editorial_authorization", workflow)
+        self.assertIn("ready_for_automated_publication", workflow)
         self.assertIn("screening_urls_match_extraction_urls", workflow)
         self.assertIn("collection_urls_match_extraction_urls", workflow)
         self.assertIn("link_check_urls_match_extraction_urls", workflow)
