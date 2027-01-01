@@ -20,8 +20,8 @@
   },
   "candidate_count": 11,
   "decision_counts": {
-    "selected_direct_analysed": 0,
-    "selected_direct_pending_analysis": 6,
+    "selected_direct_analysed": 6,
+    "selected_direct_pending_analysis": 0,
     "selected_supplementary_analysed": 0,
     "selected_supplementary_pending_analysis": 0,
     "selected_pending_analysis": 0,
@@ -29,15 +29,16 @@
     "rejected": 1,
     "blocked": 0
   },
-  "note": "All 11 extracted same-day Kathmandu Post candidates were individually screened. Six have defensible direct syllabus connections and are selected pending article-level source/primary-source verification and full 14-section analysis. Four are contextual only; one routine New Year roundup is rejected. No fixed article quota was used. Source collection and extraction succeeded; no article analysis, quality check or publication is claimed.",
+  "note": "All 11 extracted same-day candidates were individually screened. Six directly syllabus-relevant stories have complete 14-section article analyses saved and are awaiting automated quality review and editorial authorization. Four are contextual only; one is rejected. No fixed story quota was used. The declared online listing crawl was complete; print e-paper was not audited.",
   "candidates": [
     {
       "candidate_number": 1,
       "headline": "Opposition to turn up heat on government in winter session",
       "section": "Politics",
       "original_url": "https://kathmandupost.com/politics/2027/01/01/opposition-to-turn-up-heat-on-government-in-winter-session",
-      "decision": "selected_direct_pending_analysis",
-      "reason": "Directly concerns the role of parliamentary opposition, urgent motions, requisitioned sessions, legislative scrutiny and executive accountability. Strong substantive syllabus links include Paper IV, Section D — Parliamentary Process and Federal System, P4-5.6 (Role of parliamentary officials, parliamentary parties and opposition), and constitutional/legislative process topics. Selected for full analysis, subject to primary verification of the constitutional and parliamentary procedure described."
+      "decision": "selected_direct_analysed",
+      "reason": "Directly concerns the role of parliamentary opposition, urgent motions, requisitioned sessions, legislative scrutiny and executive accountability. Strong substantive syllabus links include Paper IV, Section D — Parliamentary Process and Federal System, P4-5.6 (Role of parliamentary officials, parliamentary parties and opposition), and constitutional/legislative process topics. Selected for full analysis, subject to primary verification of the constitutional and parliamentary procedure described. Full extracted article text was read and the complete 14-section analysis was saved in the dated analysis folder; the article is ready for automated quality review, not yet approved for publication.",
+      "analysis_file": "article-01-opposition-winter-session.json"
     },
     {
       "candidate_number": 2,
@@ -68,16 +69,18 @@
       "headline": "Kirtipur’s iconic heritage building faces uncertain future",
       "section": "Art & Culture",
       "original_url": "https://kathmandupost.com/art-culture/2027/01/01/kirtipur-s-iconic-heritage-building-faces-uncertain-future",
-      "decision": "selected_direct_pending_analysis",
-      "reason": "A specific historic Malla-era building is deteriorating, with questions about conservation responsibility, municipal support, heritage grants and local-government action. Directly connects to Paper I, General Awareness, P1-1.5 (Sustainable development, environmental ecology, ecological preservation, biodiversity, climate change, demography, urbanisation, settlement, pollution, conservation of natural resources and national heritage). Selected for source and legal verification plus full analysis."
+      "decision": "selected_direct_analysed",
+      "reason": "A specific historic Malla-era building is deteriorating, with questions about conservation responsibility, municipal support, heritage grants and local-government action. Directly connects to Paper I, General Awareness, P1-1.5 (Sustainable development, environmental ecology, ecological preservation, biodiversity, climate change, demography, urbanisation, settlement, pollution, conservation of natural resources and national heritage). Selected for source and legal verification plus full analysis. Full extracted article text was read and the complete 14-section analysis was saved in the dated analysis folder; the article is ready for automated quality review, not yet approved for publication.",
+      "analysis_file": "article-05-kirtipur-heritage.json"
     },
     {
       "candidate_number": 6,
       "headline": "Budget set, athletes ready, yet National Para Games remain in limbo",
       "section": "Sports",
       "original_url": "https://kathmandupost.com/sports/2027/01/01/budget-set-athletes-ready-yet-national-para-games-remain-in-limbo",
-      "decision": "selected_direct_pending_analysis",
-      "reason": "The stalled first National Para Games raise substantive issues of disability inclusion, equitable access to public sports programmes, intergovernmental coordination, accessible infrastructure and the gap between budget allocation and delivery. Direct syllabus relevance includes Paper III, Section A — Social Issues, P3-1.5 (Social protection, social security and social responsibility), and Paper I current affairs. Selected for verification of official budget/NSC decisions and full analysis."
+      "decision": "selected_direct_analysed",
+      "reason": "The stalled first National Para Games raise substantive issues of disability inclusion, equitable access to public sports programmes, intergovernmental coordination, accessible infrastructure and the gap between budget allocation and delivery. Direct syllabus relevance includes Paper III, Section A — Social Issues, P3-1.5 (Social protection, social security and social responsibility), and Paper I current affairs. Selected for verification of official budget/NSC decisions and full analysis. Full extracted article text was read and the complete 14-section analysis was saved in the dated analysis folder; the article is ready for automated quality review, not yet approved for publication.",
+      "analysis_file": "article-06-national-para-games.json"
     },
     {
       "candidate_number": 7,
@@ -92,16 +95,18 @@
       "headline": "Ex-chief and dozens accused of milking dairy corporation of Rs246 million",
       "section": "National",
       "original_url": "https://kathmandupost.com/national/2027/01/01/ex-chief-and-dozens-accused-of-milking-dairy-corporation-of-rs246-million",
-      "decision": "selected_direct_pending_analysis",
-      "reason": "The reported alleged manipulation of milk-quality records and inflated payments at a state-owned dairy corporation raises public-enterprise governance, corruption, public-fund accountability and audit/control questions. Direct syllabus relevance includes Paper III, Section A — Social Issues, P3-1.8 (Organised crime: cybercrime, trafficking, cartelling/monopoly, terrorism, corruption and money laundering), Paper II, Section C — Public Service and Public Management, P2-3.4 (Utilisation of public funds, ethics and morality), and Paper IV, Section C — Accounting, Reporting and Auditing, P4-4.3 (Irregularities and their settlement). Allegations must remain distinct from proven findings."
+      "decision": "selected_direct_analysed",
+      "reason": "The reported alleged manipulation of milk-quality records and inflated payments at a state-owned dairy corporation raises public-enterprise governance, corruption, public-fund accountability and audit/control questions. Direct syllabus relevance includes Paper III, Section A — Social Issues, P3-1.8 (Organised crime: cybercrime, trafficking, cartelling/monopoly, terrorism, corruption and money laundering), Paper II, Section C — Public Service and Public Management, P2-3.4 (Utilisation of public funds, ethics and morality), and Paper IV, Section C — Accounting, Reporting and Auditing, P4-4.3 (Irregularities and their settlement). Allegations must remain distinct from proven findings. Full extracted article text was read and the complete 14-section analysis was saved in the dated analysis folder; the article is ready for automated quality review, not yet approved for publication.",
+      "analysis_file": "article-08-ddc-alleged-fraud.json"
     },
     {
       "candidate_number": 9,
       "headline": "China to jointly brief Nepali political parties on its key political agenda",
       "section": "National",
       "original_url": "https://kathmandupost.com/national/2027/01/01/china-to-jointly-brief-nepali-political-parties-on-its-key-political-agenda",
-      "decision": "selected_direct_pending_analysis",
-      "reason": "A scheduled Chinese Communist Party delegation briefing to Nepal's parliamentary parties is a concrete Nepal–China political engagement, with implications for party-to-party diplomacy and foreign-policy context. Directly connects to Paper I, International Affairs and International Institutions, P1-1.7.1 (Nepal's relations with SAARC member states and China, USA, UK, Russia, France, Germany, Switzerland and Japan). Selected for analysis that distinguishes the Chinese party's stated purpose from independently established diplomatic facts."
+      "decision": "selected_direct_analysed",
+      "reason": "A scheduled Chinese Communist Party delegation briefing to Nepal's parliamentary parties is a concrete Nepal–China political engagement, with implications for party-to-party diplomacy and foreign-policy context. Directly connects to Paper I, International Affairs and International Institutions, P1-1.7.1 (Nepal's relations with SAARC member states and China, USA, UK, Russia, France, Germany, Switzerland and Japan). Selected for analysis that distinguishes the Chinese party's stated purpose from independently established diplomatic facts. Full extracted article text was read and the complete 14-section analysis was saved in the dated analysis folder; the article is ready for automated quality review, not yet approved for publication.",
+      "analysis_file": "article-09-china-party-briefing.json"
     },
     {
       "candidate_number": 10,
@@ -116,8 +121,9 @@
       "headline": "Lamsal threatens contractors but defends army over Kathmandu-Tarai Expressway delays",
       "section": "National",
       "original_url": "https://kathmandupost.com/national/2027/01/01/lamsal-threatens-contractors-but-defends-army-over-kathmandu-tarai-expressway-delays",
-      "decision": "selected_direct_pending_analysis",
-      "reason": "The report details a major public infrastructure project with prolonged delays, cost/progress accountability, procurement-package issues, land acquisition, inter-agency coordination and parliamentary oversight. Directly connects to Paper III, Section C — Developmental Issues, P3-3.2 (Infrastructure development), Paper II, Section D — Resource Management and Planning, P2-4.2 (Public financial management: planning and budgeting system in Nepal), and Paper IV, Section C — Accounting, Reporting and Auditing, P4-3.6 (Public procurement management and related legal provisions). Selected for primary-source verification of progress figures, contract packages and oversight decisions."
+      "decision": "selected_direct_analysed",
+      "reason": "The report details a major public infrastructure project with prolonged delays, cost/progress accountability, procurement-package issues, land acquisition, inter-agency coordination and parliamentary oversight. Directly connects to Paper III, Section C — Developmental Issues, P3-3.2 (Infrastructure development), Paper II, Section D — Resource Management and Planning, P2-4.2 (Public financial management: planning and budgeting system in Nepal), and Paper IV, Section C — Accounting, Reporting and Auditing, P4-3.6 (Public procurement management and related legal provisions). Selected for primary-source verification of progress figures, contract packages and oversight decisions. Full extracted article text was read and the complete 14-section analysis was saved in the dated analysis folder; the article is ready for automated quality review, not yet approved for publication.",
+      "analysis_file": "article-11-kathmandu-tarai-expressway.json"
     }
   ]
 }
