@@ -4,5 +4,5 @@
   "source_run_id": "53080122896",
   "purpose": "Re-run the non-publishing editorial quality gate after fixing exact dated request selection in the workflow.",
   "publication_authorized": false,
-  "review_revision": 2
+  "review_revision": 3
 }
