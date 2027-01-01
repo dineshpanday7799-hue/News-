@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "edition_date": "2027-01-01",
+  "source_run_id": 53080122896,
+  "screened_count": 11,
+  "selected_count": 6,
+  "analysed_count": 0,
+  "analysis_pending_count": 6,
+  "contextual_only_count": 4,
+  "rejected_count": 1,
+  "blocked_count": 0,
+  "analysis_files": [],
+  "published": false,
+  "notion_archived": false,
+  "note": "All 11 unique same-day candidates in the complete declared online listing scope were screened. Six direct-syllabus stories are selected pending full source comparison, primary-source verification and 14-section analysis. Four are contextual-only; one is rejected. Collection and extraction are complete; analysis, quality review, preview, publication and Notion archive are not complete. The print e-paper was not audited.",
+  "quality_workflow": ".github/workflows/newspaper-editorial-quality.yml"
+}
