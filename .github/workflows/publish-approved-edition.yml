@@ -55,7 +55,7 @@ jobs:
           if not changed:
               inputs = event.get("inputs") or {}
               requested_date = str(inputs.get("edition_date", ""))
-              if re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", requested_date):
+              if re.fullmatch(r"20\d{2}-\d{2}-\d{2}", requested_date):
                   changed.add(f"publication/{requested_date}-approval.json")
           if not changed:
               candidates = sorted(Path("publication").glob("20??-??-??-approval.json"))
