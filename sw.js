@@ -1,4 +1,4 @@
-const CACHE = "loksewa-news-shell-v3";
+const CACHE = "loksewa-news-shell-v4";
 const BASE = "/News-/";
 const SHELL = [BASE, BASE + "index.html", BASE + "manifest.webmanifest", BASE + "icons/loksewa-icon.svg"];
 
@@ -19,7 +19,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).then(response => {
+      fetch(new Request(request, {cache: "no-store"})).then(response => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE).then(cache => cache.put(request, copy));
