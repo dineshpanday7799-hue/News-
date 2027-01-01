@@ -33,7 +33,7 @@ The collection workflow is not an editorial decision-maker. A successful run mea
 - The quality workflow is triggered by a dated quality-request manifest; the publishing workflow is triggered by a separate date-specific approval file. Publishing now deploys GitHub Pages in the same workflow run, rather than relying on a second push-triggered workflow.
 - Until several complete unattended runs succeed, retain the manual packet-to-ChatGPT fallback described above. The public app status is a delivery fallback and does not perform editorial analysis itself.
 - Notion archive updates are performed through the connected Notion integration, not a GitHub-stored Notion API secret.
-- Never say “published” until the GitHub Pages live URL and the matching Notion embed have both been verified.
+- The phone app is the primary publication destination. Mark an edition **Published** once the GitHub Pages deployment, live edition URL, and app calendar entry are verified. Notion is only a secondary study archive: its failure, delay, or unavailable connector must never block or downgrade a successfully published app edition. Report Notion archive status separately as archived, pending, or blocked.
 
 ## Stage labels
 
