@@ -2,7 +2,7 @@
   "schema_version": 1,
   "edition_date": "2027-01-01",
   "source_run_id": "53080122896",
-  "purpose": "Re-run the non-publishing editorial quality gate after fixing exact dated request selection in the workflow.",
+  "purpose": "Re-run non-publishing quality checks after correcting the automated format requirements for inline definitions and URL reachability evidence.",
   "publication_authorized": false,
-  "review_revision": 4
+  "review_revision": 5
 }
