@@ -2,9 +2,9 @@
 """Create a truthful, non-publishing publication-readiness manifest.
 
 This stage never deploys to GitHub Pages or writes to Notion. It records which
-production prerequisites are met and whether explicit editorial authorization
-is still outstanding. A quality-gate pass is not publication authorization;
-approved publishing is handled by the separate controlled GitHub workflow.
+production prerequisites are met and whether every automated publication prerequisite has passed. A fully
+green quality gate plus complete coverage, screening and link verification
+allows the separate publication workflow to publish automatically.
 """
 from __future__ import annotations
 
@@ -156,7 +156,6 @@ def assess(folder: Path, gorkha_path: Path | None = None,
     if len(source_urls) != len(set(source_urls)):
         blockers.append("duplicate_original_article_urls_in_approved_candidate_set")
 
-    blockers.append("human_editorial_approval_not_recorded")
     return {
         "schema_version": 1,
         "stage": "publication_readiness_preflight",
@@ -174,11 +173,11 @@ def assess(folder: Path, gorkha_path: Path | None = None,
         "github_pages_published": False,
         "notion_published": False,
         "decision": (
-            "ready_for_editorial_authorization"
-            if sorted(set(blockers)) == ["human_editorial_approval_not_recorded"]
+            "ready_for_automated_publication"
+            if not blockers
             else "not_ready"
         ),
-        "note": "Automated quality checks do not establish factual accuracy or authorize publication.",
+        "note": "Automated publication requires a fully green article-quality gate, reconciled source coverage, complete candidate screening, verified original links and a rendered preview. Notion archiving is a separate post-publication operation and cannot block Pages publication.",
     }
 
 
