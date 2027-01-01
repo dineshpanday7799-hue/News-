@@ -27,6 +27,10 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
 .month-controls{display:flex;gap:8px}
 .nav-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--forest);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
 .nav-btn:hover{background:var(--mint);border-color:#b9d0bf;transform:translateY(-1px)}
+.refresh-btn{height:42px;padding:0 13px;border:1px solid #cbdccf;border-radius:13px;background:#f5faf6;color:var(--forest);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.refresh-btn:hover{background:var(--mint);border-color:#9fbea7;transform:translateY(-1px)}
+.refresh-btn:focus-visible{outline:3px solid #9ac4a7;outline-offset:3px}
+.refresh-btn:disabled{opacity:.65;cursor:wait;transform:none}
 .nav-btn:focus-visible,.date-link:focus-visible{outline:3px solid #9ac4a7;outline-offset:3px}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;padding-top:18px}
 .weekday{text-align:center;color:#829087;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:7px 0 10px}
@@ -75,6 +79,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
     <div class="calendar-header">
       <h2 class="month-label" id="month-label">December 2026</h2>
       <div class="month-controls">
+        <button class="refresh-btn" id="refresh-app" type="button" aria-label="Refresh newspaper app">↻ Refresh</button>
         <button class="nav-btn" id="previous-month" type="button" aria-label="Previous month">‹</button>
         <button class="nav-btn" id="next-month" type="button" aria-label="Next month">›</button>
       </div>
@@ -139,6 +144,11 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
    grid.appendChild(cell);
   }
  }
+ document.getElementById("refresh-app").addEventListener("click",()=>{
+  const button=document.getElementById("refresh-app");
+  button.disabled=true;button.textContent="↻ Refreshing…";
+  window.location.reload();
+ });
  document.getElementById("previous-month").addEventListener("click",()=>{
   visibleMonth=new Date(Date.UTC(visibleMonth.getUTCFullYear(),visibleMonth.getUTCMonth()-1,1));render();
  });
@@ -226,7 +236,7 @@ if ("serviceWorker" in navigator) {
 </script>
 <!-- pipeline-status-refresh: 2027-01-01-published -->
 <!-- notion-archive-status-refresh: 2027-01-01 -->
-<!-- app-live-refresh: 2027-01-01-2 -->
+<!-- app-live-refresh: 2027-01-01-3; manual refresh control -->
 </body>
 </html>
 <!-- Pages deployment trigger: 2026-12-30 versioned edition published; previous edition preserved. -->
