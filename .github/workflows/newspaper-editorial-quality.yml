@@ -226,6 +226,7 @@ jobs:
       - name: Start independent Pages publication workflow
         env:
           GH_TOKEN: ${{ github.token }}
+          EDITION_DATE: ${{ steps.request.outputs.edition_date }}
         run: |
           set -euo pipefail
           gh workflow run publish-approved-edition.yml --ref main -f edition_date="$EDITION_DATE"
