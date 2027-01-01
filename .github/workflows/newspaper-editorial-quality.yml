@@ -45,8 +45,14 @@ jobs:
           for commit in event.get("commits", []):
               changed.update(commit.get("added", []))
               changed.update(commit.get("modified", []))
+          head = event.get("head_commit") or {}
+          changed.update(head.get("added", []))
+          changed.update(head.get("modified", []))
           if not changed:
-              changed.update(str(p) for p in Path("quality-requests").glob("20??-??-??.json"))
+              inputs = event.get("inputs") or {}
+              requested_date = str(inputs.get("edition_date", ""))
+              if re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", requested_date):
+                  changed.add(f"quality-requests/{requested_date}.json")
           requests = sorted(
               p for p in changed
               if re.fullmatch(r"quality-requests/20\d{2}-\d{2}-\d{2}\.json", p)
