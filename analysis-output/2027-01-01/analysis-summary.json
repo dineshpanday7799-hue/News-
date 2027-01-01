@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
   "edition_date": "2027-01-01",
-  "source_run_id": 53080122896,
-  "screened_count": 11,
-  "selected_count": 6,
-  "analysed_count": 6,
+  "source_run_id": 53102253509,
+  "screened_count": 13,
+  "selected_count": 7,
+  "analysed_count": 7,
   "analysis_pending_count": 0,
-  "contextual_only_count": 4,
+  "contextual_only_count": 5,
   "rejected_count": 1,
   "blocked_count": 0,
   "analysis_files": [
@@ -15,10 +15,11 @@
     "article-06-national-para-games.json",
     "article-08-ddc-alleged-fraud.json",
     "article-09-china-party-briefing.json",
-    "article-11-kathmandu-tarai-expressway.json"
+    "article-11-kathmandu-tarai-expressway.json",
+    "article-13-blackbuck-conservation.json"
   ],
   "published": false,
   "notion_archived": false,
-  "note": "All 11 unique same-day candidates were screened. Six directly syllabus-relevant articles have complete 14-section analyses and are awaiting automated quality review and human editorial authorization. Four contextual-only; one rejected. The source packet's online listing scope was complete; print e-paper was not audited. No edition is published or archived.",
+  "note": "All 13 unique same-day candidates from source collection run 53102253509 were screened. Seven directly syllabus-relevant articles have complete 14-section analyses and await automated quality review. Five contextual-only; one rejected. Online listing scope complete; print e-paper not audited. No edition is published or archived.",
   "quality_workflow": ".github/workflows/newspaper-editorial-quality.yml"
 }
