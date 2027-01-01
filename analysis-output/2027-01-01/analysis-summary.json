@@ -20,6 +20,6 @@
   ],
   "published": true,
   "notion_archived": true,
-  "note": "All 13 unique same-day candidates from source collection run 53102253509 were screened. Seven directly syllabus-relevant articles have complete 14-section analyses and await automated quality review. Five contextual-only; one rejected. Online listing scope complete; print e-paper not audited. No edition is published or archived.",
+  "note": "All 13 unique same-day candidates from source collection run 53102253509 were screened. Seven directly syllabus-relevant articles have complete 14-section analyses; five are contextual-only and one is rejected. Seven analyses passed the automated quality gate; all 13 original URLs were reachable. The seven-article edition is published to GitHub Pages and its HTML is archived in the Notion Newspaper Insight hierarchy. Online listing scope complete; print e-paper not audited.",
   "quality_workflow": ".github/workflows/newspaper-editorial-quality.yml"
 }
