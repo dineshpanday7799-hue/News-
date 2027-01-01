@@ -18,8 +18,8 @@
     "article-11-kathmandu-tarai-expressway.json",
     "article-13-blackbuck-conservation.json"
   ],
-  "published": false,
-  "notion_archived": false,
+  "published": true,
+  "notion_archived": true,
   "note": "All 13 unique same-day candidates from source collection run 53102253509 were screened. Seven directly syllabus-relevant articles have complete 14-section analyses and await automated quality review. Five contextual-only; one rejected. Online listing scope complete; print e-paper not audited. No edition is published or archived.",
   "quality_workflow": ".github/workflows/newspaper-editorial-quality.yml"
 }
