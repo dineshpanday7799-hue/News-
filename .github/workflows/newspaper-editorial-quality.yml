@@ -9,7 +9,7 @@ on:
 
 permissions:
   contents: write
-  actions: read
+  actions: write
 
 concurrency:
   group: newspaper-editorial-quality
@@ -222,3 +222,10 @@ jobs:
           git add "publication/$DATE-approval.json"
           git commit -m "Authorize $DATE publication after automated quality checks"
           git push origin HEAD:main
+
+      - name: Start independent Pages publication workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run publish-approved-edition.yml --ref main -f edition_date="$EDITION_DATE"
