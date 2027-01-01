@@ -37,7 +37,7 @@ class PublicPipelineStatusContractTests(unittest.TestCase):
         self.assertIn('id="pipeline-status"', page)
         self.assertIn("./status/latest.json", page)
         self.assertIn('timeZone:"Asia/Kathmandu"', page)
-        self.assertIn("let visibleMonth=new Date(Number(todayPart", page)
+        self.assertIn("let visibleMonth=new Date(Date.UTC(Number(todayPart", page)
         self.assertIn('if(key===todayKey)cell.classList.add("current")', page)
         self.assertIn("editorial.live_deployment_verified===true", page)
         self.assertIn("Notion archive:", page)
