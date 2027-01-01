@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "edition_date": "2027-01-01",
-  "updated_at_nepal": "2027-01-01T12:58:00+05:45",
+  "updated_at_nepal": "2027-01-01T13:00:00+05:45",
   "workflow": {
     "name": "Newspaper - Daily Source Collection",
     "run_id": "53102253509",
@@ -32,7 +32,7 @@
     "print_epaper_audited": false
   },
   "editorial": {
-    "status": "deployment_verification_pending",
+    "status": "published",
     "screening_complete": true,
     "screened_article_count": 13,
     "analysis_complete": true,
@@ -41,10 +41,10 @@
     "quality_run_id": "53103575385",
     "publication_authorized": true,
     "publication_committed": true,
-    "published": false,
-    "live_deployment_verified": false,
-    "deployment_run_id": null,
-    "deployment_url": null,
+    "published": true,
+    "live_deployment_verified": true,
+    "deployment_run_id": "53103599501",
+    "deployment_url": "https://dineshpanday7799-hue.github.io/News-/editions/2027-01-01-complete.html",
     "published_article_count": 7,
     "notion_archived": "not_reported"
   },
