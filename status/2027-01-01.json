@@ -1,0 +1,63 @@
+{
+  "schema_version": 2,
+  "edition_date": "2027-01-01",
+  "updated_at_nepal": "2027-01-01T08:53:43.028366+05:45",
+  "workflow": {
+    "name": "Newspaper - Daily Source Collection",
+    "run_id": "53080122896",
+    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53080122896",
+    "status": "blocked",
+    "step_outcomes": {
+      "collection": "failure",
+      "link_check": "skipped",
+      "extraction": "skipped",
+      "syllabus_candidates": "skipped",
+      "input_audit": "skipped",
+      "historical_audit": "skipped",
+      "gorkhapatra_loksewa": "skipped"
+    },
+    "failed_or_incomplete_steps": [
+      "collection",
+      "extraction",
+      "historical_audit",
+      "input_audit",
+      "link_check",
+      "syllabus_candidates"
+    ]
+  },
+  "coverage": {
+    "scope": "The Kathmandu Post configured online homepage, latest, archive and primary news-section listing pages",
+    "listing_pages_attempted": 49,
+    "listing_pages_succeeded": 49,
+    "listing_pages_failed": 0,
+    "unique_same_day_articles_discovered": 9,
+    "articles_extracted": 0,
+    "article_urls_checked": 0,
+    "reachable_article_urls": 0,
+    "unreachable_article_urls": 0,
+    "online_listing_scope_complete": false,
+    "print_epaper_audited": false
+  },
+  "editorial": {
+    "status": "blocked_by_source_collection",
+    "screening_complete": false,
+    "screened_article_count": null,
+    "analysis_complete": false,
+    "analysed_article_count": null,
+    "quality_check_complete": false,
+    "quality_run_id": null,
+    "publication_authorized": false,
+    "publication_committed": false,
+    "published": false,
+    "live_deployment_verified": false,
+    "deployment_run_id": null,
+    "deployment_url": null,
+    "published_article_count": null,
+    "notion_archived": "not_reported"
+  },
+  "limitations": [
+    "The Kathmandu Post print e-paper was not audited.",
+    "URL reachability does not itself prove article identity or full-text completeness.",
+    "Notion archiving is shown only after a separate read-back confirmation is recorded."
+  ]
+}
