@@ -64,8 +64,12 @@ jobs:
               p for p in changed
               if re.fullmatch(r"quality-requests/20\d{2}-\d{2}-\d{2}\.json", p)
           )
-          if len(requests) != 1:
-              raise SystemExit(f"Expected exactly one dated quality request; found {requests}")
+          if not requests:
+              raise SystemExit("No dated quality request was identified for this run")
+          # A push payload may expose several changed request files. Process only
+          # the newest Nepal-local edition; never fall back to an arbitrary old request.
+          if len(requests) > 1:
+              requests = [max(requests)]
           path = requests[0]
           request = json.loads(Path(path).read_text(encoding="utf-8"))
           date = request.get("edition_date", "")
