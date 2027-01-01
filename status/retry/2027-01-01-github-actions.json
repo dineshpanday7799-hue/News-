@@ -3,19 +3,25 @@
   "github_workflow": "newspaper-source-collection.yml",
   "run_id": "53080122896",
   "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53080122896",
-  "last_observed_attempt": 1,
+  "last_observed_attempt": 3,
   "retry_history": [
     {
       "requested_after_attempt": 1,
       "requested_at_utc": "2027-01-01T03:12:11.369963+00:00",
       "action": "rerun_failed_jobs",
       "result": "accepted_by_github"
+    },
+    {
+      "requested_after_attempt": 3,
+      "requested_at_utc": "2027-01-01T03:57:57.799402+00:00",
+      "action": "rerun_failed_jobs",
+      "result": "accepted_by_github"
     }
   ],
-  "retry_count": 1,
+  "retry_count": 2,
   "max_retries": 3,
   "github_retry_status": "retry_requested",
-  "updated_at_utc": "2027-01-01T03:12:11.369984+00:00",
+  "updated_at_utc": "2027-01-01T03:57:57.799430+00:00",
   "chatgpt_execution": "separate_chatgpt_automation; github_cannot_restart_a_chatgpt_session",
   "publication_authorized": false
 }
