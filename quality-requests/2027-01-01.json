@@ -2,7 +2,7 @@
   "schema_version": 1,
   "edition_date": "2027-01-01",
   "source_run_id": "53080122896",
-  "purpose": "Re-run non-publishing quality checks after correcting the automated format requirements for inline definitions and URL reachability evidence.",
+  "purpose": "Re-run quality gate and regenerate private preview after adding required green, blue and purple syllabus-mapping panels.",
   "publication_authorized": false,
-  "review_revision": 5
+  "review_revision": 6
 }
