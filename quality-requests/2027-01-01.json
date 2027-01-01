@@ -2,7 +2,7 @@
   "schema_version": 1,
   "edition_date": "2027-01-01",
   "source_run_id": "53102253509",
-  "purpose": "Reconcile all 13 candidates from the latest successful Nepal-local source collection, quality-check seven complete analyses and publish only if every automated requirement passes.",
+  "purpose": "Re-run complete quality and coverage checks after correcting the blackbuck analysis syllabus section; publish only if every automated requirement passes.",
   "publication_authorized": false,
-  "review_revision": 8
+  "review_revision": 9
 }
