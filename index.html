@@ -97,20 +97,20 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
  const todayPart=type=>todayParts.find(part=>part.type===type)?.value||"01";
  const todayKey=todayPart("year")+"-"+todayPart("month")+"-"+todayPart("day");
  let currentStatus=null;
- let visibleMonth=new Date(Number(todayPart("year")),Number(todayPart("month"))-1,1);
+ let visibleMonth=new Date(Date.UTC(Number(todayPart("year")),Number(todayPart("month"))-1,1));
  const grid=document.getElementById("calendar-grid");
  const label=document.getElementById("month-label");
  const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
  function render(){
-  const year=visibleMonth.getFullYear(),month=visibleMonth.getMonth();
-  label.textContent=new Intl.DateTimeFormat("en",{month:"long",year:"numeric"}).format(visibleMonth);
+  const year=visibleMonth.getUTCFullYear(),month=visibleMonth.getUTCMonth();
+  label.textContent=new Intl.DateTimeFormat("en",{month:"long",year:"numeric",timeZone:"UTC"}).format(visibleMonth);
   grid.replaceChildren();
   weekdays.forEach(day=>{
    const el=document.createElement("div");
    el.className="weekday";el.textContent=day;grid.appendChild(el);
   });
-  const offset=new Date(year,month,1).getDay();
-  const total=new Date(year,month+1,0).getDate();
+  const offset=new Date(Date.UTC(year,month,1)).getUTCDay();
+  const total=new Date(Date.UTC(year,month+1,0)).getUTCDate();
   for(let i=0;i<offset;i++){
    const blank=document.createElement("div");
    blank.className="date-cell empty";blank.setAttribute("aria-hidden","true");grid.appendChild(blank);
@@ -139,10 +139,10 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
   }
  }
  document.getElementById("previous-month").addEventListener("click",()=>{
-  visibleMonth=new Date(visibleMonth.getFullYear(),visibleMonth.getMonth()-1,1);render();
+  visibleMonth=new Date(Date.UTC(visibleMonth.getUTCFullYear(),visibleMonth.getUTCMonth()-1,1));render();
  });
  document.getElementById("next-month").addEventListener("click",()=>{
-  visibleMonth=new Date(visibleMonth.getFullYear(),visibleMonth.getMonth()+1,1);render();
+  visibleMonth=new Date(Date.UTC(visibleMonth.getUTCFullYear(),visibleMonth.getUTCMonth()+1,1));render();
  });
  render();
 
@@ -178,7 +178,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
     if(editorial.deployment_url)link.href=editorial.deployment_url;
     panel.dataset.state="ready";
     title.textContent="Today's edition is published";
-    const retryNote=workflow.status==="passed"?"":" The latest source-collection attempt did not pass, but the already-published edition remains live.";\n    message.textContent=(editorial.published_article_count||"The")+" "+(editorial.published_article_count?"articles are live. ":"edition is live. ")+"The calendar below opens the published edition."+retryNote;
+    const retryNote=workflow.status==="passed"?"":" The latest source-collection attempt did not pass, but the already-published edition remains live.";
+    message.textContent=(editorial.published_article_count||"The")+" "+(editorial.published_article_count?"articles are live. ":"edition is live. ")+"The calendar below opens the published edition."+retryNote;
     return;
    }
    if(editorial.publication_committed===true){
