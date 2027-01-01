@@ -7,9 +7,9 @@
     "pages_succeeded": 49,
     "pages_failed": 0,
     "pagination_unresolved_pages": 0,
-    "same_day_unique_articles_discovered": 11,
-    "full_text_extracted": 11,
-    "original_urls_link_checked_reachable": 11,
+    "same_day_unique_articles_discovered": 13,
+    "full_text_extracted": 13,
+    "original_urls_link_checked_reachable": 13,
     "print_epaper_audited": false,
     "excluded_listing_pages": [
       "https://kathmandupost.com/opinion/as-it-is",
@@ -18,18 +18,18 @@
     "excluded_listing_reason": "Dedicated personal-essay and cartoon archives are excluded as separate non-news-format listings; any same-day items appearing in RSS, homepage or other covered listings remain eligible.",
     "scope_note": "Configured online homepage/latest/archive/primary-news-section listings only. Print e-paper was not audited."
   },
-  "candidate_count": 11,
+  "candidate_count": 13,
   "decision_counts": {
-    "selected_direct_analysed": 6,
+    "selected_direct_analysed": 7,
     "selected_direct_pending_analysis": 0,
     "selected_supplementary_analysed": 0,
     "selected_supplementary_pending_analysis": 0,
     "selected_pending_analysis": 0,
-    "contextual_only": 4,
+    "contextual_only": 5,
     "rejected": 1,
     "blocked": 0
   },
-  "note": "All 11 extracted same-day candidates were individually screened. Six directly syllabus-relevant stories have complete 14-section article analyses saved and are awaiting automated quality review and editorial authorization. Four are contextual only; one is rejected. No fixed story quota was used. The declared online listing crawl was complete; print e-paper was not audited.",
+  "note": "All 13 extracted same-day online candidates were individually screened. Seven directly syllabus-relevant stories have complete 14-section analyses saved and await automated quality review. Five are contextual only; one is rejected. No fixed story quota was used. The declared online listing crawl was complete; print e-paper was not audited.",
   "candidates": [
     {
       "candidate_number": 1,
@@ -124,6 +124,23 @@
       "decision": "selected_direct_analysed",
       "reason": "The report details a major public infrastructure project with prolonged delays, cost/progress accountability, procurement-package issues, land acquisition, inter-agency coordination and parliamentary oversight. Directly connects to Paper III, Section C — Developmental Issues, P3-3.2 (Infrastructure development), Paper II, Section D — Resource Management and Planning, P2-4.2 (Public financial management: planning and budgeting system in Nepal), and Paper IV, Section C — Accounting, Reporting and Auditing, P4-3.6 (Public procurement management and related legal provisions). Selected for primary-source verification of progress figures, contract packages and oversight decisions. Full extracted article text was read and the complete 14-section analysis was saved in the dated analysis folder; the article is ready for automated quality review, not yet approved for publication.",
       "analysis_file": "article-11-kathmandu-tarai-expressway.json"
+    },
+    {
+      "candidate_number": 12,
+      "headline": "Bangladesh prime minister’s New Year gift to Shah is a ceramic tea set",
+      "section": "National",
+      "original_url": "https://kathmandupost.com/national/2027/01/01/bangladesh-pm-s-new-year-gift-to-shah-is-a-ceramic-tea-set",
+      "decision": "contextual_only",
+      "reason": "A ceremonial New Year gift and personal greetings to six South Asian heads of government provide limited regional-goodwill context, but no substantive policy decision or material Nepal foreign-policy development. Retained as contextual current affairs; no syllabus mapping is forced."
+    },
+    {
+      "candidate_number": 13,
+      "headline": "Blackbuck numbers fall as conservation area turns into cattle pasture",
+      "section": "National",
+      "original_url": "https://kathmandupost.com/national/2027/01/01/blackbuck-numbers-fall-as-conservation-area-turns-into-cattle-pasture",
+      "decision": "selected_direct_analysed",
+      "reason": "The reported decline in Khairapur directly concerns biodiversity, ecological preservation, habitat protection, encroachment and conservation of natural resources. Direct substantive connection to Paper I P1-1.5.",
+      "analysis_file": "article-13-blackbuck-conservation.json"
     }
   ]
 }
