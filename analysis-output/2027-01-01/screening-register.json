@@ -1,0 +1,123 @@
+{
+  "schema_version": 2,
+  "edition_date": "2027-01-01",
+  "publisher_scope": "The Kathmandu Post daily online edition; Gorkhapatra Loksewa preparation material is a separate Wednesday-only special.",
+  "source_coverage": {
+    "configured_listing_pages": 49,
+    "pages_succeeded": 49,
+    "pages_failed": 0,
+    "pagination_unresolved_pages": 0,
+    "same_day_unique_articles_discovered": 11,
+    "full_text_extracted": 11,
+    "original_urls_link_checked_reachable": 11,
+    "print_epaper_audited": false,
+    "excluded_listing_pages": [
+      "https://kathmandupost.com/opinion/as-it-is",
+      "https://kathmandupost.com/opinion/cartoon"
+    ],
+    "excluded_listing_reason": "Dedicated personal-essay and cartoon archives are excluded as separate non-news-format listings; any same-day items appearing in RSS, homepage or other covered listings remain eligible.",
+    "scope_note": "Configured online homepage/latest/archive/primary-news-section listings only. Print e-paper was not audited."
+  },
+  "candidate_count": 11,
+  "decision_counts": {
+    "selected_direct_analysed": 0,
+    "selected_direct_pending_analysis": 6,
+    "selected_supplementary_analysed": 0,
+    "selected_supplementary_pending_analysis": 0,
+    "selected_pending_analysis": 0,
+    "contextual_only": 4,
+    "rejected": 1,
+    "blocked": 0
+  },
+  "note": "All 11 extracted same-day Kathmandu Post candidates were individually screened. Six have defensible direct syllabus connections and are selected pending article-level source/primary-source verification and full 14-section analysis. Four are contextual only; one routine New Year roundup is rejected. No fixed article quota was used. Source collection and extraction succeeded; no article analysis, quality check or publication is claimed.",
+  "candidates": [
+    {
+      "candidate_number": 1,
+      "headline": "Opposition to turn up heat on government in winter session",
+      "section": "Politics",
+      "original_url": "https://kathmandupost.com/politics/2027/01/01/opposition-to-turn-up-heat-on-government-in-winter-session",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "Directly concerns the role of parliamentary opposition, urgent motions, requisitioned sessions, legislative scrutiny and executive accountability. Strong substantive syllabus links include Paper IV, Section D — Parliamentary Process and Federal System, P4-5.6 (Role of parliamentary officials, parliamentary parties and opposition), and constitutional/legislative process topics. Selected for full analysis, subject to primary verification of the constitutional and parliamentary procedure described."
+    },
+    {
+      "candidate_number": 2,
+      "headline": "World welcomes 2027 with fireworks and hopes for peace",
+      "section": "World",
+      "original_url": "https://kathmandupost.com/world/2027/01/01/world-welcomes-2027-with-fireworks-and-hopes-for-peace",
+      "decision": "rejected",
+      "reason": "A broad celebratory New Year roundup rather than a discrete major international development with sufficient analytical substance or a defensible specific syllabus connection. Generic current-affairs relevance alone does not justify a full Loksewa article."
+    },
+    {
+      "candidate_number": 3,
+      "headline": "Xtreme NFL to kick off in Dharan, with hosts facing Lalitpur",
+      "section": "Football",
+      "original_url": "https://kathmandupost.com/football/2027/01/01/xtreme-nfl-to-kick-off-in-dharan-with-hosts-facing-lalitpur",
+      "decision": "contextual_only",
+      "reason": "A tournament preview with dates, venues and participating teams. It is sports current-affairs context, but the extracted report does not establish a wider governance, policy, economic or institutional issue warranting a full analysis. Not selected merely because the syllabus mentions sports developments."
+    },
+    {
+      "candidate_number": 4,
+      "headline": "China’s Xi calls for peaceful Taiwan ties as Trump remarks stir concern",
+      "section": "World",
+      "original_url": "https://kathmandupost.com/world/2027/01/01/china-s-xi-calls-for-peaceful-taiwan-ties-as-trump-remarks-stir-concern",
+      "decision": "contextual_only",
+      "reason": "Geopolitically relevant international context, but the report focuses on China–Taiwan relations and US statements without a sufficiently direct Nepal foreign-relations dimension. It should not be mapped to Nepal's relations with China merely because China is mentioned."
+    },
+    {
+      "candidate_number": 5,
+      "headline": "Kirtipur’s iconic heritage building faces uncertain future",
+      "section": "Art & Culture",
+      "original_url": "https://kathmandupost.com/art-culture/2027/01/01/kirtipur-s-iconic-heritage-building-faces-uncertain-future",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "A specific historic Malla-era building is deteriorating, with questions about conservation responsibility, municipal support, heritage grants and local-government action. Directly connects to Paper I, General Awareness, P1-1.5 (Sustainable development, environmental ecology, ecological preservation, biodiversity, climate change, demography, urbanisation, settlement, pollution, conservation of natural resources and national heritage). Selected for source and legal verification plus full analysis."
+    },
+    {
+      "candidate_number": 6,
+      "headline": "Budget set, athletes ready, yet National Para Games remain in limbo",
+      "section": "Sports",
+      "original_url": "https://kathmandupost.com/sports/2027/01/01/budget-set-athletes-ready-yet-national-para-games-remain-in-limbo",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "The stalled first National Para Games raise substantive issues of disability inclusion, equitable access to public sports programmes, intergovernmental coordination, accessible infrastructure and the gap between budget allocation and delivery. Direct syllabus relevance includes Paper III, Section A — Social Issues, P3-1.5 (Social protection, social security and social responsibility), and Paper I current affairs. Selected for verification of official budget/NSC decisions and full analysis."
+    },
+    {
+      "candidate_number": 7,
+      "headline": "Three-day Jay Trophy is a win for Nepali cricket, players say",
+      "section": "Cricket",
+      "original_url": "https://kathmandupost.com/cricket/2027/01/01/three-day-jay-trophy-is-a-win-for-nepali-cricket-players-say",
+      "decision": "contextual_only",
+      "reason": "Reports a format change and players' views on cricket development. This is useful sports background, but the packet does not establish a wider public-policy or institutional issue of sufficient importance for a full edition analysis. Generic sports-current-affairs relevance is not enough on its own."
+    },
+    {
+      "candidate_number": 8,
+      "headline": "Ex-chief and dozens accused of milking dairy corporation of Rs246 million",
+      "section": "National",
+      "original_url": "https://kathmandupost.com/national/2027/01/01/ex-chief-and-dozens-accused-of-milking-dairy-corporation-of-rs246-million",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "The reported alleged manipulation of milk-quality records and inflated payments at a state-owned dairy corporation raises public-enterprise governance, corruption, public-fund accountability and audit/control questions. Direct syllabus relevance includes Paper III, Section A — Social Issues, P3-1.8 (Organised crime: cybercrime, trafficking, cartelling/monopoly, terrorism, corruption and money laundering), Paper II, Section C — Public Service and Public Management, P2-3.4 (Utilisation of public funds, ethics and morality), and Paper IV, Section C — Accounting, Reporting and Auditing, P4-4.3 (Irregularities and their settlement). Allegations must remain distinct from proven findings."
+    },
+    {
+      "candidate_number": 9,
+      "headline": "China to jointly brief Nepali political parties on its key political agenda",
+      "section": "National",
+      "original_url": "https://kathmandupost.com/national/2027/01/01/china-to-jointly-brief-nepali-political-parties-on-its-key-political-agenda",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "A scheduled Chinese Communist Party delegation briefing to Nepal's parliamentary parties is a concrete Nepal–China political engagement, with implications for party-to-party diplomacy and foreign-policy context. Directly connects to Paper I, International Affairs and International Institutions, P1-1.7.1 (Nepal's relations with SAARC member states and China, USA, UK, Russia, France, Germany, Switzerland and Japan). Selected for analysis that distinguishes the Chinese party's stated purpose from independently established diplomatic facts."
+    },
+    {
+      "candidate_number": 10,
+      "headline": "Are newsrooms reporting the news or just reposting it?",
+      "section": "National",
+      "original_url": "https://kathmandupost.com/national/2027/01/01/are-newsrooms-reporting-the-news-or-just-reposting-it",
+      "decision": "contextual_only",
+      "reason": "A media-practice commentary on dependence on ready-made stories and weak verification. It is useful background for media literacy and information quality, but the original syllabus's right-to-information and transparency topic concerns public information rights and institutional disclosure; the article does not establish a sufficiently direct connection to that topic."
+    },
+    {
+      "candidate_number": 11,
+      "headline": "Lamsal threatens contractors but defends army over Kathmandu-Tarai Expressway delays",
+      "section": "National",
+      "original_url": "https://kathmandupost.com/national/2027/01/01/lamsal-threatens-contractors-but-defends-army-over-kathmandu-tarai-expressway-delays",
+      "decision": "selected_direct_pending_analysis",
+      "reason": "The report details a major public infrastructure project with prolonged delays, cost/progress accountability, procurement-package issues, land acquisition, inter-agency coordination and parliamentary oversight. Directly connects to Paper III, Section C — Developmental Issues, P3-3.2 (Infrastructure development), Paper II, Section D — Resource Management and Planning, P2-4.2 (Public financial management: planning and budgeting system in Nepal), and Paper IV, Section C — Accounting, Reporting and Auditing, P4-3.6 (Public procurement management and related legal provisions). Selected for primary-source verification of progress figures, contract packages and oversight decisions."
+    }
+  ]
+}
