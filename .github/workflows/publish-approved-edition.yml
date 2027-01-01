@@ -237,8 +237,12 @@ jobs:
           if [ -f "$SPECIAL_FILE" ]; then
             git add "$SPECIAL_FILE"
           fi
-          git commit -m "Publish ${{ steps.approval.outputs.edition_date }} Loksewa newspaper edition"
-          git push origin HEAD:main
+          if git diff --cached --quiet; then
+            echo "The dated edition and calendar are already committed; continuing with deployment."
+          else
+            git commit -m "Publish ${{ steps.approval.outputs.edition_date }} Loksewa newspaper edition"
+            git push origin HEAD:main
+          fi
 
       # A push made with GITHUB_TOKEN does not trigger another workflow.
       # Deploy Pages in this same approved-publication run so the app's
