@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "edition_date": "2027-01-01",
-  "updated_at_nepal": "2027-01-01T09:43:59.667058+05:45",
+  "updated_at_nepal": "2027-01-01T12:29:20.815821+05:45",
   "workflow": {
     "name": "Newspaper - Daily Source Collection",
-    "run_id": "53080122896",
-    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53080122896",
+    "run_id": "53102253509",
+    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53102253509",
     "status": "passed",
     "step_outcomes": {
       "collection": "success",
@@ -23,10 +23,10 @@
     "listing_pages_attempted": 49,
     "listing_pages_succeeded": 49,
     "listing_pages_failed": 0,
-    "unique_same_day_articles_discovered": 11,
-    "articles_extracted": 11,
-    "article_urls_checked": 11,
-    "reachable_article_urls": 11,
+    "unique_same_day_articles_discovered": 13,
+    "articles_extracted": 13,
+    "article_urls_checked": 13,
+    "reachable_article_urls": 13,
     "unreachable_article_urls": 0,
     "online_listing_scope_complete": true,
     "print_epaper_audited": false
