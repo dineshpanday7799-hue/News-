@@ -2,7 +2,7 @@
   "schema_version": 1,
   "edition_date": "2027-01-01",
   "source_run_id": "53102253509",
-  "purpose": "Re-run complete quality and coverage checks after correcting the blackbuck analysis syllabus section; publish only if every automated requirement passes.",
+  "purpose": "Final rerun after fixing publication-workflow dispatch input; revalidate all 13 candidates and publish only after every gate succeeds.",
   "publication_authorized": false,
-  "review_revision": 9
+  "review_revision": 10
 }
