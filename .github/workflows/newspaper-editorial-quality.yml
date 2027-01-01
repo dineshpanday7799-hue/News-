@@ -51,8 +51,15 @@ jobs:
           if not changed:
               inputs = event.get("inputs") or {}
               requested_date = str(inputs.get("edition_date", ""))
-              if re.fullmatch(r"20\\d{2}-\\d{2}-\\d{2}", requested_date):
+              if re.fullmatch(r"20\d{2}-\d{2}-\d{2}", requested_date):
                   changed.add(f"quality-requests/{requested_date}.json")
+          if not changed:
+              import subprocess
+              latest_request_files = subprocess.check_output(
+                  ["git", "log", "-1", "--pretty=format:", "--name-only", "--", "quality-requests/"],
+                  text=True
+              ).splitlines()
+              changed.update(p.strip() for p in latest_request_files if p.strip())
           requests = sorted(
               p for p in changed
               if re.fullmatch(r"quality-requests/20\d{2}-\d{2}-\d{2}\.json", p)
