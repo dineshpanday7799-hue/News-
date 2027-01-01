@@ -1,4 +1,4 @@
-const CACHE = "loksewa-news-shell-v2";
+const CACHE = "loksewa-news-shell-v3";
 const BASE = "/News-/";
 const SHELL = [BASE, BASE + "index.html", BASE + "manifest.webmanifest", BASE + "icons/loksewa-icon.svg"];
 
