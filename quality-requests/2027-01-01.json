@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "edition_date": "2027-01-01",
+  "source_run_id": "53080122896",
+  "purpose": "Run non-publishing editorial quality checks for the six completed 14-section article analyses and render the private dated preview. This request does not authorize publication.",
+  "publication_authorized": false,
+  "review_revision": 1
+}
