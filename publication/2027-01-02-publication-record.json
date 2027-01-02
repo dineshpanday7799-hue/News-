@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "edition_date": "2027-01-02",
+  "published_article_count": 11,
+  "main_page": "editions/2027-01-02-complete.html",
+  "gorkhapatra_special": null,
+  "calendar_updated": true,
+  "previous_edition_preserved": false,
+  "publication_mode": "versioned_static_site_deployment",
+  "note": "Previous editions are preserved. A Gorkhapatra special is included only when a verified Wednesday Loksewa special preview is supplied."
+}

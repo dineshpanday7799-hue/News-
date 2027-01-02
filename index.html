@@ -97,7 +97,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
   "2026-12-29":"./archive/2026-12-29.html",
   "2026-12-30":"./editions/2026-12-30-complete.html",
   "2026-12-31":"./editions/2026-12-31-complete.html",
-  "2027-01-01":"./editions/2027-01-01-complete.html"
+  "2027-01-01":"./editions/2027-01-01-complete.html",
+  "2027-01-02":"./editions/2027-01-02-complete.html"
 };
  const todayParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kathmandu",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
  const todayPart=type=>todayParts.find(part=>part.type===type)?.value||"01";
