@@ -128,6 +128,7 @@ def discover(today: dt.date) -> dict:
     article_by_url: dict[str, dict] = {}
     visited: set[str] = set()
     # Kathmandu Post exposes Load More as /section/2, /section/3, etc.
+    # Page batches are not chronologically monotonic; crawl until Load More disappears.
     max_listing_pages = 25
 
     for name, base_url in pages:
