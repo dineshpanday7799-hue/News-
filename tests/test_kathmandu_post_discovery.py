@@ -1,5 +1,6 @@
 import datetime as dt
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 import sys
@@ -32,7 +33,13 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
         calls = []
         def fetch(url):
             calls.append(url)
-            return (first if url.endswith("/national") else second), 200
+            if url.endswith("/national"):
+                return first, 200
+            if url.endswith("/national/2"):
+                return second, 200
+            if url.endswith("/national/3") or url.rstrip("/").rsplit("/", 1)[-1].isdigit():
+                raise urllib.error.HTTPError(url, 404, "not found", None, None)
+            return second, 200
         with patch.object(discovery, "fetch_page", side_effect=fetch):
             report = discovery.discover(today)
         self.assertEqual(report["status"], "ok")
@@ -45,7 +52,13 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
         first = '<a href="/national/2026/12/30/old">Old</a><a href="/national/2026/12/31/new">New</a><span class="load-more-btn">Load More</span>'
         second = '<a href="/national/2026/12/31/late">Late</a>'
         def fetch(url):
-            return (first if url.endswith("/national") else second), 200
+            if url.endswith("/national"):
+                return first, 200
+            if url.endswith("/national/2"):
+                return second, 200
+            if url.rstrip("/").rsplit("/", 1)[-1].isdigit():
+                raise urllib.error.HTTPError(url, 404, "not found", None, None)
+            return second, 200
         with patch.object(discovery, "fetch_page", side_effect=fetch):
             report = discovery.discover(today)
         self.assertEqual(report["status"], "ok")
@@ -57,6 +70,8 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
         def fetch(url):
             if url.endswith("/national/2"):
                 raise OSError("simulated page two failure")
+            if url.rstrip("/").rsplit("/", 1)[-1].isdigit():
+                raise urllib.error.HTTPError(url, 404, "not found", None, None)
             return first, 200
         with patch.object(discovery, "fetch_page", side_effect=fetch):
             report = discovery.discover(today)
@@ -67,7 +82,11 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
     def test_discovery_deduplicates_same_story_across_sections(self):
         today = dt.date(2026, 12, 31)
         page = '<a href="/national/2026/12/31/example-story">Example story</a>'
-        with patch.object(discovery, "fetch_page", return_value=(page, 200)):
+        def fetch(url):
+            if url.rstrip("/").rsplit("/", 1)[-1].isdigit():
+                raise urllib.error.HTTPError(url, 404, "not found", None, None)
+            return page, 200
+        with patch.object(discovery, "fetch_page", side_effect=fetch):
             report = discovery.discover(today)
         self.assertEqual(report["status"], "ok")
         self.assertEqual(report["item_count"], 1)
@@ -76,12 +95,44 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
         self.assertTrue(report["coverage"]["coverage_complete_for_declared_online_listing_scope"])
         self.assertFalse(report["coverage"]["print_epaper_audited"])
 
+
+    def test_missing_load_more_control_is_not_assumed_to_mean_end_of_pagination(self):
+        today = dt.date(2026, 12, 31)
+        page = '<a href="/national/2026/12/31/example">Example</a>'
+        def fetch(url):
+            if url.endswith("/national"):
+                return page, 200
+            if url.endswith("/national/2"):
+                return page, 200
+            if url.rstrip("/").rsplit("/", 1)[-1].isdigit():
+                raise urllib.error.HTTPError(url, 404, "not found", None, None)
+            return page, 200
+        with patch.object(discovery, "fetch_page", side_effect=fetch):
+            report = discovery.discover(today)
+        self.assertEqual(report["status"], "error")
+        self.assertFalse(report["coverage"]["coverage_complete_for_declared_online_listing_scope"])
+        self.assertTrue(any(url.endswith("/national") for url in report["coverage"]["pagination_unresolved_pages"]))
+
+    def test_explicit_next_page_404_confirms_single_page_listing(self):
+        today = dt.date(2026, 12, 31)
+        page = '<a href="/national/2026/12/31/example">Example</a>'
+        def fetch(url):
+            if url.rstrip("/").rsplit("/", 1)[-1].isdigit():
+                raise urllib.error.HTTPError(url, 404, "not found", None, None)
+            return page, 200
+        with patch.object(discovery, "fetch_page", side_effect=fetch):
+            report = discovery.discover(today)
+        self.assertEqual(report["status"], "ok")
+        self.assertGreater(report["coverage"]["pagination_resolved_by_explicit_404"], 0)
+
     def test_failed_required_listing_page_prevents_complete_status(self):
         today = dt.date(2026, 12, 31)
         page = '<a href="/national/2026/12/31/example-story">Example story</a>'
         def fetch(url):
             if url.endswith("/politics"):
                 raise OSError("simulated listing failure")
+            if url.rstrip("/").rsplit("/", 1)[-1].isdigit():
+                raise urllib.error.HTTPError(url, 404, "not found", None, None)
             return page, 200
         with patch.object(discovery, "fetch_page", side_effect=fetch):
             report = discovery.discover(today)
