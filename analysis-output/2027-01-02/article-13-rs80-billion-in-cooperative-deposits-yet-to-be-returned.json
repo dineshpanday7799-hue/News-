@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "status": "ready_for_quality_review",
+  "article": {
+    "headline": "Rs80 billion in cooperative deposits yet to be returned",
+    "publisher": "The Kathmandu Post",
+    "publication_date": "2027-01-02",
+    "original_url": "https://kathmandupost.com/national/2027/01/02/rs80-billion-in-cooperative-deposits-yet-to-be-returned",
+    "source_identity_verified": true,
+    "full_text_accessed": true
+  },
+  "sections": [
+    {
+      "number": 1,
+      "title": "News in focus",
+      "content": "The Kathmandu Post reported on 2 January 2027: “Rs80 billion in cooperative deposits yet to be returned”. The report is based on the full extracted article text and the publisher-host/title identity check recorded in the source packet."
+    },
+    {
+      "number": 2,
+      "title": "Why is it in the news?",
+      "content": "The article reports that 108,147 depositors have filed claims totalling Rs80.18 billion against 35 officially declared problematic cooperatives, while repayments remain small and a government revolving fund is underused because of fiscal-year reimbursement restrictions."
+    },
+    {
+      "number": 3,
+      "title": "Key Developments",
+      "content": "The report begins with depositors who cannot recover savings placed in credit cooperatives. It says the Problematic Cooperatives Management Committee returned Rs161.55 million to 10,204 depositors during the nine months after the formation of the current government. The federal committee accounted for Rs91 million, Bagmati Province Rs49.8 million, Koshi Province Rs15 million and Madhyapur Thimi Municipality Rs5.6 million. The committee also counted Rs279.8 million in loans adjusted against depositors’ liabilities, producing a claimed total settlement of Rs441.3 million. Depositor representatives dispute treating loan adjustments as cash repayment because depositors may not receive money in their bank accounts.\n\nThe scale is substantial. The article says 35 cooperatives have been formally declared problematic: 27 by the federal government, five by Bagmati Province, two by Koshi Province and one by Madhyapur Thimi Municipality. The federal committee reports 108,147 claims worth Rs80.18 billion. Federal-level claims alone are Rs56.54 billion, against which the federal committee returned Rs91 million in nine months—approximately 0.16 percent of those liabilities, according to the article. The depositor campaign separately estimates that more than 1.4 million people have savings trapped in 646 cooperatives, totalling nearly Rs275 billion. Those wider figures are campaign estimates, not the official committee’s confirmed claims.\n\nThe committee’s former chair Dilli Raj Acharya says around 5,200 depositors received full savings and another 3,300 partial repayments after 22 April. The government initially prioritised deposits of Rs10,000 or less; about 4,500 people in that category reportedly received full repayment. Following an October 8 decision, repayment was extended to deposits between Rs10,000 and Rs300,000 in 12 cooperatives. The article gives examples of payments made between 14 and 24 December to depositors of Agriculture Development Multipurpose, Kantipur Multipurpose and Laligurans Multipurpose cooperatives.\n\nThe committee says it has recovered about Rs420 million from borrowers and that it plans to settle six of the 27 federally declared cooperatives by mid-July 2027, with three expected by mid-April. It also says direct bank transfers through Corporate Pay/Connect IPS replaced cheque payments from 18 October, creating some transition delays. A shortage of trained staff is another constraint: the committee requested 20 additional skilled employees.\n\nA major bottleneck is the revolving relief fund. The article says the fund received Rs250 million in fiscal year 2025–26 and Rs830 million in the current fiscal year. Officials are reluctant to spend it because rules require reimbursement by the end of each fiscal year; failure could lead to expenditure being treated as arrears and expose officials to possible action by the Commission for the Investigation of Abuse of Authority. The committee has asked the government to amend the working procedure. The article therefore describes not only a repayment shortfall but also fragmented jurisdiction, recovery difficulties, staffing constraints and rules that may discourage lawful use of available funds."
+    },
+    {
+      "number": 4,
+      "title": "Background and Context",
+      "content": "Cooperatives are member-based institutions intended to pool savings and provide services or credit to members. Their credibility depends on sound governance, transparent accounts, prudent lending, supervision and effective resolution when institutions fail. Nepal’s federal structure distributes regulatory responsibility across levels according to the cooperative’s jurisdiction. This can allow localised oversight but also creates coordination challenges when depositors, borrowers and assets cross administrative boundaries."
+    },
+    {
+      "number": 5,
+      "title": "Concepts and Important Terms",
+      "content": "**Problematic cooperative** *(a cooperative formally identified by the responsible authority as unable to meet its obligations or requiring special intervention)*.\n**Depositor claim** *(a request by a saver to recover money owed by a financial institution)*.\n**Loan adjustment** *(offsetting a borrower’s outstanding loan against a deposit or other amount rather than paying cash)*.\n**Revolving fund** *(a pool of money intended to be reused as repayments replenish it)*.\n**Fiscal-year reimbursement restriction** *(a rule requiring fund expenditure to be replenished or settled within the same government financial year)*.\n**Jurisdiction** *(the legal authority of a government level or institution to regulate or act in a particular matter)*."
+    },
+    {
+      "number": 6,
+      "title": "Constitutional, Legal and Institutional Framework",
+      "content": "The article refers to the Working Procedure for Operating the Revolving Relief Fund and the Commission for the Investigation of Abuse of Authority. It does not reproduce the working procedure, the cooperative legislation or the relevant financial rules. It is therefore not possible to verify the exact legal basis of the reimbursement restriction or the conditions under which an official could face liability. The report identifies federal, provincial and local governments as sharing regulatory responsibility according to cooperative jurisdiction. Exact statutory divisions, amendment status and the committee’s powers require the current primary texts of the Cooperative Act, applicable provincial/local laws and the fund procedure. Do not infer wrongdoing by officials or operators from the repayment figures alone."
+    },
+    {
+      "number": 7,
+      "title": "Evidence, Data and Verification",
+      "content": "| Figure or claim | Source | Verification status |\n|---|---|---|\n| Rs161.55m returned to 10,204 depositors in nine months | Problematic Cooperatives Management Committee, as quoted | Official committee figure reported; underlying ledger not supplied |\n| Rs279.8m loan adjustments; total Rs441.3m settled | Committee | Committee accounting; depositor representatives dispute counting adjustments as repayments |\n| 108,147 claims worth Rs80.18bn across 35 declared cooperatives | Federal committee | Official committee data as reported; register not supplied |\n| Rs56.54bn federal claims; Rs91m repaid (about 0.16%) | Federal committee/article calculation | Reported and arithmetically consistent to approximate scale |\n| 646 cooperatives, 1.4m people, nearly Rs275bn | Depositor campaign | Campaign estimate; not an official verified total |\n| Rs830m in current-year revolving fund | Committee officials | Reported fund balance; budget and bank records not supplied |\n| 5,200 full and 3,300 partial repayments since 22 April | Former committee chair | Attributed; repayment register not supplied |"
+    },
+    {
+      "number": 8,
+      "title": "Critical Analysis",
+      "content": "The gap between reported claims and cash returned indicates a severe depositor-protection problem. The dispute over loan adjustments shows why performance reporting must distinguish cash repayment from accounting settlement. The unused revolving fund suggests a mismatch between fiscal controls and the operational need to resolve failed cooperatives. However, the article also reports recoveries, prioritisation of small depositors and planned settlements; the situation is not accurately described as no action at all. The key challenge is to accelerate recovery without weakening financial accountability or exposing public funds to arbitrary disbursement."
+    },
+    {
+      "number": 9,
+      "title": "Public-administration Implications",
+      "content": "The case requires coordination among federal, provincial and local regulators, the problematic-cooperative committee, financial institutions, borrowers and law-enforcement bodies where evidence supports action. Public financial management rules should protect officials who act lawfully and transparently while retaining audit trails. Data systems should track each claim, verification status, repayment, loan adjustment, recovery from borrowers and remaining balance. Staffing and case-management capacity are also central to performance."
+    },
+    {
+      "number": 10,
+      "title": "Way Forward",
+      "content": "Publish a reconciled depositor-wise claims and repayment dashboard; report cash paid separately from loan adjustments; prioritise vulnerable and small depositors using transparent criteria; review the revolving-fund procedure with the auditor and anti-corruption authorities to remove avoidable disincentives while preserving safeguards; strengthen borrower-asset recovery; recruit trained staff; and coordinate jurisdictional records across all three government levels."
+    },
+    {
+      "number": 11,
+      "title": "Loksewa Syllabus Connections",
+      "content": "**Paper II — Section A — State and Governance — P2-1.7 — Multi-level governance and Nepal: informal governance, civil society governance, local governance, cooperative governance, corporate governance and the United Nations Organization.**\nWhy relevant: the report is directly about cooperative governance, regulation and resolution across federal, provincial and local authorities. It also illustrates the accountability and coordination problems that arise when responsibilities are distributed across government levels."
+    },
+    {
+      "number": 12,
+      "title": "Examination Perspective and Quick Revision",
+      "content": "Possible angle: “Analyse the governance challenges in Nepal’s cooperative sector and suggest measures to protect depositors.” Structure: (a) cooperative principles and depositor trust; (b) scale of claims; (c) multi-level regulatory responsibility; (d) repayment and recovery mechanisms; (e) fund and staffing bottlenecks; (f) transparency and accountability reforms."
+    },
+    {
+      "number": 13,
+      "title": "What to Remember",
+      "content": "The committee reports Rs80.18bn in claims from 108,147 depositors in 35 formally problematic cooperatives. The wider Rs275bn/646-cooperative estimate comes from a depositor campaign. Cash repayments and loan adjustments are disputed as different categories. The Rs830m revolving fund is reported as underused because of reimbursement restrictions."
+    },
+    {
+      "number": 14,
+      "title": "Sources and Verification Log",
+      "content": "Original article: https://kathmandupost.com/national/2027/01/02/rs80-billion-in-cooperative-deposits-yet-to-be-returned. Source register records title/host identity match, full text extraction and URL reachability. Committee figures and campaign estimates are attributed separately. The Cooperative Act, provincial/local laws and revolving-fund working procedure were not supplied; exact legal provisions and amendment status remain unverified."
+    }
+  ],
+  "direct_syllabus_connections": [
+    {
+      "code": "P2-1.7",
+      "official_title": "Multi-level governance and Nepal: informal governance, civil society governance, local governance, cooperative governance, corporate governance and the United Nations Organization",
+      "paper": "Paper II",
+      "section": "Section A — State and Governance",
+      "why_relevant": "The article directly concerns local or cooperative governance and the coordination of government levels."
+    }
+  ],
+  "supplementary_context": [],
+  "verification_log": [
+    {
+      "source": "The Kathmandu Post original article",
+      "url": "https://kathmandupost.com/national/2027/01/02/rs80-billion-in-cooperative-deposits-yet-to-be-returned",
+      "access_status": "reachable; publisher host and article title matched; full article text extracted in the 2 January 2027 source packet",
+      "supports": "Headline, publication date, reported facts, figures, attributed statements and article-specific context. The extraction remains a text-parser output and is not an independent fact-check."
+    }
+  ],
+  "blockers": []
+}
