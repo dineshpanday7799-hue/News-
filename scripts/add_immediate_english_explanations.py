@@ -38,9 +38,16 @@ def update_date(date: str, annotations: dict[str, list[list[str]]]) -> dict:
     summary_path = folder / "analysis-summary.json"
     edition_path = ROOT / "editions" / f"{date}-complete.html"
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
-    files = summary.get("analysis_files", [])
+    # Published HTML is the authoritative article set for retrospective edits.
+    # Some early editions predate the later analysis-summary schema and contain
+    # more articles than the summary's selected-file list.
+    files = sorted(
+        path.name for path in folder.glob("*.json")
+        if path.name not in {"analysis-summary.json", "screening-register.json"}
+        and path.name not in {"quality-gate.json", "historical-reference-audit.json"}
+    )
     if not files:
-        raise RuntimeError(f"{date}: analysis-summary.json has no analysis_files")
+        raise RuntimeError(f"{date}: no article analysis JSON files were found")
     ordered_docs = []
     report = []
     for name in files:
