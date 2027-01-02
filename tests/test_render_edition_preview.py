@@ -19,6 +19,8 @@ class PreviewRendererTests(unittest.TestCase):
         rendered = MODULE.inline('**Bold** and [source](https://example.com/a)')
         self.assertIn("<strong>Bold</strong>", rendered)
         self.assertIn('href="https://example.com/a"', rendered)
+        self.assertIn('target="_self"', rendered)
+        self.assertNotIn('target="_blank"', rendered)
         self.assertNotIn("<script>", MODULE.inline("<script>"))
 
     def test_markdown_lists_and_headings_render(self):
