@@ -128,8 +128,13 @@ def write_latest_status(payload: str, date: str, status_dir: Path) -> bool:
     """Never let a late older run replace the dashboard's newer edition status."""
     latest_path = status_dir / "latest.json"
     latest = read_json(latest_path)
+    incoming = json.loads(payload)
     latest_date = str(latest.get("edition_date") or "")
-    if latest_date and latest_date > date:
+    incoming_run = str(incoming.get("workflow", {}).get("run_id") or "")
+    latest_run = str(latest.get("workflow", {}).get("run_id") or "")
+    if latest_date > date:
+        return False
+    if latest_date == date and latest_run.isdigit() and incoming_run.isdigit() and int(latest_run) > int(incoming_run):
         return False
     latest_path.write_text(payload, encoding="utf-8")
     return True
@@ -287,7 +292,15 @@ def record_deployment(date: str, run_id: str, deployment_url: str,
     status_path.write_text(payload, encoding="utf-8")
     latest_path = root / "status" / "latest.json"
     latest = read_json(latest_path)
-    if not latest.get("edition_date") or str(latest.get("edition_date")) <= date:
+    latest_date = str(latest.get("edition_date") or "")
+    latest_deployment_run = str(latest.get("editorial", {}).get("deployment_run_id") or "")
+    incoming_deployment_run = str(run_id)
+    if latest_date < date or not latest_date:
+        latest_path.write_text(payload, encoding="utf-8")
+    elif latest_date == date and not (
+        latest_deployment_run.isdigit() and incoming_deployment_run.isdigit()
+        and int(latest_deployment_run) > int(incoming_deployment_run)
+    ):
         latest_path.write_text(payload, encoding="utf-8")
     return marker
 
