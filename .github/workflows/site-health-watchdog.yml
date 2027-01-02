@@ -118,4 +118,6 @@ jobs:
 
       - name: Fail visibly if the app could not be recovered
         if: always() && steps.check.outcome == 'failure' && steps.recovery.outcome == 'failure'
-        run: echo "Initial live-site check failed. Inspect the redeployment step and its verification result."
+        run: |
+          echo "Initial live-site check failed and automatic redeployment did not restore the app."
+          exit 1
