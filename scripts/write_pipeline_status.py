@@ -152,6 +152,8 @@ def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str]
     discovered = coverage.get("article_count", collection.get("article_count", 0))
     required_steps = ("collection", "link_check", "extraction", "syllabus_candidates",
                       "input_audit", "historical_audit")
+    if dt.date.fromisoformat(date).weekday() == 2:
+        required_steps = required_steps + ("gorkhapatra_loksewa",)
     failed_steps = [name for name in required_steps if outcomes.get(name) != "success"]
     coverage_complete = coverage.get("coverage_complete_for_declared_online_listing_scope") is True
     source_ok = (
