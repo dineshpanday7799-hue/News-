@@ -33,7 +33,7 @@
     {
       "number": 5,
       "title": "Concepts and Important Terms",
-      "content": "**Vital events** *(major life events such as birth, death, marriage and divorce that are officially recorded)*.\n**Local registrar** *(the authorised local official responsible for recording vital events)*.\n**Biometric verification** *(checking identity through measurable physical features, such as fingerprints or facial data)*.\n**Permanent residence** *(the officially recorded long-term address, which may differ from where a person currently lives)*.\n**Interoperability** *(the ability of separate information systems to exchange and use records correctly)*."
+      "content": "**Vital events** *(major life events such as birth, death, marriage and divorce that are officially recorded)*\nThese records form the basic civil-registration data used to establish identity and legal status.\n\n**Local registrar** *(the authorised local official responsible for recording vital events)*\nThe registrar creates the official record that people may later need for services and legal processes.\n\n**Biometric verification** *(checking identity through measurable physical features, such as fingerprints or facial data)*\nIt can help match a person to a record, but accuracy and privacy safeguards matter.\n\n**Permanent residence** *(the officially recorded long-term address, which may differ from where a person currently lives)*\nIt may not reflect where a person currently lives, which can make local registration difficult.\n\n**Interoperability** *(the ability of separate information systems to exchange and use records correctly)*\nIt allows agencies to share records without repeatedly entering the same information."
     },
     {
       "number": 6,
