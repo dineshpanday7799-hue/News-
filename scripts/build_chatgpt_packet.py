@@ -90,7 +90,6 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         "gorkhapatra_special_item_count": len(special),
         "articles": articles,
         "gorkhapatra_special_material": special,
-        "kathmandu_post_epaper_audit": kathmandu_post_epaper or {},
         "historical_audit_summary": {
             "edition_count": historical.get("historical_edition_count", 0),
             "html_file_count": historical.get("historical_html_file_count", 0),
@@ -101,7 +100,7 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         "editorial_selection_performed": False,
         "syllabus_relevance_decided": False,
         "important_instruction": (
-            "Do not treat this packet as a finished newspaper. First reconcile every headline/story visible in the official Kathmandu Post print e-paper against the online candidate register. Record print-only items as candidates and retrieve their original Kathmandu Post article pages where available. Do not invent URLs. Then read every online candidate; "
+            "Do not treat this packet as a finished newspaper. The source scope is the Kathmandu Post website: homepage, latest, archive and configured online section listings only. Do not use, download, inspect or reconcile the print e-paper. Read every online candidate; "
             "select only genuinely Loksewa-relevant items; never force syllabus links; "
             "use exact syllabus codes and complete official titles; explain terms "
             "immediately in italicised brackets; produce the user's 14-section format "
@@ -121,12 +120,9 @@ def build_packet(extraction: dict, audit: dict, candidates: dict,
         f"- Separate Gorkhapatra items: **{len(special)}**",
         f"- Historical editions scanned: **{packet['historical_audit_summary']['edition_count']}**",
         "", "## Instructions for analysis", packet["important_instruction"], "",
-        "## Official Kathmandu Post print e-paper — mandatory coverage cross-check",
-        f"- Status: {(kathmandu_post_epaper or {}).get('status', 'NOT SUPPLIED')}",
-        f"- Page count: {(kathmandu_post_epaper or {}).get('page_count', 'unknown')}",
-        f"- Source: {(kathmandu_post_epaper or {}).get('source_url', 'not supplied')}",
-        "- Reconcile every visible print headline/story against the online candidate list. Any unmatched item must be investigated before screening is complete.",
-        (kathmandu_post_epaper or {}).get("full_text", "[Official e-paper text unavailable; coverage is blocked.]"),
+        "## Online source scope",
+        "- The Kathmandu Post website listings only: homepage, latest, archive and configured online section pages.",
+        "- Print e-paper and full print issues are outside this workflow and must not be downloaded or audited.",
         "", "## Article candidates",
     ]
     for i, article in enumerate(articles, 1):
