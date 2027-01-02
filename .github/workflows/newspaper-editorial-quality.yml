@@ -143,6 +143,7 @@ jobs:
                       "extraction_status": row.get("extraction_status"),
                       "source_identity_verified": row.get("source_identity_verified"),
                       "reason": row.get("reason") or row.get("error") or row.get("failure_reason"),
+                      "all_extraction_fields": row,
                   }, ensure_ascii=False))
           if extraction.get("truncated") is True or extraction.get("not_attempted_due_to_limit", 0):
               print("Extraction report is truncated or some candidates were not attempted.")
