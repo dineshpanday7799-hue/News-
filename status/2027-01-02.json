@@ -53,7 +53,10 @@
     "deployment_run_id": "53273912276",
     "deployment_url": "https://dineshpanday7799-hue.github.io/News-/editions/2027-01-02-complete.html",
     "published_article_count": 11,
-    "notion_archived": "not_reported"
+    "notion_archived": "verified",
+    "notion_archive_page_url": "https://app.notion.com/p/449311bde0d081dab88cf77bd071c467",
+    "notion_html_embed_verified": true,
+    "notion_archived_at_nepal": "2027-01-02T14:45:57+05:45"
   },
   "limitations": [
     "The Kathmandu Post print e-paper was not audited.",
