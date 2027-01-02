@@ -1,0 +1,50 @@
+name: Retroactive English Clarity Updates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config/section3_english_clarity_annotations.json"
+      - "scripts/add_immediate_english_explanations.py"
+      - ".github/workflows/retroactive-english-clarity.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: retroactive-english-clarity
+  cancel-in-progress: false
+
+jobs:
+  update-published-editions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out published newspaper
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate annotation tests
+        run: python3 -m unittest tests.test_immediate_english_explanations -v
+
+      - name: Update every published Key Developments section
+        run: python3 scripts/add_immediate_english_explanations.py
+
+      - name: Commit revised article analyses and published editions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis-output/2026-12-30 analysis-output/2026-12-31 analysis-output/2027-01-01 analysis-output/2027-01-02 editions/2026-12-30-complete.html editions/2026-12-31-complete.html editions/2027-01-01-complete.html editions/2027-01-02-complete.html
+          if git diff --cached --quiet; then
+            echo "No retrospective clarity changes were necessary."
+          else
+            git commit -m "Add immediate plain-English explanations to published articles"
+            git push origin HEAD:main
+          fi
