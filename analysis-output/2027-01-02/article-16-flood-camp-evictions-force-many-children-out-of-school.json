@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "status": "ready_for_quality_review",
+  "article": {
+    "headline": "Flood camp evictions force many children out of school",
+    "publisher": "The Kathmandu Post",
+    "publication_date": "2027-01-02",
+    "original_url": "https://kathmandupost.com/national/2027/01/02/flood-camp-evictions-force-many-children-out-of-school",
+    "source_identity_verified": true,
+    "full_text_accessed": true
+  },
+  "sections": [
+    {
+      "number": 1,
+      "title": "News in focus",
+      "content": "The Kathmandu Post reported on 2 January 2027: “Flood camp evictions force many children out of school”. The report is based on the full extracted article text and the publisher-host/title identity check recorded in the source packet."
+    },
+    {
+      "number": 2,
+      "title": "Why is it in the news?",
+      "content": "The report describes how repeated relocation of families displaced by the Bhotekoshi-Trishuli flood has disrupted children’s schooling, including school changes, long journeys and reported dropouts after displacement camps were cleared."
+    },
+    {
+      "number": 3,
+      "title": "Key Developments",
+      "content": "The article follows Subindra Tamang, a Grade 9 student from Khalte, Rasuwa, who lost his home and father in the 26 August Bhotekoshi-Trishuli flood. He moved to Bidur with relatives and left Neelakantha Secondary School. He later enrolled at a government school near the Pipaltar shelter, but the family was again displaced when the administration ordered camps to be vacated. His sister-in-law says he stopped attending because the new accommodation was too far from school and repeated school changes disrupted his education.\n\nThe article cites a UNICEF report prepared three months after the flood, estimating that 32,021 children were affected. The Ministry of Education and Sports is quoted as saying that schooling and learning were disrupted for more than 14,500 children at 63 educational institutions in Rasuwa, Nuwakot and Dhading; 9,430 were directly affected, including children who lost parents, homes or schools. These are different measures and should not be conflated: the UNICEF figure is an estimated number affected, while the ministry figure concerns disruption to learning and educational institutions.\n\nThe report says more than 1,400 people displaced from Rasuwa had been living in five camps in Bidur Municipality before the authorities moved to clear them. Following a directive from Home Minister Sudan Gurung on 23 December, the local administration pressed families to leave. Some found rooms independently; others received accommodation arranged by the administration. Families said that people unable to find rooms near their children’s schools moved to places such as Dhikure Bazar, around 9 km away, and Chhahare, around 25 km away.\n\nParents describe the practical consequences: long journeys, the need to escort children, loss of work time and fear about children travelling along highways. One school principal said 52 students from displaced families had enrolled, but nearly half stopped attending after the camps were cleared. Another principal reported absences during examinations. The education section chief at Bidur Municipality said the municipality had not received information about dropouts; the ministry said it lacked an exact count and would know more after school records were updated. This exposes a data and coordination gap: schools observe absences, but local and central authorities do not yet have a reconciled list of displaced learners.\n\nThe article also records government responses: the minister visited Nuwakot, officials discussed relief and accommodation, Neelakantha Secondary School was converted into a residential school, and hostel capacity at Tribhuvan Trishuli Secondary School was expanded. The report does not establish how many displaced children these measures reached or whether they resolved the transport and continuity problems. The main issue is therefore not simply school enrolment; it is continuity of education during displacement and after temporary shelter arrangements end."
+    },
+    {
+      "number": 4,
+      "title": "Background and Context",
+      "content": "Disaster displacement can interrupt education through loss of housing, school buildings, documents, transport, family income and psychosocial stability. Repeated relocation can be more disruptive than a single move because children must repeatedly change schools, routes and peer networks. School enrolment figures alone may conceal absenteeism and dropout. Effective recovery therefore requires education authorities to track each displaced child and coordinate with housing, relief and local-government agencies."
+    },
+    {
+      "number": 5,
+      "title": "Concepts and Important Terms",
+      "content": "**Displacement** *(being forced to leave one’s home because of disaster, conflict or another serious threat)*.\n**Education continuity** *(ensuring that a child can keep learning during and after an emergency, even if the child must change school)*.\n**Temporary shelter** *(short-term accommodation provided while people cannot safely return home)*.\n**Psychosocial impact** *(effects on emotional wellbeing, behaviour and social relationships)*.\n**School dropout** *(leaving education before completing the relevant level or programme)*.\n**Learning disruption** *(interruption to attendance, teaching or progress, which does not always mean permanent dropout)*."
+    },
+    {
+      "number": 6,
+      "title": "Constitutional, Legal and Institutional Framework",
+      "content": "The article does not quote constitutional provisions or the relevant disaster-management and education legislation. The syllabus connection to fundamental rights is relevant because access to education is a constitutional concern, but the exact article text and current statutory duties were not included in the source packet. Do not claim that a named official or local authority violated a particular provision without checking the Constitution, Children Act, Education Act, Disaster Risk Reduction and Management Act and applicable regulations. Institutions identified in the report include the Ministry of Education and Sports, Home Ministry/local administration, Bidur Municipality, schools and UNICEF."
+    },
+    {
+      "number": 7,
+      "title": "Evidence, Data and Verification",
+      "content": "| Reported point | Source | Verification status |\n|---|---|---|\n| 32,021 children affected | UNICEF report cited by article | Reported estimate; original report not supplied |\n| More than 14,500 children’s learning disrupted at 63 institutions; 9,430 directly affected | Ministry of Education and Sports, as quoted | Official statement reported; underlying dataset not supplied |\n| More than 1,400 displaced people in five Bidur camps | Article | Reported; camp register not supplied |\n| 52 displaced students enrolled at one school; nearly half later stopped attending | School principal quoted | Local school account; student-level register not supplied |\n| Some families moved 9km or 25km from school area | Displaced families quoted | Individual accounts; not a complete travel survey |\n| Residential school and hostel expansion measures | Ministry spokesperson | Reported government response; beneficiary numbers not supplied |"
+    },
+    {
+      "number": 8,
+      "title": "Critical Analysis",
+      "content": "The article reveals a gap between emergency shelter management and children’s right to continue education. Clearing camps may be intended to move families into more stable accommodation, but relocation without a school-access plan can unintentionally increase dropout risk. The evidence is also fragmented: principals report absences, while municipal and ministry officials say they lack consolidated figures. The reported interventions are positive but their reach and results remain unclear. A careful assessment must distinguish children affected, children whose learning was disrupted, children absent temporarily and children who have permanently dropped out."
+    },
+    {
+      "number": 9,
+      "title": "Public-administration Implications",
+      "content": "Disaster response must be coordinated across the Home Ministry, education authorities, local governments, schools and shelter providers. Every displaced child should be tracked through a secure case register that records prior school, new location, enrolment, attendance and support needs. Accommodation decisions should consider school distance and transport. Education officials should share verified information with municipalities and schools while protecting children’s privacy. Psychosocial support and catch-up learning may be needed for children who experienced bereavement or repeated relocation."
+    },
+    {
+      "number": 10,
+      "title": "Way Forward",
+      "content": "Before clearing a camp, conduct a household-by-household relocation and school-access assessment; ensure transport or school transfer arrangements; maintain a confidential displaced-student register; reconcile school attendance data weekly; provide catch-up classes and psychosocial support; prioritise safe accommodation near schools; and publish anonymised progress indicators. Evaluate residential-school and hostel measures by actual attendance and learning continuity, not merely by construction or designation."
+    },
+    {
+      "number": 11,
+      "title": "Loksewa Syllabus Connections",
+      "content": "**Paper II — Section B — Constitution and Law — P2-2.3.2 — Present Constitution of Nepal: fundamental rights, directive principles and policies of the State.**\nWhy relevant: the report concerns children’s access to education during disaster displacement, a subject that engages the constitutional framework for education and child rights. The exact constitutional provisions must be checked against the current primary text before quoting them.\n\n**Paper III — Section C — Developmental Issues — P3-3.4 — Role of state and non-state actors in development.**\nWhy relevant: the report shows the roles and coordination gaps among ministries, local government, schools, displaced families and UNICEF in protecting education continuity after a disaster."
+    },
+    {
+      "number": 12,
+      "title": "Examination Perspective and Quick Revision",
+      "content": "Possible angle: “Explain how disaster displacement can undermine education access and how federal, provincial and local institutions should respond.” Structure: (a) distinguish affected/disrupted/dropout; (b) explain relocation and access barriers; (c) discuss education and child-rights framework; (d) map institutional roles; (e) propose tracking, transport and psychosocial support."
+    },
+    {
+      "number": 13,
+      "title": "What to Remember",
+      "content": "UNICEF estimate: 32,021 children affected. Ministry figure: learning disrupted for more than 14,500 children at 63 institutions; 9,430 directly affected. More than 1,400 displaced people were in five Bidur camps. Camp clearance and relocation were followed by reports of school absence/dropout. Authorities lacked a reconciled dropout count at publication."
+    },
+    {
+      "number": 14,
+      "title": "Sources and Verification Log",
+      "content": "Original article: https://kathmandupost.com/national/2027/01/02/flood-camp-evictions-force-many-children-out-of-school. Source register records title/host identity match, full text extraction and URL reachability. UNICEF report and ministry dataset were cited but not supplied. Current constitutional and statutory texts were not supplied; exact legal provisions remain to be verified."
+    }
+  ],
+  "direct_syllabus_connections": [
+    {
+      "code": "P2-2.3.2",
+      "official_title": "Present Constitution of Nepal: fundamental rights, directive principles and policies of the State",
+      "paper": "Paper II",
+      "section": "Section B — Constitution and Law",
+      "why_relevant": "The article concerns children’s access to education within the subject area of fundamental rights and state policies; exact legal provisions remain to be checked."
+    },
+    {
+      "code": "P3-3.4",
+      "official_title": "Role of state and non-state actors in development",
+      "paper": "Paper III",
+      "section": "Section C — Developmental Issues",
+      "why_relevant": "The article directly illustrates the roles and coordination of state and non-state actors in development."
+    }
+  ],
+  "supplementary_context": [],
+  "verification_log": [
+    {
+      "source": "The Kathmandu Post original article",
+      "url": "https://kathmandupost.com/national/2027/01/02/flood-camp-evictions-force-many-children-out-of-school",
+      "access_status": "reachable; publisher host and article title matched; full article text extracted in the 2 January 2027 source packet",
+      "supports": "Headline, publication date, reported facts, figures, attributed statements and article-specific context. The extraction remains a text-parser output and is not an independent fact-check."
+    }
+  ],
+  "blockers": []
+}
