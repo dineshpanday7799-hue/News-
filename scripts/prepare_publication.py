@@ -101,7 +101,7 @@ def prepare(main_preview: Path, special_preview: Path | None, date: str, root: P
         "main_page": str(main_out.relative_to(root)),
         "gorkhapatra_special": str(special_out.relative_to(root)) if special_out else None,
         "calendar_updated": True,
-        "previous_edition_preserved": (editions_dir / f"{date}.html").is_file(),
+        "previous_edition_preserved": any(\n            path.name.endswith("-complete.html") and path.stem[:10] < date\n            for path in editions_dir.iterdir() if path.is_file()\n        ),
         "publication_mode": "versioned_static_site_deployment",
         "note": "Previous editions are preserved. A Gorkhapatra special is included only when a verified Wednesday Loksewa special preview is supplied.",
     }
