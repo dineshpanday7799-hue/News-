@@ -11,7 +11,8 @@ on:
 
 permissions:
   contents: read
-  actions: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: newspaper-live-site-watchdog
@@ -57,45 +58,32 @@ jobs:
               print(f"PASS: app, status, calendar and edition {date} are live.")
           else:
               print(f"PASS: app and status feed are live; editorial state is {editorial.get('status', 'unreported')}.")
-          PY
 
-      - name: Redeploy existing site if verification failed
+      - name: Check out committed site for safe redeployment
+        if: steps.check.outcome == 'failure'
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages for recovery
+        if: steps.check.outcome == 'failure'
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload the existing committed site
+        if: steps.check.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Redeploy the existing committed site
         id: recovery
         if: steps.check.outcome == 'failure'
-        env:
-          GH_TOKEN: ${{ github.token }}
+        uses: actions/deploy-pages@v4
+
+      - name: Verify live app after redeployment
+        id: verify_recovery
+        if: steps.check.outcome == 'failure' && steps.recovery.outcome == 'success'
         run: |
-          set -euo pipefail
-          STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          export STARTED_AT
-          gh workflow run deploy-pages.yml --ref main
-          sleep 10
-          RUN_ID=""
-          for attempt in $(seq 1 30); do
-            gh run list --workflow deploy-pages.yml --event workflow_dispatch --branch main --limit 10 --json databaseId,createdAt > deployment-runs.json
-            RUN_ID=$(python3 - <<'PY'
-          import json, os
-          from datetime import datetime
-          started = datetime.fromisoformat(os.environ["STARTED_AT"].replace("Z", "+00:00"))
-          runs = json.load(open("deployment-runs.json", encoding="utf-8"))
-          recent = [r for r in runs if datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")) >= started]
-          print(recent[0]["databaseId"] if recent else "")
-          PY
-          )
-            if [ -n "$RUN_ID" ]; then
-              STATE=$(gh run view "$RUN_ID" --json status --jq '.status')
-              if [ "$STATE" = "completed" ]; then
-                RESULT=$(gh run view "$RUN_ID" --json conclusion --jq '.conclusion')
-                [ "$RESULT" = "success" ] || { echo "Pages redeployment concluded $RESULT"; exit 1; }
-                break
-              fi
-            fi
-            sleep 20
-          done
-          [ -n "$RUN_ID" ] || { echo "Could not locate Pages redeployment run."; exit 1; }
-          [ "$(gh run view "$RUN_ID" --json status --jq '.status')" = "completed" ] || {
-            echo "Pages redeployment did not finish in time."; exit 1;
-          }
           python3 - <<'PY'
           import json
           import urllib.request
@@ -113,15 +101,16 @@ jobs:
           editorial = status.get("editorial") or {}
           if editorial.get("published") is True and editorial.get("live_deployment_verified") is True:
               date = status["edition_date"]
-              if f'"{date}":"./editions/{date}-complete.html"' not in html.replace(" ", ""):
+              calendar_entry = f'"{date}":"./editions/{date}-complete.html"'
+              if calendar_entry not in html.replace(" ", ""):
                   raise RuntimeError(f"Calendar still omits published edition {date}.")
               if "<article" not in get(f"/editions/{date}-complete.html"):
                   raise RuntimeError(f"Published edition {date} remains unavailable.")
-          print("PASS: Pages redeployment restored and verified the live app.")
+          print("PASS: direct Pages redeployment restored and verified the live app.")
           PY
 
       - name: Fail visibly if the app could not be recovered
-        if: always() && steps.check.outcome == 'failure' && steps.recovery.outcome == 'failure'
+        if: always() && steps.check.outcome == 'failure' && steps.verify_recovery.outcome != 'success'
         run: |
-          echo "Initial live-site check failed and automatic redeployment did not restore the app."
+          echo "Initial live-site check failed and direct Pages redeployment did not restore the app."
           exit 1
