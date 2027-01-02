@@ -63,11 +63,21 @@ jobs:
         run: |
           set -euo pipefail
           STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          export STARTED_AT
           gh workflow run deploy-pages.yml --ref main
           sleep 10
           RUN_ID=""
           for attempt in $(seq 1 30); do
-            RUN_ID=$(gh run list --workflow deploy-pages.yml --event workflow_dispatch --branch main --limit 10 --json databaseId,createdAt --jq --arg started "$STARTED_AT" '[.[] | select(.createdAt >= $started)] | .[0].databaseId // empty')
+            gh run list --workflow deploy-pages.yml --event workflow_dispatch --branch main --limit 10 --json databaseId,createdAt > deployment-runs.json
+            RUN_ID=$(python3 - <<'PY'
+          import json, os
+          from datetime import datetime
+          started = datetime.fromisoformat(os.environ["STARTED_AT"].replace("Z", "+00:00"))
+          runs = json.load(open("deployment-runs.json", encoding="utf-8"))
+          recent = [r for r in runs if datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")) >= started]
+          print(recent[0]["databaseId"] if recent else "")
+          PY
+          )
             if [ -n "$RUN_ID" ]; then
               STATE=$(gh run view "$RUN_ID" --json status --jq '.status')
               if [ "$STATE" = "completed" ]; then
