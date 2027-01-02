@@ -172,7 +172,7 @@ def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str]
         failure_classification = "collection_not_started"
     elif collection_outcome == "failure":
         failure_classification = "collection_failed"
-    elif any(outcomes.get(name) != "success" for name in required_steps if name != "collection"):
+    elif outcomes.get("gorkhapatra_loksewa") == "failure" or any(outcomes.get(name) != "success" for name in required_steps if name != "collection"):
         failure_classification = "downstream_stage_failed"
     else:
         failure_classification = "none"
