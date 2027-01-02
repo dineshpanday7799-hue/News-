@@ -2,7 +2,7 @@
   "schema_version": 1,
   "edition_date": "2027-01-02",
   "source_run_id": "53266699727",
-  "purpose": "Run the complete non-publishing quality gate and render the corrected January 2, 2027 edition against the latest successful source packet (18 candidates, fully screened). Publication remains unauthorized pending separate assistant editorial review.",
+  "purpose": "Repeat non-publishing quality review with explicit per-candidate extraction diagnostics. Preserve the full coverage gate and do not authorize publication.",
   "publication_authorized": false,
-  "review_revision": 2
+  "review_revision": 3
 }
