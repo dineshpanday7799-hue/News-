@@ -39,6 +39,7 @@ Return one structured object per article, using exactly these 14 sections in thi
 
 ## Detail and style
 
+- In Section 5, put every term and its italicised bracket definition in its own separate paragraph (one term per paragraph). Never place multiple terms in one paragraph or run them together. Leave a visible blank line between consecutive term entries in the published HTML. This is mandatory for every article and every edition.
 - Section 3 must receive the greatest depth. Do not replace reporting with general commentary.
 - Explain technical terms immediately, not in a detached glossary alone.
 - Use simple, clear English while preserving legal, constitutional, administrative, economic and scientific accuracy.
