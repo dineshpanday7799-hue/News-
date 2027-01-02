@@ -121,6 +121,13 @@ class PipelineStatusTests(unittest.TestCase):
             self.assertTrue(report["editorial"]["publication_committed"])
             self.assertFalse(report["editorial"]["published"])
             self.assertEqual(report["editorial"]["status"], "deployment_verification_pending")
+            approval_path = root / "publication" / "2026-12-31-approval.json"
+            approval = json.loads(approval_path.read_text(encoding="utf-8"))
+            approval["editorial_review_status"] = "automated_quality_gate_passed"
+            approval_path.write_text(json.dumps(approval), encoding="utf-8")
+            automated = create_status("2026-12-31", "123", "https://github.com/example/run/123", self.outcomes(), root)
+            self.assertTrue(automated["editorial"]["quality_check_complete"])
+            self.assertTrue(automated["editorial"]["publication_committed"])
 
     def test_deployment_receipt_marks_published_only_after_success(self):
         with tempfile.TemporaryDirectory() as tmp:
