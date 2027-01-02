@@ -95,6 +95,16 @@ class ArticleParserTests(unittest.TestCase):
         self.assertTrue(verified)
         self.assertEqual(reason, "publisher_host_and_article_title_match")
 
+    def test_accepts_feed_and_page_title_difference_only_in_english_article(self):
+        verified, reason = EXTRACT.verify_source_identity(
+            "https://kathmandupost.com/money/story",
+            "https://kathmandupost.com/money/story",
+            "Direct flights to Gulf continue, but IndiGo cancellations hit Nepal travellers",
+            "Direct flights to the Gulf continue, but IndiGo cancellations hit Nepal travellers",
+        )
+        self.assertTrue(verified)
+        self.assertEqual(reason, "publisher_host_and_article_title_match")
+
     def test_rejects_original_url_when_final_page_leaves_publisher(self):
         verified, reason = EXTRACT.verify_source_identity(
             "https://kathmandupost.com/national/story",
