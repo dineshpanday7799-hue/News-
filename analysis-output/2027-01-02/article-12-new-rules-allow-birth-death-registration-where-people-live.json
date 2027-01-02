@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "status": "ready_for_quality_review",
+  "article": {
+    "headline": "New rules allow birth, death registration where people live",
+    "publisher": "The Kathmandu Post",
+    "publication_date": "2027-01-02",
+    "original_url": "https://kathmandupost.com/national/2027/01/02/new-rules-allow-birth-death-registration-where-people-live",
+    "source_identity_verified": true,
+    "full_text_accessed": true
+  },
+  "sections": [
+    {
+      "number": 1,
+      "title": "News in focus",
+      "content": "The Kathmandu Post reported on 2 January 2027: “New rules allow birth, death registration where people live”. The report is based on the full extracted article text and the publisher-host/title identity check recorded in the source packet."
+    },
+    {
+      "number": 2,
+      "title": "Why is it in the news?",
+      "content": "The government has amended the National Identity Card and Vital Registration Regulation, 2020, to allow most vital events to be registered in the ward where a person currently lives rather than only in the ward of permanent residence."
+    },
+    {
+      "number": 3,
+      "title": "Key Developments",
+      "content": "The article says births, deaths, marriages and divorces may now be registered at the local registrar’s office in the ward where a person currently lives. Migration registration is excluded from the new arrangement. This change is intended to help people who live away from their permanent address, including people who have moved to the Kathmandu Valley from other districts.\n\nThe report attributes the change to an amendment to the National Identity Card and Vital Registration Regulation, 2020. Department of National ID and Civil Registration Director General Krishna Poudel says a person registering a vital event outside their permanent-residence ward must provide a national identity card number. The stated reason is biometric verification and prevention of false or fraudulent registration. The article does not reproduce the amended rule or identify its exact rule number, date of commencement or Gazette notice.\n\nThe department plans an initial trial across the Kathmandu Valley’s 247 wards. Officials intend to train ward secretaries, test the arrangement in Kathmandu for one month and then expand it to other municipalities. These are reported implementation plans, not evidence that all wards are already operating the system.\n\nThe amendment also reportedly allows a family member living in the same household to collect a national identity card on behalf of its holder, whereas the previous arrangement required personal collection after biometric submission. A further reported change allows Nepali women married to foreign nationals to obtain national identity cards if they declare that they have not renounced Nepali citizenship or acquired another country’s citizenship. They must submit original Nepali citizenship and marriage-registration certificates. The article describes these eligibility conditions but does not provide the amendment text.\n\nThe reform therefore has three service-delivery dimensions: decentralising vital-event registration to the place of current residence; making identity-card collection more convenient; and clarifying access for a specified group of applicants. The success of the reform depends on accurate records, secure identity verification, trained local registrars and clear safeguards against duplicate or fraudulent entries."
+    },
+    {
+      "number": 4,
+      "title": "Background and Context",
+      "content": "Vital registration creates official records of births, deaths, marriages and divorces. These records support identity, family status, demographic statistics and access to public services. Requiring people to return to a permanent-address ward can impose travel costs on internal migrants and people living far from their place of origin. Allowing registration at the place of current residence can improve access, but it requires reliable data-sharing and verification between local registrars."
+    },
+    {
+      "number": 5,
+      "title": "Concepts and Important Terms",
+      "content": "**Vital events** *(major life events such as birth, death, marriage and divorce that are officially recorded)*.\n**Local registrar** *(the authorised local official responsible for recording vital events)*.\n**Biometric verification** *(checking identity through measurable physical features, such as fingerprints or facial data)*.\n**Permanent residence** *(the officially recorded long-term address, which may differ from where a person currently lives)*.\n**Interoperability** *(the ability of separate information systems to exchange and use records correctly)*."
+    },
+    {
+      "number": 6,
+      "title": "Constitutional, Legal and Institutional Framework",
+      "content": "The article identifies the National Identity Card and Vital Registration Regulation, 2020, as amended. However, the amended text, exact rule numbers, Gazette publication and commencement date were not supplied. It is therefore not possible to quote the operative rule or independently confirm its current legal wording. The article also refers to national identity-card eligibility for Nepali women married to foreign nationals; citizenship status and identity-card eligibility should not be conflated. Any legal interpretation requires the current primary text of the Citizenship Act, National Identity Card and Vital Registration Act/Regulation and the amendment notice. The Department of National ID and Civil Registration and local registrars are the institutions identified by the report."
+    },
+    {
+      "number": 7,
+      "title": "Evidence, Data and Verification",
+      "content": "| Reported provision or plan | Source | Verification status |\n|---|---|---|\n| Registration of births, deaths, marriages and divorces at current-residence ward | Article quoting amended regulation and department head | Amendment text not supplied; exact rule and commencement unverified |\n| Migration registration excluded | Article | Reported; rule text not supplied |\n| National ID number required for registration outside permanent ward | Department director general quoted | Reported condition; primary rule not supplied |\n| Trial across 247 Kathmandu Valley wards and training of ward secretaries | Department plan as reported | Planned, not completed |\n| Household family member may collect identity card | Article | Amendment text not supplied |\n| Eligibility for Nepali women married to foreign nationals under stated declarations/documents | Article | Legal conditions require primary-text verification |"
+    },
+    {
+      "number": 8,
+      "title": "Critical Analysis",
+      "content": "The reform addresses a real administrative problem: public records tied too rigidly to permanent addresses can make services costly for mobile populations. Local registration may improve accessibility and timeliness. But decentralisation increases the need for uniform procedures, secure record matching and safeguards against duplicate entries. The national identity-card requirement may support verification but could also exclude people who have not obtained a card; the article does not explain how such cases will be handled. A one-month pilot is useful only if it measures error rates, processing times and access barriers before expansion."
+    },
+    {
+      "number": 9,
+      "title": "Public-administration Implications",
+      "content": "Local registrars will need training, standard operating procedures, reliable connectivity and access to central databases. The department must define responsibility for correcting errors, handling disputes, preventing duplicate registration and supporting applicants without identity cards. Federal-local coordination is essential because a registration made in one ward may need to be recognised across the national system. Service performance should be measured by access and accuracy, not only by the number of registrations."
+    },
+    {
+      "number": 10,
+      "title": "Way Forward",
+      "content": "Publish the amended regulation and a plain-language service guide; clarify the effective date and exact documents required; train all ward registrars before rollout; provide assisted channels for people without national ID cards; implement secure inter-ward record matching; create a correction and appeal mechanism; and publish pilot results before national expansion."
+    },
+    {
+      "number": 11,
+      "title": "Loksewa Syllabus Connections",
+      "content": "**Paper II — Section A — State and Governance — P2-1.7 — Multi-level governance and Nepal: informal governance, civil society governance, local governance, cooperative governance, corporate governance and the United Nations Organization.**\nWhy relevant: the reform moves vital-event registration to the local ward where a person currently resides and depends on coordination between the federal department and local registrars. This is a direct local-governance and public-service-delivery connection."
+    },
+    {
+      "number": 12,
+      "title": "Examination Perspective and Quick Revision",
+      "content": "Possible angle: “How can decentralised registration improve public service delivery while maintaining data integrity?” Structure: (a) problem of permanent-address dependency; (b) reform and intended benefit; (c) local-federal coordination; (d) identity and privacy safeguards; (e) implementation risks and performance indicators."
+    },
+    {
+      "number": 13,
+      "title": "What to Remember",
+      "content": "Most vital events can reportedly be registered at the ward of current residence; migration is excluded. A national identity-card number is required for registration outside the permanent ward. The Kathmandu Valley pilot and training are plans, not confirmed completed implementation. The amended regulation text was not supplied."
+    },
+    {
+      "number": 14,
+      "title": "Sources and Verification Log",
+      "content": "Original article: https://kathmandupost.com/national/2027/01/02/new-rules-allow-birth-death-registration-where-people-live. Source register records title/host identity match, full text extraction and URL reachability. The amendment text, Gazette notice, exact rule numbers and current citizenship/identity-card legal provisions were not supplied. Legal details remain unverified beyond the newspaper’s description."
+    }
+  ],
+  "direct_syllabus_connections": [
+    {
+      "code": "P2-1.7",
+      "official_title": "Multi-level governance and Nepal: informal governance, civil society governance, local governance, cooperative governance, corporate governance and the United Nations Organization",
+      "paper": "Paper II",
+      "section": "Section A — State and Governance",
+      "why_relevant": "The article directly concerns local or cooperative governance and the coordination of government levels."
+    }
+  ],
+  "supplementary_context": [],
+  "verification_log": [
+    {
+      "source": "The Kathmandu Post original article",
+      "url": "https://kathmandupost.com/national/2027/01/02/new-rules-allow-birth-death-registration-where-people-live",
+      "access_status": "reachable; publisher host and article title matched; full article text extracted in the 2 January 2027 source packet",
+      "supports": "Headline, publication date, reported facts, figures, attributed statements and article-specific context. The extraction remains a text-parser output and is not an independent fact-check."
+    }
+  ],
+  "blockers": []
+}
