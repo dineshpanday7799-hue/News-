@@ -75,7 +75,7 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
         analysis_ok
         and approval.get("edition_date") == date
         and approval.get("publication_authorized") is True
-        and approval.get("editorial_review_status") in {"assistant_editorial_review_passed", "automated_quality_gate_passed"}
+        and approval.get("editorial_review_status") == "assistant_editorial_review_passed"
         and str(approval.get("quality_run_id", "")).isdigit()
     )
     publication = read_json(root / "publication" / f"{date}-publication-record.json")
@@ -255,9 +255,7 @@ def record_deployment(date: str, run_id: str, deployment_url: str,
     if (
         approval.get("edition_date") != date
         or approval.get("publication_authorized") is not True
-        or approval.get("editorial_review_status") not in {
-            "assistant_editorial_review_passed", "automated_quality_gate_passed"
-        }
+        or approval.get("editorial_review_status") != "assistant_editorial_review_passed"
         or not str(approval.get("quality_run_id", "")).isdigit()
         or not source_run_id.isdigit()
         or workflow.get("status") != "passed"
