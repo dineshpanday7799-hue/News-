@@ -51,6 +51,22 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
         self.assertEqual(report["status"], "ok")
         self.assertEqual(report["item_count"], 2)
 
+    def test_numbered_page_with_only_older_articles_resolves_target_date_boundary(self):
+        today = dt.date(2026, 12, 31)
+        first = '<a href="/national/2026/12/31/today">Today</a><a href="/national/2026/12/30/yesterday">Yesterday</a><span class="load-more-btn">Load More</span>'
+        second = '<a href="/national/2026/12/29/older-one">Older one</a><a href="/national/2026/12/28/older-two">Older two</a><span class="load-more-btn">Load More</span>'
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            return (first if url.endswith("/national") else second), 200
+        with patch.object(discovery, "fetch_page", side_effect=fetch):
+            report = discovery.discover(today)
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual(report["item_count"], 1)
+        self.assertIn("https://kathmandupost.com/national/2", calls)
+        self.assertNotIn("https://kathmandupost.com/national/3", calls)
+        self.assertGreater(report["coverage"]["pagination_resolved_by_date_boundary"], 0)
+
     def test_unavailable_numbered_page_keeps_coverage_blocked(self):
         today = dt.date(2026, 12, 31)
         first = '<a href="/national/2026/12/31/one">One</a><span class="load-more-btn">Load More</span>'
