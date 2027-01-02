@@ -216,9 +216,29 @@ def record_deployment(date: str, run_id: str, deployment_url: str,
     status = read_json(status_path)
     if status.get("edition_date") != date:
         raise SystemExit(f"No matching dated status record exists for {date}")
-    editorial = status.get("editorial", {})
-    if editorial.get("publication_committed") is not True:
-        raise SystemExit("Refusing to record deployment without validated publication evidence")
+
+    # Rebuild publication evidence from approved source, screening, analysis,
+    # approval and production files. The status record may predate publication.
+    approval = read_json(root / "publication" / f"{date}-approval.json")
+    workflow = status.get("workflow", {})
+    source_run_id = str(approval.get("source_run_id", ""))
+    if (
+        approval.get("edition_date") != date
+        or approval.get("publication_authorized") is not True
+        or approval.get("editorial_review_status") not in {
+            "assistant_editorial_review_passed", "automated_quality_gate_passed"
+        }
+        or not str(approval.get("quality_run_id", "")).isdigit()
+        or not source_run_id.isdigit()
+        or workflow.get("status") != "passed"
+        or str(workflow.get("run_id", "")) != source_run_id
+    ):
+        raise SystemExit("Refusing deployment receipt: source run and publication approval do not match")
+
+    evidence = editorial_evidence(date, root, 0)
+    if evidence.get("publication_committed") is not True:
+        raise SystemExit("Refusing deployment receipt without validated screening, analysis, approval and production edition evidence")
+
     marker = {
         "edition_date": date,
         "deployment_status": "success",
@@ -229,6 +249,8 @@ def record_deployment(date: str, run_id: str, deployment_url: str,
     (root / "status" / f"{date}-deployment.json").write_text(
         json.dumps(marker, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    editorial = status.get("editorial", {})
+    editorial.update(evidence)
     editorial.update({
         "status": "published",
         "published": True,

@@ -110,7 +110,7 @@ class PipelineStatusTests(unittest.TestCase):
             (root / "publication" / "2026-12-31-approval.json").write_text(json.dumps({
                 "edition_date": "2026-12-31", "publication_authorized": True,
                 "editorial_review_status": "assistant_editorial_review_passed",
-                "quality_run_id": "456",
+                "quality_run_id": "456", "source_run_id": "123",
             }), encoding="utf-8")
             (root / "publication" / "2026-12-31-publication-record.json").write_text(json.dumps({
                 "edition_date": "2026-12-31", "main_page": "editions/2026-12-31-complete.html",
@@ -147,7 +147,13 @@ class PipelineStatusTests(unittest.TestCase):
                 "published_article_count": 1,
             }), encoding="utf-8")
             initial = create_status("2026-12-31", "123", "https://github.com/example/run/123", self.outcomes(), root)
+            initial["workflow"]["run_id"] = "123"
             (root / "status" / "2026-12-31.json").write_text(json.dumps(initial), encoding="utf-8")
+            # Simulate the stale source-only status written before publication.
+            stale = json.loads((root / "status" / "2026-12-31.json").read_text(encoding="utf-8"))
+            stale["editorial"]["publication_committed"] = False
+            stale["editorial"]["published"] = False
+            (root / "status" / "2026-12-31.json").write_text(json.dumps(stale), encoding="utf-8")
             receipt = record_deployment("2026-12-31", "789", "https://example.github.io/edition.html", root)
             self.assertEqual(receipt["deployment_status"], "success")
             updated = json.loads((root / "status" / "latest.json").read_text(encoding="utf-8"))
