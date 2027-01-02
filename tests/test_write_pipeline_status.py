@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from write_pipeline_status import create_status, record_deployment
+from write_pipeline_status import create_status, record_deployment, write_latest_status
 
 
 class PipelineStatusTests(unittest.TestCase):
@@ -80,6 +80,28 @@ class PipelineStatusTests(unittest.TestCase):
             self.assertTrue(report["editorial"]["analysis_complete"])
             self.assertFalse(report["editorial"]["latest_collection_matches_screening"])
             self.assertEqual(report["editorial"]["status"], "awaiting_quality_review")
+
+    def test_skipped_collection_is_reported_as_not_started_not_failed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_inputs(root)
+            outcomes = {name: "skipped" for name in (
+                "collection", "link_check", "extraction", "syllabus_candidates",
+                "input_audit", "historical_audit",
+            )}
+            report = create_status("2026-12-31", "123", "https://github.com/example/run/123", outcomes, root)
+            self.assertEqual(report["workflow"]["status"], "blocked")
+            self.assertFalse(report["workflow"]["collection_attempted"])
+            self.assertEqual(report["workflow"]["failure_classification"], "collection_not_started")
+
+    def test_older_status_cannot_replace_newer_dashboard_date(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "latest.json").write_text(json.dumps({"edition_date": "2027-01-02"}), encoding="utf-8")
+            wrote = write_latest_status('{"edition_date":"2027-01-01"}', "2027-01-01", folder)
+            self.assertFalse(wrote)
+            latest = json.loads((folder / "latest.json").read_text(encoding="utf-8"))
+            self.assertEqual(latest["edition_date"], "2027-01-02")
 
     def test_failed_source_stage_is_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
