@@ -8,6 +8,7 @@ on:
       - "archive/**"
       - "editions/**"
       - "specials/**"
+      - "status/**"
       - "benchmarks/**"
       - "loksewa-daily-edition*.html"
       - ".nojekyll"
