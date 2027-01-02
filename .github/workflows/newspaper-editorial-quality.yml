@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
+  actions: read
 
 concurrency:
   group: newspaper-editorial-quality
@@ -164,10 +164,42 @@ jobs:
         run: |
           set -euo pipefail
           DATE="${{ steps.request.outputs.edition_date }}"
+          GORKHA_ARGS=()
+          if [ -s "collection-output/gorkhapatra-loksewa-$DATE.json" ]; then
+            GORKHA_ARGS+=(--gorkhapatra "collection-output/gorkhapatra-loksewa-$DATE.json")
+          fi
           python3 scripts/publication_readiness.py "analysis-output/$DATE" \
             --historical "collection-output/historical-reference-audit.json" \
-            --preview "preview-output/$DATE.html"
+            --preview "preview-output/$DATE.html" "${GORKHA_ARGS[@]}"
           cat "analysis-output/$DATE/publication-readiness.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Enforce readiness and Wednesday special completeness without authorizing publication
+        env:
+          EDITION_DATE: ${{ steps.request.outputs.edition_date }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          from pathlib import Path
+          date = os.environ["EDITION_DATE"]
+          root = Path("analysis-output") / date
+          readiness = json.loads((root / "publication-readiness.json").read_text(encoding="utf-8"))
+          if readiness.get("decision") != "ready_for_editorial_authorization" or readiness.get("blockers") != []:
+              raise SystemExit(f"Editorial readiness is blocked: {readiness.get('blockers')}")
+          if readiness.get("publication_authorized") is not False:
+              raise SystemExit("Readiness stage must never authorize publication")
+          if dt.date.fromisoformat(date).weekday() == 2:
+              source = Path("collection-output") / f"gorkhapatra-loksewa-{date}.json"
+              preview = Path("preview-output/specials") / f"gorkhapatra-loksewa-{date}.html"
+              if not source.is_file() or not preview.is_file():
+                  raise SystemExit("Wednesday requires the separate Gorkhapatra Loksewa source and special preview")
+              report = json.loads(source.read_text(encoding="utf-8"))
+              kinds = [str(item.get("material_type", "")).casefold() for item in report.get("articles", [])]
+              if not any("objective" in kind for kind in kinds) or not any("subjective" in kind for kind in kinds):
+                  raise SystemExit("Wednesday Gorkhapatra special must contain both objective and subjective Loksewa material")
+          print("All source, coverage, link, quality and applicable Wednesday-special readiness checks passed. Publication is still not authorized.")
+          PY
 
       - name: Upload exact quality-gated publication artifact
         uses: actions/upload-artifact@v4
