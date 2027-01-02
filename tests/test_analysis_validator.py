@@ -30,7 +30,7 @@ def valid_document(registry):
             "full_text_accessed": True,
         },
         "sections": [
-            {"number": i, "title": title, "content": ("**Sample term** *(a simple bracket definition)*\\nA separate sentence explaining why the term matters." if i == 5 else f"Grounded content for section {i}.")}
+            {"number": i, "title": title, "content": ("**Sample term** *(a simple bracket definition)*\nA separate sentence explaining why the term matters." if i == 5 else f"Grounded content for section {i}.")}
             for i, title in enumerate(TITLES, start=1)
         ],
         "direct_syllabus_connections": [{
@@ -61,7 +61,7 @@ class AnalysisValidatorTests(unittest.TestCase):
 
     def test_concepts_and_important_terms_require_blank_line_separated_entries(self):
         doc = valid_document(self.registry)
-        doc["sections"][4]["content"] = "**First** *(definition)*\\nExplanation one.\\n**Second** *(definition)*\\nExplanation two."
+        doc["sections"][4]["content"] = "**First** *(definition)*\nExplanation one.\n**Second** *(definition)*\nExplanation two."
         errors = MODULE.validate(doc, self.registry)
         self.assertTrue(any("entry 1" in e and "separate explanation line" in e for e in errors))
 
