@@ -190,7 +190,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
     if(editorial.deployment_url)link.href=editorial.deployment_url;
     panel.dataset.state="ready";
     title.textContent="Today's edition is published";
-    const retryNote=workflow.status==="passed"?"":" The latest source-collection attempt did not pass, but the already-published edition remains live.";
+    const retryNote=workflow.status==="passed"?"":(workflow.failure_classification==="collection_not_started"?" The latest workflow attempt stopped before source collection began; the already-published edition remains live.":" The latest source-collection attempt did not pass, but the already-published edition remains live.");
     message.textContent=(editorial.published_article_count||"The")+" "+(editorial.published_article_count?"articles are live. ":"edition is live. ")+"The calendar below opens the published edition."+retryNote;
     return;
    }
@@ -212,9 +212,17 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,6vw,52px);fo
    }else{
     link.textContent="View failure details";
     panel.dataset.state="blocked";
-    title.textContent="Newspaper collection needs attention";
     const failed=(workflow.failed_or_incomplete_steps||[]).join(", ");
-    message.textContent="Today's source collection did not pass all checks."+(failed?" Blocked stages: "+failed+".":" Check the workflow report for details.");
+    if(workflow.failure_classification==="collection_not_started"){
+     title.textContent="Source collection did not start";
+     message.textContent="The workflow stopped before article collection began; no new articles were collected."+(failed?" Incomplete stages: "+failed+".":" Check the workflow report for details.");
+    }else if(workflow.failure_classification==="collection_failed"){
+     title.textContent="Source collection failed";
+     message.textContent="The online newspaper listings could not be collected completely."+(failed?" Failed stages: "+failed+".":" Check the workflow report for details.");
+    }else{
+     title.textContent="Newspaper collection needs attention";
+     message.textContent="Today's source collection did not pass all checks."+(failed?" Blocked stages: "+failed+".":" Check the workflow report for details.");
+    }
    }
   }catch(error){
    currentStatus=null;
