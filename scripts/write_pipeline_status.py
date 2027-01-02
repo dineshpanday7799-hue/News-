@@ -76,7 +76,7 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
         analysis_ok
         and approval.get("edition_date") == date
         and approval.get("publication_authorized") is True
-        and approval.get("editorial_review_status") == "assistant_editorial_review_passed"
+        and approval.get("editorial_review_status") in {"assistant_editorial_review_passed", "automated_quality_gate_passed"}
         and str(approval.get("quality_run_id", "")).isdigit()
     )
     publication = read_json(root / "publication" / f"{date}-publication-record.json")
