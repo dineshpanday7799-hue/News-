@@ -4,7 +4,7 @@
 This stage never deploys to GitHub Pages or writes to Notion. It records which
 production prerequisites are met and whether every automated publication prerequisite has passed. A fully
 green quality gate plus complete coverage, screening and link verification
-allows the separate publication workflow to publish automatically.
+allows a human-reviewed, date-specific editorial authorization to proceed to the separate publication workflow.
 """
 from __future__ import annotations
 
@@ -173,11 +173,11 @@ def assess(folder: Path, gorkha_path: Path | None = None,
         "github_pages_published": False,
         "notion_published": False,
         "decision": (
-            "ready_for_automated_publication"
+            "ready_for_editorial_authorization"
             if not blockers
             else "not_ready"
         ),
-        "note": "Automated publication requires a fully green article-quality gate, reconciled source coverage, complete candidate screening, verified original links and a rendered preview. Notion archiving is a separate post-publication operation and cannot block Pages publication.",
+        "note": "Editorial authorization may proceed only after a fully green article-quality gate, reconciled source coverage, complete candidate screening, verified original links, a rendered preview and a human review. This readiness report never authorizes or publishes. Notion archiving is a separate post-publication operation and cannot block Pages publication.",
     }
 
 
