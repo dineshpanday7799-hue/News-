@@ -1,0 +1,1626 @@
+{
+  "schema_version": 1,
+  "description": "Curated first-appearance plain-English explanations for every article in the four published editions from 30 December 2026 through 2 January 2027. Definitions are inserted immediately after terms in Section 3 only.",
+  "annotations": {
+    "2026-12-30/01-parliamentary-session.json": [
+      [
+        "requisition",
+        "a formal request made by the required number of lawmakers"
+      ],
+      [
+        "constitutional threshold",
+        "the minimum number of members required by the Constitution"
+      ],
+      [
+        "resolution motion",
+        "a formal proposal asking Parliament to take a position or direct action"
+      ],
+      [
+        "ordinances",
+        "temporary laws issued by the executive when Parliament is not legislating"
+      ],
+      [
+        "adjourned",
+        "formally paused a parliamentary sitting"
+      ],
+      [
+        "resettlement",
+        "moving people to a safer or different place to live"
+      ],
+      [
+        "prorogation",
+        "the formal ending of a parliamentary session"
+      ],
+      [
+        "executive",
+        "the branch of government that carries out laws and runs administration"
+      ],
+      [
+        "requisitioners",
+        "the lawmakers who formally requested the sitting"
+      ],
+      [
+        "judicial ruling",
+        "a formal decision made by a court"
+      ]
+    ],
+    "2026-12-30/02-judicial-council-probe.json": [
+      [
+        "charge sheet",
+        "the formal document listing criminal accusations and supporting allegations"
+      ],
+      [
+        "fixer",
+        "a person who claims to arrange outcomes through personal influence"
+      ],
+      [
+        "illicit proceeds",
+        "money or property believed to come from illegal activity"
+      ],
+      [
+        "launder",
+        "to disguise the illegal source of money"
+      ],
+      [
+        "habeas corpus petition",
+        "a court request to examine whether someone's detention is lawful"
+      ],
+      [
+        "bail",
+        "temporary release from custody while a case continues"
+      ],
+      [
+        "proceedings",
+        "the formal steps taken in a court case"
+      ],
+      [
+        "preliminary investigation",
+        "an initial inquiry to decide whether a fuller investigation is needed"
+      ],
+      [
+        "inquiry committee",
+        "a group formally appointed to examine facts and report findings"
+      ],
+      [
+        "impeachment",
+        "the constitutional process for investigating and potentially removing certain high officials"
+      ],
+      [
+        "binding court ruling",
+        "a court decision that must be followed as law"
+      ],
+      [
+        "statutory power",
+        "authority expressly given by an Act of Parliament"
+      ]
+    ],
+    "2026-12-30/03-nepse-restructuring.json": [
+      [
+        "restructuring",
+        "changing how an organisation is owned or organised"
+      ],
+      [
+        "capital market",
+        "the system where shares and other long-term investments are bought and sold"
+      ],
+      [
+        "strategic partner",
+        "an outside organisation brought in to provide expertise, investment or support"
+      ],
+      [
+        "corporate governance",
+        "the rules and practices used to direct and control an organisation"
+      ],
+      [
+        "market surveillance",
+        "checking trading activity to detect manipulation or rule-breaking"
+      ],
+      [
+        "clearing and settlement",
+        "the process of confirming trades and completing the transfer of money and securities"
+      ],
+      [
+        "risk management",
+        "identifying possible losses and taking steps to reduce them"
+      ],
+      [
+        "financial instruments",
+        "investment or financial contracts such as shares and bonds"
+      ],
+      [
+        "divestment",
+        "selling or reducing an owner's stake in an organisation"
+      ],
+      [
+        "shareholding",
+        "the ownership of a company through its shares"
+      ],
+      [
+        "golden share",
+        "a special share that gives its holder particular control rights"
+      ],
+      [
+        "regulatory independence",
+        "the ability of a regulator to make decisions without improper outside pressure"
+      ],
+      [
+        "political economy",
+        "how politics and economic interests influence one another"
+      ]
+    ],
+    "2026-12-30/04-youth-employment-migration.json": [
+      [
+        "labour approvals",
+        "official permits allowing people to take up foreign employment"
+      ],
+      [
+        "fiscal year",
+        "the 12-month period used by government for budgets and accounts"
+      ],
+      [
+        "renewed approvals",
+        "permits extended for workers already employed abroad"
+      ],
+      [
+        "labour market",
+        "the system in which employers seek workers and people seek jobs"
+      ],
+      [
+        "reintegration",
+        "helping people returning from abroad rebuild their lives and work at home"
+      ],
+      [
+        "subsidised interest",
+        "a loan interest rate partly paid or reduced through government support"
+      ],
+      [
+        "disbursement",
+        "the actual release or payment of money"
+      ],
+      [
+        "private-sector investment",
+        "money businesses put into starting or expanding activities"
+      ],
+      [
+        "representative survey",
+        "a survey designed to reflect the wider population"
+      ],
+      [
+        "administrative measure",
+        "a count recorded by an official system, not necessarily a count of unique people"
+      ]
+    ],
+    "2026-12-30/05-i-voting.json": [
+      [
+        "diaspora",
+        "people from a country who live in other countries"
+      ],
+      [
+        "scrutinised",
+        "carefully examined"
+      ],
+      [
+        "open-source software",
+        "software whose source code can be inspected by others"
+      ],
+      [
+        "single point of failure",
+        "one component whose failure can bring down the whole system"
+      ],
+      [
+        "anonymised batches",
+        "groups of records with personal identities removed"
+      ],
+      [
+        "distributed ledger",
+        "a shared digital record stored across multiple computers"
+      ],
+      [
+        "coercion resistance",
+        "protection against someone forcing a voter to vote a certain way"
+      ],
+      [
+        "malware",
+        "harmful software designed to damage, spy on or control a device"
+      ],
+      [
+        "verifiability",
+        "the ability to check independently that something is correct"
+      ],
+      [
+        "pilot",
+        "a small trial run before wider use"
+      ],
+      [
+        "binding policy",
+        "a rule or decision that institutions are legally required to follow"
+      ]
+    ],
+    "2026-12-30/06-geta-university-governance.json": [
+      [
+        "institutional autonomy",
+        "the ability of an institution to make its own decisions within the law"
+      ],
+      [
+        "mandate",
+        "the official purpose and authority given to an institution"
+      ],
+      [
+        "invoking",
+        "using a legal provision as the reason or authority for an action"
+      ],
+      [
+        "pro-chancellor",
+        "a senior university office-holder who assists or acts for the Chancellor under the law"
+      ],
+      [
+        "statutory",
+        "created, required or controlled by a law"
+      ],
+      [
+        "amendment bill",
+        "a proposed law to change an existing Act"
+      ],
+      [
+        "registrar",
+        "the university officer responsible for official records and administration"
+      ],
+      [
+        "inspection",
+        "an official examination to check conditions or compliance"
+      ],
+      [
+        "formal suspension",
+        "an official temporary removal from performing the duties of an office"
+      ],
+      [
+        "removal process",
+        "the legal steps required to take someone out of an official position"
+      ],
+      [
+        "procedural protections",
+        "rules that ensure a person is treated fairly during a formal process"
+      ],
+      [
+        "continuity",
+        "the ability of an organisation to keep functioning without interruption"
+      ]
+    ],
+    "2026-12-30/07-sajha-public-transport.json": [
+      [
+        "local units",
+        "municipal governments such as metropolitan, sub-metropolitan and rural municipalities"
+      ],
+      [
+        "memorandums of understanding",
+        "written agreements recording what organisations have agreed to do"
+      ],
+      [
+        "formalise",
+        "to make an arrangement official and documented"
+      ],
+      [
+        "trial period",
+        "a limited testing period before a service is fully established"
+      ],
+      [
+        "continuous monitoring",
+        "regular watching of a service or system while it operates"
+      ],
+      [
+        "electronic fare payment",
+        "paying transport charges digitally rather than only with cash"
+      ],
+      [
+        "accountability",
+        "the duty to explain decisions and accept responsibility for results"
+      ],
+      [
+        "operational problems",
+        "difficulties that affect the day-to-day running of a service"
+      ],
+      [
+        "vehicle utilisation",
+        "how much and how effectively vehicles are actually used"
+      ],
+      [
+        "user satisfaction",
+        "how satisfied people are with the service they receive"
+      ]
+    ],
+    "2026-12-30/08-pakhribas-ev-project.json": [
+      [
+        "implementation failure",
+        "a situation where an approved plan is not carried out as intended"
+      ],
+      [
+        "contractor",
+        "a person or company hired to complete specified work"
+      ],
+      [
+        "left in limbo",
+        "left unresolved, with no clear next step"
+      ],
+      [
+        "accountability",
+        "the duty to explain actions and accept responsibility"
+      ],
+      [
+        "extrajudicial punishment",
+        "punishment imposed outside the lawful court process"
+      ],
+      [
+        "contract remedies",
+        "legal or financial steps available when a party breaks a contract"
+      ],
+      [
+        "liquidated damages",
+        "a pre-agreed sum payable when a contract deadline or obligation is breached"
+      ],
+      [
+        "procurement documents",
+        "official records showing how a government contract was purchased or awarded"
+      ],
+      [
+        "documentary investigation",
+        "checking original records and written evidence to establish what happened"
+      ]
+    ],
+    "2026-12-30/09-rukum-east-tourism.json": [
+      [
+        "inter-provincial",
+        "involving more than one province"
+      ],
+      [
+        "stakeholders",
+        "people or organisations affected by or involved in an issue"
+      ],
+      [
+        "biodiversity",
+        "the variety of plants, animals and other living things in an area"
+      ],
+      [
+        "itinerary",
+        "a planned route or schedule for a journey"
+      ],
+      [
+        "destination mapping",
+        "identifying and recording places that could attract visitors"
+      ],
+      [
+        "viable business",
+        "a business that can realistically operate and earn enough to continue"
+      ],
+      [
+        "regional integration",
+        "linking nearby places so they can work or develop together"
+      ],
+      [
+        "insurgency",
+        "an organised armed rebellion against a government"
+      ],
+      [
+        "carrying capacity",
+        "the number of visitors an area can handle without unacceptable damage"
+      ],
+      [
+        "benefit-sharing",
+        "ensuring local people receive a fair share of the gains"
+      ],
+      [
+        "familiarisation visit",
+        "a visit made to learn about a destination before promoting or selling it"
+      ]
+    ],
+    "2026-12-30/10-barpak-dalit-housing.json": [
+      [
+        "habitation",
+        "a place where people live"
+      ],
+      [
+        "acquire",
+        "to take ownership or control of land through a legal process"
+      ],
+      [
+        "mandamus",
+        "a court order directing a public authority to perform a legal duty"
+      ],
+      [
+        "writ of certiorari",
+        "a court order that cancels an unlawful decision of a lower authority"
+      ],
+      [
+        "compensation",
+        "money or replacement property given for a loss"
+      ],
+      [
+        "judicial remedy",
+        "a solution or order provided by a court"
+      ],
+      [
+        "inter-agency",
+        "involving two or more government offices or organisations"
+      ],
+      [
+        "aggregate",
+        "combined into one total"
+      ],
+      [
+        "implementation",
+        "putting a decision or order into practical effect"
+      ],
+      [
+        "administrative action",
+        "steps taken by government offices to carry out their responsibilities"
+      ]
+    ],
+    "2026-12-31/01-year-end-political-climate-review.json": [
+      [
+        "election government",
+        "a temporary administration formed mainly to conduct an election"
+      ],
+      [
+        "two-thirds majority",
+        "support from at least two-thirds of all members"
+      ],
+      [
+        "substantive grounds",
+        "strong legal or factual reasons, not merely formal claims"
+      ],
+      [
+        "detention",
+        "keeping a person in custody"
+      ],
+      [
+        "reconstruction needs",
+        "the estimated resources required to rebuild after damage"
+      ],
+      [
+        "fiscal pressure",
+        "financial strain on the government's budget"
+      ],
+      [
+        "macroeconomic",
+        "relating to the economy as a whole"
+      ],
+      [
+        "foreign-exchange reserves",
+        "foreign currencies held by a country's central bank"
+      ],
+      [
+        "remittances",
+        "money sent home by people working abroad"
+      ],
+      [
+        "excess liquidity",
+        "more money available in banks than borrowers currently want"
+      ],
+      [
+        "climate-induced losses",
+        "damage or costs caused by climate-related events"
+      ],
+      [
+        "disproportionate",
+        "much greater or heavier than would be expected in comparison"
+      ],
+      [
+        "connectivity",
+        "transport or communication links between places"
+      ],
+      [
+        "franchise cricket",
+        "cricket organised around privately owned teams and commercial leagues"
+      ],
+      [
+        "grassroots competition",
+        "sport played at local or beginner levels"
+      ]
+    ],
+    "2026-12-31/02-hotel-investment-and-tourism-capacity.json": [
+      [
+        "investment pipeline",
+        "projects planned or being prepared for investment"
+      ],
+      [
+        "statutory requirements",
+        "conditions that must be followed because the law requires them"
+      ],
+      [
+        "service apartments",
+        "furnished units offering hotel-like services for longer stays"
+      ],
+      [
+        "insurgency",
+        "an organised armed rebellion against a government"
+      ],
+      [
+        "occupancy",
+        "the share of available rooms that are actually occupied"
+      ],
+      [
+        "value added",
+        "the value a business creates after subtracting the cost of inputs it buys"
+      ],
+      [
+        "turnover",
+        "the total value of sales made by a business"
+      ],
+      [
+        "credit exposure",
+        "the amount a lender could lose if borrowers cannot repay"
+      ],
+      [
+        "outstanding lending",
+        "loans that have been given and have not yet been repaid"
+      ],
+      [
+        "cash flow",
+        "money moving into and out of a business"
+      ],
+      [
+        "impair loan repayment",
+        "make it harder for borrowers to repay their loans"
+      ],
+      [
+        "royalty",
+        "a fee paid to government for permission to use a resource or licence"
+      ],
+      [
+        "demand forecasting",
+        "estimating how much customers will want in the future"
+      ],
+      [
+        "bed-nights",
+        "one guest occupying one bed for one night"
+      ],
+      [
+        "scenario calculations",
+        "estimates based on assumed conditions, not guaranteed outcomes"
+      ]
+    ],
+    "2026-12-31/03-national-games-management-lessons.json": [
+      [
+        "stakeholders",
+        "people or organisations affected by or involved in an issue"
+      ],
+      [
+        "contingencies",
+        "backup plans for problems that may arise"
+      ],
+      [
+        "ad hoc",
+        "done for a particular situation rather than through a permanent system"
+      ],
+      [
+        "dispute-resolution mechanisms",
+        "formal ways to settle disagreements"
+      ],
+      [
+        "eligibility",
+        "the conditions someone must meet to take part"
+      ],
+      [
+        "integrity",
+        "honesty and fairness in a process or competition"
+      ],
+      [
+        "investigation committee",
+        "a group formally appointed to examine facts"
+      ],
+      [
+        "baton charge",
+        "police use of batons to disperse or control a crowd"
+      ],
+      [
+        "financial burden",
+        "a cost or expense that creates pressure"
+      ],
+      [
+        "logistics",
+        "the practical arrangements needed to move people, equipment and supplies"
+      ],
+      [
+        "institutional improvement",
+        "lasting changes to how an organisation works"
+      ]
+    ],
+    "2026-12-31/04-provincial-governments-and-coalition-instability.json": [
+      [
+        "coalition",
+        "an alliance of political parties formed to govern together"
+      ],
+      [
+        "ministerial reshuffles",
+        "changes in who holds ministerial positions"
+      ],
+      [
+        "administrative continuity",
+        "the ability of government work to continue without interruption"
+      ],
+      [
+        "confidence vote",
+        "a parliamentary vote testing whether a government still has majority support"
+      ],
+      [
+        "constitutionally stipulated",
+        "required or set by the Constitution"
+      ],
+      [
+        "cabinet portfolios",
+        "the ministries or responsibilities assigned to ministers"
+      ],
+      [
+        "succession dispute",
+        "a disagreement over who should take over a leadership position"
+      ],
+      [
+        "endorse",
+        "to formally approve or support"
+      ],
+      [
+        "statutory deadline",
+        "a time limit fixed by law"
+      ],
+      [
+        "oversight",
+        "checking whether an authority is acting properly"
+      ],
+      [
+        "intra-party",
+        "taking place within the same political party"
+      ],
+      [
+        "constitutional determination",
+        "a formal legal conclusion about what the Constitution permits"
+      ]
+    ],
+    "2026-12-31/05-unifil-nepal-peacekeeping-and-withdrawal.json": [
+      [
+        "military observers",
+        "personnel who monitor and report on security conditions"
+      ],
+      [
+        "mandate",
+        "the official authority and duties given to an organisation"
+      ],
+      [
+        "cessation-of-hostilities",
+        "an agreement or arrangement to stop fighting"
+      ],
+      [
+        "violations",
+        "actions that break a rule or agreement"
+      ],
+      [
+        "drawdown",
+        "the gradual reduction of a military or peacekeeping presence"
+      ],
+      [
+        "contingent",
+        "a group of personnel sent as one unit"
+      ],
+      [
+        "uniformed personnel",
+        "military, police or other service members wearing official uniforms"
+      ],
+      [
+        "maritime awareness",
+        "the ability to monitor and understand activity at sea"
+      ],
+      [
+        "counter-smuggling",
+        "actions to prevent the illegal movement of goods or people"
+      ],
+      [
+        "liquidation",
+        "the final administrative closing of an organisation or mission"
+      ],
+      [
+        "multilateral support",
+        "assistance provided by several countries or international organisations"
+      ]
+    ],
+    "2026-12-31/06-ukraine-temporary-ceasefire-and-prisoner-exchange.json": [
+      [
+        "truce",
+        "a temporary agreement to stop fighting"
+      ],
+      [
+        "ceasefire",
+        "an agreement or order to stop shooting and other attacks"
+      ],
+      [
+        "monitoring mechanism",
+        "a system for checking whether an agreement is being followed"
+      ],
+      [
+        "facilitating",
+        "helping a process or discussion take place"
+      ],
+      [
+        "comprehensive peace",
+        "a broader agreement intended to settle the main causes of a conflict"
+      ],
+      [
+        "diplomatic track",
+        "the channel through which governments negotiate"
+      ],
+      [
+        "framework",
+        "a basic plan or structure for further decisions"
+      ],
+      [
+        "good faith",
+        "acting honestly and genuinely rather than trying to deceive"
+      ],
+      [
+        "sovereignty",
+        "a country's authority to govern itself"
+      ],
+      [
+        "security guarantees",
+        "promises or arrangements intended to protect a country from attack"
+      ],
+      [
+        "confidence-building",
+        "actions intended to increase trust between opposing sides"
+      ]
+    ],
+    "2026-12-31/07-chitwan-jungle-lodges-conservation-and-tourism.json": [
+      [
+        "gazetted",
+        "formally declared or published in the government gazette"
+      ],
+      [
+        "lease agreements",
+        "contracts allowing someone to use property for a set period"
+      ],
+      [
+        "writ petition",
+        "a formal request asking a court to protect a legal right or correct an unlawful action"
+      ],
+      [
+        "quashed",
+        "cancelled by a court"
+      ],
+      [
+        "regulatory amendments",
+        "changes to rules made under an Act"
+      ],
+      [
+        "buffer zone",
+        "the area around a protected park where special rules apply"
+      ],
+      [
+        "core area",
+        "the main protected part of a park or reserve"
+      ],
+      [
+        "carrying capacity",
+        "the number of visitors an area can handle without unacceptable damage"
+      ],
+      [
+        "zoning",
+        "dividing an area into parts with different permitted uses"
+      ],
+      [
+        "benefit-sharing",
+        "ensuring local people receive a fair share of the gains"
+      ],
+      [
+        "enforceable penalties",
+        "punishments that authorities can legally impose"
+      ],
+      [
+        "ecological impacts",
+        "effects on habitats, wildlife and natural systems"
+      ]
+    ],
+    "2026-12-31/08-nepali-sports-2026-year-review.json": [
+      [
+        "qualifying stage",
+        "a competition used to decide who advances to a main tournament"
+      ],
+      [
+        "play-off",
+        "a match or short series used to decide qualification or a final position"
+      ],
+      [
+        "suspension",
+        "an official temporary stopping of participation or activity"
+      ],
+      [
+        "governance",
+        "the way an organisation is directed, controlled and held accountable"
+      ],
+      [
+        "contingent",
+        "a group of people sent to represent a country or organisation"
+      ],
+      [
+        "boycott",
+        "a refusal to take part as a form of protest"
+      ],
+      [
+        "small fields",
+        "competitions with very few participants"
+      ],
+      [
+        "para-sport",
+        "sport designed for or involving athletes with disabilities"
+      ],
+      [
+        "course record",
+        "the fastest recorded performance on a particular route"
+      ],
+      [
+        "grassroots sport",
+        "sport played at local and beginner levels"
+      ]
+    ],
+    "2027-01-01/article-01-opposition-winter-session.json": [
+      [
+        "legislative authority",
+        "Parliament's legal power to make laws"
+      ],
+      [
+        "constitutional supremacy",
+        "the principle that the Constitution is the highest law"
+      ],
+      [
+        "requisition mechanism",
+        "the constitutional procedure allowing a required number of lawmakers to request a sitting"
+      ],
+      [
+        "rule of law",
+        "the principle that everyone, including government, must obey the law"
+      ],
+      [
+        "communal tension",
+        "hostility or conflict between different community groups"
+      ],
+      [
+        "admissibility",
+        "whether a proposal is allowed to be considered under the rules"
+      ],
+      [
+        "procedural fate",
+        "what happens to a proposal under the formal rules and steps"
+      ]
+    ],
+    "2027-01-01/article-05-kirtipur-heritage.json": [
+      [
+        "oral tradition",
+        "stories and knowledge passed down by speaking rather than writing"
+      ],
+      [
+        "frontier settlement",
+        "a community located near the edge of a kingdom or territory"
+      ],
+      [
+        "inscription",
+        "words carved or written on a stone, metal or building"
+      ],
+      [
+        "Malla-era",
+        "relating to the period when the Malla kings ruled parts of the Kathmandu Valley"
+      ],
+      [
+        "dilapidated",
+        "old and badly damaged because of neglect or age"
+      ],
+      [
+        "conservation",
+        "protecting and maintaining a historic place"
+      ],
+      [
+        "architectural guidelines",
+        "rules about how a building should be designed or repaired"
+      ],
+      [
+        "grant schemes",
+        "government programmes that provide money for a specific purpose"
+      ],
+      [
+        "budget misallocation",
+        "money being assigned to priorities in an unsuitable or unfair way"
+      ]
+    ],
+    "2027-01-01/article-06-national-para-games.json": [
+      [
+        "inclusion",
+        "making sure people can participate rather than being left out"
+      ],
+      [
+        "state ownership",
+        "government acceptance of responsibility for an issue"
+      ],
+      [
+        "provincial legislature",
+        "the elected assembly that makes laws for a province"
+      ],
+      [
+        "allocated",
+        "officially set aside for a particular purpose"
+      ],
+      [
+        "fiscal year",
+        "the 12-month period used by government for budgets and accounts"
+      ],
+      [
+        "release order",
+        "official permission to make budget money available for spending"
+      ],
+      [
+        "expenditure record",
+        "a document showing how money was actually spent"
+      ],
+      [
+        "marginalised",
+        "treated as less important or denied equal opportunities"
+      ],
+      [
+        "accessibility",
+        "how easily people, including people with disabilities, can use a place or service"
+      ],
+      [
+        "coordination arrangement",
+        "an agreed way for different organisations to work together"
+      ]
+    ],
+    "2027-01-01/article-08-ddc-alleged-fraud.json": [
+      [
+        "charge sheet",
+        "the formal document listing criminal accusations and supporting allegations"
+      ],
+      [
+        "chilling centre",
+        "a facility that cools and stores milk after it is collected"
+      ],
+      [
+        "solids-not-fat",
+        "the parts of milk other than water and fat, such as protein and minerals"
+      ],
+      [
+        "manipulated",
+        "changed dishonestly to produce a false result"
+      ],
+      [
+        "misappropriation",
+        "using money or property for a purpose it was not authorised for"
+      ],
+      [
+        "sealed quotations",
+        "price offers submitted in closed envelopes so they cannot be seen before opening"
+      ],
+      [
+        "absconding",
+        "having fled or hidden to avoid arrest or legal process"
+      ],
+      [
+        "defendants",
+        "people formally accused in a court case"
+      ],
+      [
+        "arrears",
+        "money that should have been paid earlier but remains unpaid"
+      ],
+      [
+        "prosecutors",
+        "lawyers who bring a criminal case on behalf of the state"
+      ],
+      [
+        "oversight",
+        "checking whether an organisation is acting properly"
+      ],
+      [
+        "reconciled",
+        "checked and matched so that differences are explained"
+      ]
+    ],
+    "2027-01-01/article-09-china-party-briefing.json": [
+      [
+        "plenary",
+        "a full meeting attended by all members of a committee or body"
+      ],
+      [
+        "self-governance",
+        "the process by which an organisation regulates and manages itself"
+      ],
+      [
+        "party discipline",
+        "rules and standards members of a political party are expected to follow"
+      ],
+      [
+        "governance",
+        "the way an organisation or government is directed and controlled"
+      ],
+      [
+        "bilateral",
+        "involving two countries or parties"
+      ],
+      [
+        "implementation",
+        "putting an agreement or plan into practical effect"
+      ],
+      [
+        "binding commitment",
+        "a promise that creates a formal obligation"
+      ],
+      [
+        "political and organisational priorities",
+        "the main political goals and internal tasks an organisation chooses to focus on"
+      ]
+    ],
+    "2027-01-01/article-11-kathmandu-tarai-expressway.json": [
+      [
+        "physical progress",
+        "the amount of construction work actually completed"
+      ],
+      [
+        "financial progress",
+        "the share of the project budget spent or accounted for"
+      ],
+      [
+        "substructure",
+        "the foundations and supporting parts beneath a bridge or structure"
+      ],
+      [
+        "overarching law",
+        "a broad law that provides the main legal framework for a subject"
+      ],
+      [
+        "expedite",
+        "to make a process happen faster"
+      ],
+      [
+        "procurement transparency",
+        "openness about how public contracts are awarded and managed"
+      ],
+      [
+        "detailed project report",
+        "the technical and financial plan setting out how a project will be built"
+      ],
+      [
+        "land acquisition",
+        "the legal process of obtaining land for a public project"
+      ],
+      [
+        "archaeological",
+        "relating to the study or protection of historic human remains and sites"
+      ],
+      [
+        "tunnel bores",
+        "the separate tunnel passages excavated through a hill or mountain"
+      ],
+      [
+        "sub-base",
+        "a supporting road layer placed below the main base layer"
+      ],
+      [
+        "blacktopping",
+        "laying asphalt on a road surface"
+      ],
+      [
+        "service lanes",
+        "smaller side roads that provide access alongside a main road"
+      ],
+      [
+        "cash-flow statement",
+        "a record showing money entering and leaving a project or organisation"
+      ]
+    ],
+    "2027-01-01/article-13-blackbuck-conservation.json": [
+      [
+        "predation",
+        "animals being hunted and killed by other animals"
+      ],
+      [
+        "mortality",
+        "the number of deaths in a population over a period"
+      ],
+      [
+        "encroachment",
+        "unauthorised occupation or use of land"
+      ],
+      [
+        "biodiversity",
+        "the variety of plants, animals and other living things in an area"
+      ],
+      [
+        "conservation area",
+        "a place given special protection to preserve wildlife and nature"
+      ],
+      [
+        "ranger",
+        "an official who protects and manages a park or conservation area"
+      ],
+      [
+        "fiscal year",
+        "the 12-month period used by government for budgets and accounts"
+      ],
+      [
+        "hectares",
+        "a unit of land area equal to 10,000 square metres"
+      ]
+    ],
+    "2027-01-02/article-01-us-israel-renew-strikes-on-iran-as-tehran-threatens-retaliation-.json": [
+      [
+        "escalation",
+        "an increase in the seriousness or intensity of a conflict"
+      ],
+      [
+        "stalemate",
+        "a situation where neither side can make progress or win"
+      ],
+      [
+        "maritime security",
+        "the safety and protection of ships and sea routes"
+      ],
+      [
+        "retaliation",
+        "an action taken in response to an attack or harmful act"
+      ],
+      [
+        "spillover risks",
+        "the chance that a conflict will affect nearby countries or other areas"
+      ],
+      [
+        "sanctions",
+        "official restrictions used to pressure a country or organisation"
+      ],
+      [
+        "airspace closure",
+        "a decision to stop aircraft from flying through a country's airspace"
+      ],
+      [
+        "interception debris",
+        "pieces falling from objects destroyed while being stopped in the air"
+      ],
+      [
+        "diplomatic activity",
+        "communication and negotiation between governments"
+      ],
+      [
+        "regional escalation",
+        "an increase in conflict affecting several countries in one area"
+      ]
+    ],
+    "2027-01-02/article-02-unravelling-the-legends-of-rato-machhindranath-jatra.json": [
+      [
+        "oral tradition",
+        "stories and knowledge passed down by speaking rather than writing"
+      ],
+      [
+        "ritual",
+        "an action performed in a fixed way for religious or cultural reasons"
+      ],
+      [
+        "deity",
+        "a god or divine being worshipped by people"
+      ],
+      [
+        "tantric priest",
+        "a religious specialist who performs rituals using Tantric traditions"
+      ],
+      [
+        "nagas",
+        "serpent beings in Hindu and Buddhist traditions, often linked with water"
+      ],
+      [
+        "folkloric narratives",
+        "traditional stories passed down through a community"
+      ],
+      [
+        "sagun offering",
+        "a traditional gift or food offering given as a sign of respect and good fortune"
+      ],
+      [
+        "chariot",
+        "a large wheeled vehicle used to carry a deity during a festival"
+      ],
+      [
+        "artisan",
+        "a skilled person who makes things by hand"
+      ],
+      [
+        "intergenerational",
+        "passed between different generations of a family or community"
+      ]
+    ],
+    "2027-01-02/article-04-taking-the-village-out-of-the-artist.json": [
+      [
+        "printmaking",
+        "making artworks by transferring ink from a prepared surface onto paper or another material"
+      ],
+      [
+        "matrix",
+        "the prepared surface from which an image is printed"
+      ],
+      [
+        "relief printing",
+        "a method where ink is applied to raised parts of a surface"
+      ],
+      [
+        "intaglio",
+        "a printing method where ink sits in grooves cut into a surface"
+      ],
+      [
+        "planographic",
+        "a printing method using a flat surface rather than raised or cut areas"
+      ],
+      [
+        "screen printing",
+        "a method that pushes ink through a fine mesh screen"
+      ],
+      [
+        "discipline",
+        "a field of study or practice with its own skills and methods"
+      ],
+      [
+        "drypoint",
+        "a printmaking method where an image is scratched directly into a plate"
+      ],
+      [
+        "metaphor",
+        "an image or expression used to represent a wider idea"
+      ],
+      [
+        "intergenerational",
+        "involving or passed between different generations"
+      ]
+    ],
+    "2027-01-02/article-05-book-review-revisiting-the-enigma-that-was-manabendra-nath-roy.json": [
+      [
+        "theorist",
+        "a person who develops ideas to explain how society or politics should work"
+      ],
+      [
+        "radical democracy",
+        "a form of democracy that seeks deeper public participation and equality"
+      ],
+      [
+        "Radical Humanism",
+        "Roy's political philosophy centred on human freedom, reason and individual dignity"
+      ],
+      [
+        "anti-colonial nationalism",
+        "political action aimed at ending foreign rule and gaining national independence"
+      ],
+      [
+        "revolutionary politics",
+        "political activity seeking major or fundamental change"
+      ],
+      [
+        "Communist International",
+        "an organisation formed to coordinate communist parties across countries"
+      ],
+      [
+        "national bourgeoisie",
+        "the locally based business-owning class in a country"
+      ],
+      [
+        "expulsion",
+        "formal removal from an organisation"
+      ],
+      [
+        "suppression",
+        "preventing people from expressing or acting on ideas"
+      ],
+      [
+        "memoirs",
+        "a person's written account of their own life and experiences"
+      ],
+      [
+        "patriarchal bias",
+        "unfair preference for men's roles and viewpoints"
+      ],
+      [
+        "historiographical",
+        "relating to how history is researched, written and interpreted"
+      ]
+    ],
+    "2027-01-02/article-09-are-nepali-footballers-finally-taking-fitness-seriously.json": [
+      [
+        "physiotherapy",
+        "treatment that uses movement and physical exercises to restore or improve the body"
+      ],
+      [
+        "lost consciousness",
+        "became temporarily unaware and unable to respond"
+      ],
+      [
+        "CPR",
+        "emergency chest compressions and breaths used when someone's heart or breathing has stopped"
+      ],
+      [
+        "ligament tears",
+        "injuries where strong tissue connecting bones is partly or fully torn"
+      ],
+      [
+        "hamstring strains",
+        "injuries to the muscles at the back of the thigh"
+      ],
+      [
+        "Pre-Competition Medical Assessments",
+        "health checks carried out before an athlete is allowed to compete"
+      ],
+      [
+        "underlying heart risks",
+        "hidden heart problems that may cause serious illness"
+      ],
+      [
+        "sudden cardiac arrest",
+        "when the heart suddenly stops pumping blood effectively"
+      ],
+      [
+        "binding rule",
+        "a rule that organisations are legally or officially required to follow"
+      ],
+      [
+        "injury prevention",
+        "steps taken to reduce the chance of athletes being hurt"
+      ]
+    ],
+    "2027-01-02/article-10-nepal-pushes-for-operationalising-promised-access-to-gujarat-and.json": [
+      [
+        "operationalising",
+        "putting an agreement or promise into practical use"
+      ],
+      [
+        "trade and transit",
+        "the movement of goods across borders and through another country's territory"
+      ],
+      [
+        "Inter-Governmental Committee",
+        "an official committee where representatives of two governments discuss shared issues"
+      ],
+      [
+        "bilateral",
+        "involving two countries"
+      ],
+      [
+        "market access",
+        "the ability to sell goods or services in another country's market"
+      ],
+      [
+        "customs procedures",
+        "official checks and paperwork for goods crossing a border"
+      ],
+      [
+        "renewal cycles",
+        "the regular periods when an agreement is extended or reviewed"
+      ],
+      [
+        "terminate",
+        "to formally bring an agreement or arrangement to an end"
+      ],
+      [
+        "transit route",
+        "an approved path used to move goods through a country"
+      ],
+      [
+        "inland container depot",
+        "an inland facility where shipping containers and customs processes are handled"
+      ],
+      [
+        "freight rates",
+        "the prices charged to transport goods"
+      ],
+      [
+        "certification",
+        "official confirmation that a product meets required standards"
+      ],
+      [
+        "anti-dumping duties",
+        "extra import taxes imposed when goods are judged to be sold unfairly cheaply"
+      ],
+      [
+        "anti-subsidy duty",
+        "an extra import tax intended to offset financial support given by another government"
+      ],
+      [
+        "regulatory conditions",
+        "the rules and official requirements that must be met"
+      ]
+    ],
+    "2027-01-02/article-12-new-rules-allow-birth-death-registration-where-people-live.json": [
+      [
+        "vital events",
+        "officially recorded life events such as births, deaths, marriages and divorces"
+      ],
+      [
+        "local registrar",
+        "the local official responsible for recording births, deaths and other civil events"
+      ],
+      [
+        "amendment",
+        "a formal change made to an existing law or rule"
+      ],
+      [
+        "biometric verification",
+        "checking identity through physical features such as fingerprints or facial patterns"
+      ],
+      [
+        "fraudulent registration",
+        "an official record created using false information or identity"
+      ],
+      [
+        "decentralising",
+        "moving a service or decision closer to local communities"
+      ],
+      [
+        "eligibility conditions",
+        "the requirements a person must meet to qualify"
+      ],
+      [
+        "safeguards",
+        "rules or checks designed to prevent harm, misuse or mistakes"
+      ],
+      [
+        "duplicate entries",
+        "more than one record for the same person or event"
+      ]
+    ],
+    "2027-01-02/article-13-rs80-billion-in-cooperative-deposits-yet-to-be-returned.json": [
+      [
+        "depositors",
+        "people who place money in a bank or cooperative for safekeeping"
+      ],
+      [
+        "liabilities",
+        "money or other obligations that an organisation owes"
+      ],
+      [
+        "settlement",
+        "the process of resolving an amount owed or a financial claim"
+      ],
+      [
+        "revolving relief fund",
+        "a fund designed to be used, repaid and used again"
+      ],
+      [
+        "reimbursement",
+        "paying money back to someone who has already spent it"
+      ],
+      [
+        "arrears",
+        "money that should have been paid earlier but remains unpaid"
+      ],
+      [
+        "jurisdiction",
+        "the legal authority of an office or government body to deal with an issue"
+      ],
+      [
+        "recovery",
+        "getting back money that was lost or not repaid"
+      ],
+      [
+        "fragmented jurisdiction",
+        "responsibility divided among several authorities, making coordination difficult"
+      ],
+      [
+        "disbursement",
+        "the actual release or payment of money"
+      ],
+      [
+        "cash repayment",
+        "money actually returned to a person's bank account or in cash"
+      ]
+    ],
+    "2027-01-02/article-14-when-the-snow-comes-the-struggle-for-survival-begins.json": [
+      [
+        "high-altitude communities",
+        "settlements located high in the mountains"
+      ],
+      [
+        "grazing grounds",
+        "land where livestock feed on grass and other plants"
+      ],
+      [
+        "seasonal movement",
+        "moving people or animals between places at different times of year"
+      ],
+      [
+        "fodder",
+        "food such as grass or hay kept for livestock"
+      ],
+      [
+        "chauri",
+        "a yak-cow crossbreed commonly raised in Himalayan regions"
+      ],
+      [
+        "subsistence",
+        "producing or earning only what is needed for basic living"
+      ],
+      [
+        "livestock",
+        "farm animals kept for food, work or income"
+      ],
+      [
+        "mortality",
+        "the number of deaths in a population over a period"
+      ],
+      [
+        "food security",
+        "reliable access to enough safe and nutritious food"
+      ],
+      [
+        "roadheads",
+        "the points where a road ends and travel continues by foot or animals"
+      ]
+    ],
+    "2027-01-02/article-15-nepal-draws-record-tourists-despite-a-turbulent-year.json": [
+      [
+        "international arrivals",
+        "visitors entering a country from abroad"
+      ],
+      [
+        "occupancy",
+        "the share of available rooms that are actually occupied"
+      ],
+      [
+        "service exports",
+        "services sold to customers in other countries"
+      ],
+      [
+        "market confidence",
+        "the level of trust investors or customers have in a market"
+      ],
+      [
+        "conversion",
+        "turning interest or promotion into actual bookings or visits"
+      ],
+      [
+        "connectivity",
+        "transport or communication links between places"
+      ],
+      [
+        "destination weddings",
+        "weddings held at a location chosen partly because of its travel or tourism appeal"
+      ],
+      [
+        "local economic benefits",
+        "income, jobs and business opportunities received by people in the area"
+      ]
+    ],
+    "2027-01-02/article-16-flood-camp-evictions-force-many-children-out-of-school.json": [
+      [
+        "displaced",
+        "forced to leave one's home because of danger or hardship"
+      ],
+      [
+        "directive",
+        "an official instruction that must be followed"
+      ],
+      [
+        "educational institutions",
+        "schools, colleges and other organisations providing education"
+      ],
+      [
+        "directly affected",
+        "personally experiencing the harm, rather than being counted only indirectly"
+      ],
+      [
+        "reconciled list",
+        "a combined record checked against different sources so missing or duplicate names are found"
+      ],
+      [
+        "accommodation",
+        "a place to live or stay"
+      ],
+      [
+        "continuity of education",
+        "the ability to keep learning without major interruption"
+      ],
+      [
+        "coordination gap",
+        "a failure of different offices or organisations to share information and work together"
+      ],
+      [
+        "enrolment",
+        "the formal process of registering a student at a school"
+      ]
+    ]
+  }
+}
