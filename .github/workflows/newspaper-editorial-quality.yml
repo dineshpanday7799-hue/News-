@@ -103,6 +103,14 @@ jobs:
             cp -R source-artifact/source-evidence .
           fi
 
+      - name: Re-extract the exact collected candidates with the current verified parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE="${{ steps.request.outputs.edition_date }}"
+          python3 scripts/extract_articles.py "collection-output/collection-$DATE.json"
+          test -s "collection-output/extraction-$DATE.json"
+
       - name: Verify required dated source and analysis files
         shell: bash
         run: |
