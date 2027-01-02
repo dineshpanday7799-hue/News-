@@ -2,7 +2,7 @@
   "schema_version": 1,
   "edition_date": "2027-01-02",
   "source_run_id": "53266699727",
-  "purpose": "Repeat non-publishing quality review with explicit per-candidate extraction diagnostics. Preserve the full coverage gate and do not authorize publication.",
+  "purpose": "Run non-publishing quality review against the latest successful source collection, freshly re-extracting all exact online candidates using the current parser. Keep all coverage and editorial authorization safeguards.",
   "publication_authorized": false,
-  "review_revision": 4
+  "review_revision": 5
 }
