@@ -130,33 +130,6 @@ jobs:
       - name: Run repository tests
         run: python3 -m unittest discover -s tests -v
 
-      - name: Diagnose any incomplete source extraction without changing the coverage gate
-        env:
-          EDITION_DATE: ${{ steps.request.outputs.edition_date }}
-        run: |
-          python3 - <<'PY'
-          import json, os
-          from pathlib import Path
-          date = os.environ["EDITION_DATE"]
-          root = Path("collection-output")
-          collection = json.loads((root / f"collection-{date}.json").read_text(encoding="utf-8"))
-          extraction = json.loads((root / f"extraction-{date}.json").read_text(encoding="utf-8"))
-          rows = extraction.get("articles", [])
-          print(f"Collection status: {collection.get('overall_status')}")
-          print(f"Extraction candidates: {extraction.get('candidate_count_today')}; rows: {len(rows)}; not attempted: {extraction.get('not_attempted_due_to_limit', 0)}")
-          for row in rows:
-              if row.get("extraction_status") != "extracted" or row.get("source_identity_verified") is not True:
-                  print(json.dumps({
-                      "url": row.get("source_url") or row.get("original_article_url"),
-                      "extraction_status": row.get("extraction_status"),
-                      "source_identity_verified": row.get("source_identity_verified"),
-                      "reason": row.get("reason") or row.get("error") or row.get("failure_reason"),
-                      "all_extraction_fields": row,
-                  }, ensure_ascii=False))
-          if extraction.get("truncated") is True or extraction.get("not_attempted_due_to_limit", 0):
-              print("Extraction report is truncated or some candidates were not attempted.")
-          PY
-
       - name: Recheck today's original article URLs
         run: python3 scripts/check_article_links.py "collection-output/collection-${{ steps.request.outputs.edition_date }}.json"
 
