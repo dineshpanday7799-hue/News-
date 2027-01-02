@@ -46,37 +46,54 @@ def inline(value: str) -> str:
 
 
 def format_syllabus_connections(source: str) -> str:
-    """Render every syllabus mapping as its own standard green callout.
-
-    Accepts legacy plain-paragraph mappings and preserves already formatted
-    callouts. The paper/category and code/full official topic remain distinct.
-    """
-    if "<callout " in source:
-        return source
-    blocks = [block.strip() for block in re.split(r"\n\s*\n", source.strip()) if block.strip()]
-    formatted = []
-    for block in blocks:
-        match = re.match(r"^\*\*(.*?)\*\*\s*\n\s*(Why relevant:.*)$", block, flags=re.S | re.I)
-        if not match:
-            # Do not silently discard unexpected editorial content.
-            formatted.append(block)
-            continue
-        heading = match.group(1).strip()
-        relevance = match.group(2).strip()
-        topic = re.match(r"^(.*?)\s+—\s+(P[1-4]-[\d.]+)\s+—\s+(.+)$", heading)
-        if not topic:
-            formatted.append(block)
-            continue
-        paper_category = topic.group(1).strip()
-        code_title = f"{topic.group(2).strip()} — {topic.group(3).strip()}"
-        formatted.append(
+    """Normalize every syllabus mapping into the same three-line green callout."""
+    def normalize_plain(block: str) -> str:
+        lines = [line.strip() for line in block.strip().splitlines() if line.strip()]
+        if len(lines) < 2:
+            return block.strip()
+        first = re.fullmatch(r"\*\*(.*?)\*\*", lines[0])
+        if not first:
+            return block.strip()
+        first_text = first.group(1).strip()
+        paper = ""
+        code_title = ""
+        relevance_index = 1
+        combined = re.match(r"^(.*?)\s+—\s+(P[1-4]-[\d.]+)\s+—\s+(.+)$", first_text)
+        if combined:
+            paper = combined.group(1).strip()
+            code_title = f"{combined.group(2).strip()} — {combined.group(3).strip()}"
+        elif len(lines) >= 3:
+            second = re.fullmatch(r"\*\*(.*?)\*\*", lines[1])
+            if second and re.match(r"^P[1-4]-[\d.]+\s+—\s+.+$", second.group(1).strip()):
+                paper = first_text
+                code_title = second.group(1).strip()
+                relevance_index = 2
+        if not paper or not code_title or relevance_index >= len(lines):
+            return block.strip()
+        relevance = " ".join(lines[relevance_index:]).strip()
+        if not re.match(r"^Why relevant:", relevance, flags=re.I):
+            return block.strip()
+        return (
             '<callout color="green_bg">\n'
-            f'**{paper_category}**\n\n'
+            f'**{paper}**\n\n'
             f'**{code_title}**\n\n'
             f'{relevance}\n'
             '</callout>'
         )
-    return "\n\n".join(formatted)
+
+    # Keep existing callouts intact while still repairing plain mappings in
+    # mixed or partially formatted sections.
+    parts = re.split(r'(<callout\b[\s\S]*?</callout>)', source)
+    normalized = []
+    for index, part in enumerate(parts):
+        if index % 2:
+            normalized.append(part)
+            continue
+        blocks = [block for block in re.split(r"\n\s*\n", part) if block.strip()]
+        normalized.append("\n\n".join(normalize_plain(block) for block in blocks))
+    return "\n\n".join(piece for piece in normalized if piece.strip())
+
+
 
 
 def markdown_to_html(source: str) -> str:
