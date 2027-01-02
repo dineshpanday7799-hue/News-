@@ -1,0 +1,109 @@
+name: Newspaper - Live Site Health Watchdog
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: newspaper-live-site-watchdog
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Verify live app and latest published edition
+        id: check
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json
+          import urllib.request
+          base = "https://dineshpanday7799-hue.github.io/News-"
+          def get(path):
+              req = urllib.request.Request(base + path, headers={
+                  "User-Agent": "Loksewa-Newspaper-Site-Watchdog/1.0",
+                  "Cache-Control": "no-cache",
+              })
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  if response.status != 200:
+                      raise RuntimeError(f"{path}: HTTP {response.status}")
+                  return response.read().decode("utf-8")
+          html = get("/")
+          if "Loksewa newspaper insights" not in html or 'id="calendar-grid"' not in html:
+              raise RuntimeError("Live homepage is missing the expected newspaper app.")
+          status = json.loads(get("/status/latest.json"))
+          if not status.get("edition_date"):
+              raise RuntimeError("Live status feed has no edition date.")
+          editorial = status.get("editorial") or {}
+          if editorial.get("published") is True and editorial.get("live_deployment_verified") is True:
+              date = status["edition_date"]
+              calendar_entry = f'"{date}":"./editions/{date}-complete.html"'
+              if calendar_entry not in html.replace(" ", ""):
+                  raise RuntimeError(f"Published edition {date} is absent from the live calendar.")
+              edition = get(f"/editions/{date}-complete.html")
+              if "<article" not in edition:
+                  raise RuntimeError(f"Published edition {date} is unavailable or empty.")
+              print(f"PASS: app, status, calendar and edition {date} are live.")
+          else:
+              print(f"PASS: app and status feed are live; editorial state is {editorial.get('status', 'unreported')}.")
+          PY
+
+      - name: Redeploy existing site if verification failed
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run deploy-pages.yml --ref main
+          sleep 10
+          RUN_ID=""
+          for attempt in $(seq 1 30); do
+            RUN_ID=$(gh run list --workflow deploy-pages.yml --event workflow_dispatch --branch main --limit 5 --json databaseId --jq '.[0].databaseId // empty')
+            if [ -n "$RUN_ID" ]; then
+              STATE=$(gh run view "$RUN_ID" --json status --jq '.status')
+              if [ "$STATE" = "completed" ]; then
+                RESULT=$(gh run view "$RUN_ID" --json conclusion --jq '.conclusion')
+                [ "$RESULT" = "success" ] || { echo "Pages redeployment concluded $RESULT"; exit 1; }
+                break
+              fi
+            fi
+            sleep 20
+          done
+          [ -n "$RUN_ID" ] || { echo "Could not locate Pages redeployment run."; exit 1; }
+          [ "$(gh run view "$RUN_ID" --json status --jq '.status')" = "completed" ] || {
+            echo "Pages redeployment did not finish in time."; exit 1;
+          }
+          python3 - <<'PY'
+          import json
+          import urllib.request
+          base = "https://dineshpanday7799-hue.github.io/News-"
+          def get(path):
+              req = urllib.request.Request(base + path, headers={"Cache-Control": "no-cache"})
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  if response.status != 200:
+                      raise RuntimeError(f"{path}: HTTP {response.status}")
+                  return response.read().decode("utf-8")
+          html = get("/")
+          if "Loksewa newspaper insights" not in html or 'id="calendar-grid"' not in html:
+              raise RuntimeError("Homepage still fails after redeployment.")
+          status = json.loads(get("/status/latest.json"))
+          editorial = status.get("editorial") or {}
+          if editorial.get("published") is True and editorial.get("live_deployment_verified") is True:
+              date = status["edition_date"]
+              if f'"{date}":"./editions/{date}-complete.html"' not in html.replace(" ", ""):
+                  raise RuntimeError(f"Calendar still omits published edition {date}.")
+              if "<article" not in get(f"/editions/{date}-complete.html"):
+                  raise RuntimeError(f"Published edition {date} remains unavailable.")
+          print("PASS: Pages redeployment restored and verified the live app.")
+          PY
+
+      - name: Fail visibly if the app could not be recovered
+        if: always() && steps.check.outcome == 'failure'
+        run: echo "Initial live-site check failed. Inspect the redeployment step and its verification result."
