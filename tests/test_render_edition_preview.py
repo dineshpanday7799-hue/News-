@@ -52,6 +52,29 @@ class PreviewRendererTests(unittest.TestCase):
         self.assertEqual(rendered.count('<blockquote class="callout green_bg">'), 2)
         self.assertEqual(rendered.count("<p>Why relevant:"), 2)
 
+    def test_two_line_paper_and_topic_format_is_normalized(self):
+        source = (
+            "**Paper II — Section A — State and Governance**\n"
+            "**P2-1.7 — State and governance: structure and functions**\n"
+            "Why relevant: The article examines public institutions."
+        )
+        formatted = MODULE.format_syllabus_connections(source)
+        self.assertIn("**Paper II — Section A — State and Governance**", formatted)
+        self.assertIn("**P2-1.7 — State and governance: structure and functions**", formatted)
+        self.assertEqual(formatted.count('<callout color="green_bg">'), 1)
+
+    def test_mixed_formatted_and_plain_connections_are_both_normalized(self):
+        source = (
+            '<callout color="green_bg">\n**Paper I — Existing**\n\n'
+            '**P1-1.1 — Existing topic**\n\nWhy relevant: Already formatted.\n</callout>\n\n'
+            "**Paper III — Section B — Economic Issues — P3-2.2 — Economic development**\n"
+            "Why relevant: Plain legacy mapping."
+        )
+        formatted = MODULE.format_syllabus_connections(source)
+        self.assertEqual(formatted.count('<callout color="green_bg">'), 2)
+        self.assertEqual(formatted.count("</callout>"), 2)
+        self.assertIn("**Paper III — Section B — Economic Issues**", formatted)
+
     def test_existing_syllabus_callouts_are_not_double_wrapped(self):
         source = '<callout color="green_bg">\n**Paper I — Test**\n\n**P1-1.1 — Topic**\n\nWhy relevant: Evidence.\n</callout>'
         self.assertEqual(MODULE.format_syllabus_connections(source), source)
