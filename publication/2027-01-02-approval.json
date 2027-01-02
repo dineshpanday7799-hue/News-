@@ -3,8 +3,8 @@
   "edition_date": "2027-01-02",
   "quality_run_id": "53266567103",
   "source_run_id": "53264800185",
-  "publication_authorized": true,
-  "editorial_review_status": "automated_quality_gate_passed",
-  "authorization_basis": "all automated source coverage, extraction, screening, article quality, original-link and preview checks passed",
+  "publication_authorized": false,
+  "editorial_review_status": "editorial_review_pending",
+  "authorization_basis": "Automated quality checks passed, but the required assistant editorial review has not been completed. This record does not authorize publication.",
   "notion_archiving": "post_publication_independent"
 }
