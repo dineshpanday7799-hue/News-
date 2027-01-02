@@ -164,9 +164,7 @@ jobs:
           path: |
             collection-output/*.json
             collection-output/summary.md
-            analysis-output/**
-            preview-output/**
-            chatgpt-packets/**
+            chatgpt-packets/${{ steps.nepal_date.outputs.date }}.*
           if-no-files-found: warn
           retention-days: 14
 
