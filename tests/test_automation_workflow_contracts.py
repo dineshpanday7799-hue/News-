@@ -50,6 +50,12 @@ class AutomationWorkflowContractTests(unittest.TestCase):
         self.assertIn('assistant_editorial_review_passed', workflow)
         self.assertNotIn('automated_quality_gate_passed', workflow)
 
+    def test_dashboard_distinguishes_unstarted_collection_from_collection_failure(self):
+        page = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('workflow.failure_classification==="collection_not_started"', page)
+        self.assertIn("Source collection did not start", page)
+        self.assertIn("The workflow stopped before article collection began", page)
+
     def test_source_artifact_does_not_include_pdf_files(self):
         workflow = (ROOT / ".github" / "workflows" / "newspaper-source-collection.yml").read_text(encoding="utf-8")
         self.assertNotIn("collection-output/*.pdf", workflow)
