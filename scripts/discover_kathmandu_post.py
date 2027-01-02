@@ -198,6 +198,18 @@ def discover(today: dt.date) -> dict:
                     "oldest_visible_article_date": article_dates[-1] if article_dates else None,
                     "visible_article_date_count": len(article_dates),
                 })
+                # A numbered listing page is a safe target-date boundary when
+                # every dated article on that page predates the requested date.
+                # This is page-level ordering; individual cards within a page may
+                # be pinned or otherwise not strictly chronological.
+                page_max_date = max(article_dates) if article_dates else None
+                if page_number > 1 and page_max_date and page_max_date < today.isoformat():
+                    page_results[-1]["pagination_resolved_by_date_boundary"] = True
+                    page_results[-1]["pagination_resolution_reason"] = (
+                        "All dated articles on this numbered publisher page predate the target date; "
+                        "numbered listing pages are ordered as successive older batches."
+                    )
+                    break
                 if not load_more_visible:
                     break
                 if page_number == max_listing_pages:
@@ -244,7 +256,7 @@ def discover(today: dt.date) -> dict:
             "pages_succeeded": len(page_results) - len(failed_pages),
             "pages_failed": len(failed_pages),
             "pages_with_more_content": sum(1 for p in page_results if p.get("pagination_control_detected")),
-            "pagination_resolved_by_date_boundary": 0,
+            "pagination_resolved_by_date_boundary": sum(1 for p in page_results if p.get("pagination_resolved_by_date_boundary")),
             "pagination_unresolved_pages": [p["url"] for p in unresolved_pagination],
             "article_count": len(articles),
             "coverage_complete_for_declared_online_listing_scope": complete,
