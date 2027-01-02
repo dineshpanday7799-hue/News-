@@ -1,8 +1,7 @@
 {
   "edition_date": "2027-01-02",
-  "deployment_status": "not_verified",
-  "deployment_run_id": null,
-  "deployment_url": null,
-  "recorded_at_nepal": "2027-01-02T13:24:09.946+05:45",
-  "verification_basis": "The referenced publication workflow 53266589857 failed at the stale-source check before production build or Pages deployment. This receipt is corrected to avoid claiming an unverified deployment."
+  "deployment_status": "success",
+  "deployment_run_id": "53273912276",
+  "deployment_url": "https://dineshpanday7799-hue.github.io/News-/editions/2027-01-02-complete.html",
+  "recorded_at_nepal": "2027-01-02T14:29:36.703629+05:45"
 }

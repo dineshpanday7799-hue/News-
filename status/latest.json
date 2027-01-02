@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "edition_date": "2027-01-02",
-  "updated_at_nepal": "2027-01-02T14:45:00+05:45",
+  "updated_at_nepal": "2027-01-02T14:29:36.703922+05:45",
   "workflow": {
     "name": "Newspaper - Daily Source Collection",
     "run_id": "53266699727",
@@ -34,7 +34,7 @@
     "print_epaper_audited": false
   },
   "editorial": {
-    "status": "awaiting_publication_deployment",
+    "status": "published",
     "source_run_id": 53266699727,
     "screening_complete": true,
     "screened_article_count": 18,
@@ -45,15 +45,15 @@
     "analysis_complete": true,
     "analysed_article_count": 11,
     "quality_check_complete": true,
-    "quality_run_id": 53273611837,
+    "quality_run_id": "53273611837",
     "publication_authorized": true,
-    "publication_committed": false,
-    "published": false,
-    "live_deployment_verified": false,
-    "deployment_run_id": null,
-    "deployment_url": null,
-    "published_article_count": null,
-    "notion_archived": "not_started"
+    "publication_committed": true,
+    "published": true,
+    "live_deployment_verified": true,
+    "deployment_run_id": "53273912276",
+    "deployment_url": "https://dineshpanday7799-hue.github.io/News-/editions/2027-01-02-complete.html",
+    "published_article_count": 11,
+    "notion_archived": "not_reported"
   },
   "limitations": [
     "The Kathmandu Post print e-paper was not audited.",
