@@ -4,5 +4,5 @@
   "source_run_id": "53266699727",
   "purpose": "Repeat non-publishing quality review with explicit per-candidate extraction diagnostics. Preserve the full coverage gate and do not authorize publication.",
   "publication_authorized": false,
-  "review_revision": 3
+  "review_revision": 4
 }
