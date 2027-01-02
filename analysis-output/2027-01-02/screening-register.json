@@ -1,0 +1,182 @@
+{
+  "schema_version": 2,
+  "edition_date": "2027-01-02",
+  "publisher_scope": "The Kathmandu Post daily online edition; Gorkhapatra Loksewa preparation material is a separate Wednesday-only special.",
+  "source_coverage": {
+    "configured_listing_pages": 488,
+    "pages_succeeded": 488,
+    "pages_failed": 0,
+    "pagination_unresolved_pages": 0,
+    "same_day_unique_articles_discovered": 17,
+    "full_text_extracted": 17,
+    "original_urls_link_checked_reachable": 17,
+    "print_epaper_audited": false,
+    "excluded_listing_pages": [
+      "https://kathmandupost.com/opinion/as-it-is",
+      "https://kathmandupost.com/opinion/cartoon"
+    ],
+    "excluded_listing_reason": "Dedicated personal-essay and cartoon archive pages are non-news-format collections; any same-day items appearing in RSS, homepage or other covered listings remain discoverable.",
+    "scope_note": "Configured online homepage/latest/archive/primary-news-section listings only. Print e-paper was not audited."
+  },
+  "candidate_count": 17,
+  "decision_counts": {
+    "selected_direct_analysed": 11,
+    "selected_direct_pending_analysis": 0,
+    "selected_supplementary_analysed": 0,
+    "selected_supplementary_pending_analysis": 0,
+    "selected_pending_analysis": 0,
+    "contextual_only": 1,
+    "rejected": 5,
+    "blocked": 0
+  },
+  "note": "All 17 extracted same-day online candidates were screened individually. Eleven directly syllabus-relevant articles have complete 14-section analyses; one duplicate story is contextual-only and five candidates are rejected. No fixed story quota was used. Online listing coverage is complete; print e-paper was not audited.",
+  "candidates": [
+    {
+      "candidate_number": 1,
+      "headline": "US, Israel renew strikes on Iran as Tehran threatens retaliation across Middle East",
+      "section": "world",
+      "original_url": "https://kathmandupost.com/world/2027/01/02/us-israel-renew-strikes-on-iran-as-tehran-threatens-retaliation-across-middle-east",
+      "decision": "selected_direct_analysed",
+      "reason": "A major international political and security development with regional economic and transport spillovers. The later 12:34 report is used; duplicate coverage is consolidated under candidate 1.",
+      "analysis_file": "article-01-us-israel-renew-strikes-on-iran-as-tehran-threatens-retaliation-.json"
+    },
+    {
+      "candidate_number": 2,
+      "headline": "Unravelling the legends of Rato Machhindranath Jatra",
+      "section": "art-culture",
+      "original_url": "https://kathmandupost.com/art-culture/2027/01/02/unravelling-the-legends-of-rato-machhindranath-jatra",
+      "decision": "selected_direct_analysed",
+      "reason": "Directly concerns Nepalese religion, Newar culture, living heritage and traditional craft practices.",
+      "analysis_file": "article-02-unravelling-the-legends-of-rato-machhindranath-jatra.json"
+    },
+    {
+      "candidate_number": 3,
+      "headline": "US, Israel launch airstrikes against Iran in major escalation of conflict",
+      "section": "world",
+      "original_url": "https://kathmandupost.com/world/2027/01/02/us-israel-launch-airstrikes-against-iran-in-major-escalation-of-conflict",
+      "decision": "contextual_only",
+      "reason": "Duplicate coverage of the same US–Israel–Iran escalation as candidate 1, with an earlier 10:06 update and overlapping reporting. Kept as context, not a second analysis."
+    },
+    {
+      "candidate_number": 4,
+      "headline": "Taking the village out of the artist",
+      "section": "art-culture",
+      "original_url": "https://kathmandupost.com/art-culture/2027/01/02/taking-the-village-out-of-the-artist",
+      "decision": "selected_direct_analysed",
+      "reason": "Directly concerns Nepali visual art, printmaking and the transmission of traditional woodblock knowledge.",
+      "analysis_file": "article-04-taking-the-village-out-of-the-artist.json"
+    },
+    {
+      "candidate_number": 5,
+      "headline": "Book Review: Revisiting the enigma that was Manabendra Nath Roy",
+      "section": "art-culture",
+      "original_url": "https://kathmandupost.com/art-culture/2027/01/02/revisiting-the-enigma-that-was-manabendra-nath-roy",
+      "decision": "selected_direct_analysed",
+      "reason": "Reviews a new book on a notable twentieth-century political thinker, directly matching books and notable thinkers in P1-1.8.",
+      "analysis_file": "article-05-book-review-revisiting-the-enigma-that-was-manabendra-nath-roy.json"
+    },
+    {
+      "candidate_number": 6,
+      "headline": "Things to do in Kathmandu Valley next week",
+      "section": "art-culture",
+      "original_url": "https://kathmandupost.com/art-culture/2027/01/02/things-to-do-in-kathmandu-valley-next-week-1798862086",
+      "decision": "rejected",
+      "reason": "An event-listing/what-to-do roundup without a sufficiently substantive direct syllabus issue for a full analysis."
+    },
+    {
+      "candidate_number": 7,
+      "headline": "Three fifties put Police in command against Madhesh. APF dominate Lumbini",
+      "section": "sports",
+      "original_url": "https://kathmandupost.com/sports/2027/01/02/three-fifties-put-police-in-command-against-madhesh-apf-dominate-lumbini",
+      "decision": "rejected",
+      "reason": "A single match result and tournament update; insufficient wider governance, policy or institutional substance for a full analysis."
+    },
+    {
+      "candidate_number": 8,
+      "headline": "In Xtreme NFL, the toughest opponent may be the road",
+      "section": "sports",
+      "original_url": "https://kathmandupost.com/sports/2027/01/02/in-xtreme-nfl-the-toughest-opponent-may-be-the-road",
+      "decision": "rejected",
+      "reason": "A US professional-football feature with no direct Nepal syllabus connection."
+    },
+    {
+      "candidate_number": 9,
+      "headline": "Are Nepali footballers finally taking fitness seriously?",
+      "section": "sports",
+      "original_url": "https://kathmandupost.com/sports/2027/01/02/are-nepali-footballers-finally-taking-fitness-seriously",
+      "decision": "selected_direct_analysed",
+      "reason": "Substantive discussion of Nepali sports development, athlete safety and medical governance.",
+      "analysis_file": "article-09-are-nepali-footballers-finally-taking-fitness-seriously.json"
+    },
+    {
+      "candidate_number": 10,
+      "headline": "Nepal pushes for operationalising promised access to Gujarat and Odisha ports",
+      "section": "money",
+      "original_url": "https://kathmandupost.com/money/2027/01/02/nepal-pushes-for-operationalising-promised-access-to-gujarat-and-odisha-ports",
+      "decision": "selected_direct_analysed",
+      "reason": "Direct Nepal–India bilateral trade/transit issue, additional port access, treaty review and export-market barriers.",
+      "analysis_file": "article-10-nepal-pushes-for-operationalising-promised-access-to-gujarat-and.json"
+    },
+    {
+      "candidate_number": 11,
+      "headline": "Sundhara hotel death: Police conclude woman was raped and strangled",
+      "section": "national",
+      "original_url": "https://kathmandupost.com/national/2027/01/02/sundhara-hotel-death-police-conclude-woman-was-raped-and-strangled",
+      "decision": "rejected",
+      "reason": "An individual criminal investigation report without a sufficiently developed direct syllabus connection for this edition. Police conclusions are not treated as court findings."
+    },
+    {
+      "candidate_number": 12,
+      "headline": "New rules allow birth, death registration where people live",
+      "section": "national",
+      "original_url": "https://kathmandupost.com/national/2027/01/02/new-rules-allow-birth-death-registration-where-people-live",
+      "decision": "selected_direct_analysed",
+      "reason": "A reported regulatory amendment and local service-delivery reform with a direct local-governance connection; exact legal text is flagged as unverified.",
+      "analysis_file": "article-12-new-rules-allow-birth-death-registration-where-people-live.json"
+    },
+    {
+      "candidate_number": 13,
+      "headline": "Rs80 billion in cooperative deposits yet to be returned",
+      "section": "national",
+      "original_url": "https://kathmandupost.com/national/2027/01/02/rs80-billion-in-cooperative-deposits-yet-to-be-returned",
+      "decision": "selected_direct_analysed",
+      "reason": "A major cooperative depositor-protection issue involving cooperative governance and multi-level regulatory responsibility.",
+      "analysis_file": "article-13-rs80-billion-in-cooperative-deposits-yet-to-be-returned.json"
+    },
+    {
+      "candidate_number": 14,
+      "headline": "When the snow comes, the struggle for survival begins",
+      "section": "national",
+      "original_url": "https://kathmandupost.com/national/2027/01/02/when-the-snow-comes-the-struggle-for-survival-begins",
+      "decision": "selected_direct_analysed",
+      "reason": "Substantive reporting on mountain settlement, seasonal adaptation, livelihoods and access to essential services.",
+      "analysis_file": "article-14-when-the-snow-comes-the-struggle-for-survival-begins.json"
+    },
+    {
+      "candidate_number": 15,
+      "headline": "Nepal draws record tourists despite a turbulent year",
+      "section": "money",
+      "original_url": "https://kathmandupost.com/money/2027/01/02/nepal-draws-record-tourists-despite-a-turbulent-year",
+      "decision": "selected_direct_analysed",
+      "reason": "National tourism performance, infrastructure resilience and economic value; the article’s 1.22m/1.23m discrepancy is retained.",
+      "analysis_file": "article-15-nepal-draws-record-tourists-despite-a-turbulent-year.json"
+    },
+    {
+      "candidate_number": 16,
+      "headline": "Flood camp evictions force many children out of school",
+      "section": "national",
+      "original_url": "https://kathmandupost.com/national/2027/01/02/flood-camp-evictions-force-many-children-out-of-school",
+      "decision": "selected_direct_analysed",
+      "reason": "Disaster displacement and children’s education, with defensible links to fundamental rights and state/non-state development roles.",
+      "analysis_file": "article-16-flood-camp-evictions-force-many-children-out-of-school.json"
+    },
+    {
+      "candidate_number": 17,
+      "headline": "NEPSE this week",
+      "section": "money",
+      "original_url": "https://kathmandupost.com/money/2027/01/02/nepse-this-week-1798858389",
+      "decision": "rejected",
+      "reason": "A short weekly stock-market snapshot without enough explanatory substance for a full 14-section analysis."
+    }
+  ]
+}
