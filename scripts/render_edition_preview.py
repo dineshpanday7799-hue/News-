@@ -53,30 +53,30 @@ def format_syllabus_connections(source: str) -> str:
     """
     if "<callout " in source:
         return source
-    blocks = [block.strip() for block in re.split(r"\\n\\s*\\n", source.strip()) if block.strip()]
+    blocks = [block.strip() for block in re.split(r"\n\s*\n", source.strip()) if block.strip()]
     formatted = []
     for block in blocks:
-        match = re.match(r"^\\*\\*(.*?)\\*\\*\\s*\\n\\s*(Why relevant:.*)$", block, flags=re.S | re.I)
+        match = re.match(r"^\*\*(.*?)\*\*\s*\n\s*(Why relevant:.*)$", block, flags=re.S | re.I)
         if not match:
             # Do not silently discard unexpected editorial content.
             formatted.append(block)
             continue
         heading = match.group(1).strip()
         relevance = match.group(2).strip()
-        topic = re.match(r"^(.*?)\\s+—\\s+(P[1-4]-[\\d.]+)\\s+—\\s+(.+)$", heading)
+        topic = re.match(r"^(.*?)\s+—\s+(P[1-4]-[\d.]+)\s+—\s+(.+)$", heading)
         if not topic:
             formatted.append(block)
             continue
         paper_category = topic.group(1).strip()
         code_title = f"{topic.group(2).strip()} — {topic.group(3).strip()}"
         formatted.append(
-            '<callout color="green_bg">\\n'
-            f'**{paper_category}**\\n\\n'
-            f'**{code_title}**\\n\\n'
-            f'{relevance}\\n'
+            '<callout color="green_bg">\n'
+            f'**{paper_category}**\n\n'
+            f'**{code_title}**\n\n'
+            f'{relevance}\n'
             '</callout>'
         )
-    return "\\n\\n".join(formatted)
+    return "\n\n".join(formatted)
 
 
 def markdown_to_html(source: str) -> str:
