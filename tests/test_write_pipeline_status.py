@@ -103,6 +103,21 @@ class PipelineStatusTests(unittest.TestCase):
             latest = json.loads((folder / "latest.json").read_text(encoding="utf-8"))
             self.assertEqual(latest["edition_date"], "2027-01-02")
 
+    def test_older_same_day_source_run_cannot_replace_newer_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "latest.json").write_text(json.dumps({
+                "edition_date": "2027-01-02",
+                "workflow": {"run_id": "200"},
+            }), encoding="utf-8")
+            payload = json.dumps({
+                "edition_date": "2027-01-02",
+                "workflow": {"run_id": "100"},
+            })
+            self.assertFalse(write_latest_status(payload, "2027-01-02", folder))
+            latest = json.loads((folder / "latest.json").read_text(encoding="utf-8"))
+            self.assertEqual(latest["workflow"]["run_id"], "200")
+
     def test_failed_source_stage_is_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
