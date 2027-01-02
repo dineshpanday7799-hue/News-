@@ -181,11 +181,11 @@ def verify_source_identity(source_url: str, final_url: str | None, feed_title: s
         return False, "final_url_left_source_publisher_host"
     def normalized(value: str | None) -> str:
         return " ".join(re.findall(r"[\w]+", (value or "").casefold(), flags=re.UNICODE))
-    expected = normalized(feed_title)
-    observed = normalized(page_title)
+    expected = [word for word in normalized(feed_title).split() if word not in {"a", "an", "the"}]
+    observed = [word for word in normalized(page_title).split() if word not in {"a", "an", "the"}]
     if not expected or not observed:
         return False, "article_title_missing_for_identity_check"
-    if expected != observed and expected not in observed and observed not in expected:
+    if expected != observed:
         return False, "feed_and_page_titles_do_not_match"
     return True, "publisher_host_and_article_title_match"
 
