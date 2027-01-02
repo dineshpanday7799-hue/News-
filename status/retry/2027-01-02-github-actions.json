@@ -3,7 +3,7 @@
   "github_workflow": "newspaper-source-collection.yml",
   "run_id": "53239497119",
   "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53239497119",
-  "last_observed_attempt": 3,
+  "last_observed_attempt": 4,
   "retry_history": [
     {
       "requested_after_attempt": 1,
@@ -26,8 +26,9 @@
   ],
   "retry_count": 3,
   "max_retries": 3,
-  "github_retry_status": "retry_requested",
-  "updated_at_utc": "2027-01-02T04:51:49.714625+00:00",
+  "github_retry_status": "retry_exhausted",
+  "updated_at_utc": "2027-01-02T05:28:41.593019+00:00",
   "chatgpt_execution": "separate_chatgpt_automation; github_cannot_restart_a_chatgpt_session",
-  "publication_authorized": false
+  "publication_authorized": false,
+  "note": "Initial attempt plus three failed-job retries exhausted. Human diagnosis is required; no publication is authorized."
 }
