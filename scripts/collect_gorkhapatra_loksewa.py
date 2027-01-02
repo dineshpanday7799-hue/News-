@@ -254,10 +254,22 @@ def main() -> int:
             except Exception as exc:
                 errors.append({"page": page_no, "error": f"{type(exc).__name__}: {exc}"})
                 break
+        candidate_truncated = len(collected) > MAX_ARTICLES
+        if candidate_truncated:
+            errors.append({
+                "page": "all",
+                "error": f"Listing returned more than the {MAX_ARTICLES}-article safety limit; candidate register was truncated and cannot be treated as complete."
+            })
         collected = collected[:MAX_ARTICLES]
         # Use dates attached to listing cards before downloading article pages.
         # This prevents old archive entries from inheriting the current site header date.
         issue_items, anchor_date, dated_excluded_count = select_current_issue_items(collected)
+        if not anchor_date:
+            errors.append({
+                "page": 1,
+                "error": "Newest listing card has no verifiable Bikram Sambat date; refusing to analyse undated or potentially older material."
+            })
+            issue_items = []
         # Keep ONLY the dedicated weekly Loksewa preparation material.
         # General news cards on the same listing page are excluded.
         loksewa_items = [item for item in issue_items
@@ -279,11 +291,18 @@ def main() -> int:
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
             fetched = list(pool.map(fetch_article, loksewa_items))
         report["articles"] = fetched
+        report["candidate_truncated"] = candidate_truncated
         report["listing_status"] = "ok" if collected and not errors else ("partial" if collected else "error")
         report["listing_errors"] = errors
         report["article_count"] = len(report["articles"])
         report["extracted_candidate_count"] = sum(a["extraction_status"] == "extracted_candidate" for a in report["articles"])
         report["needs_review_count"] = len(report["articles"]) - report["extracted_candidate_count"]
+        if report["needs_review_count"]:
+            report["listing_status"] = "partial"
+            report["listing_errors"].append({
+                "page": "article_extraction",
+                "error": f"{report['needs_review_count']} Loksewa item(s) have thin, blocked or failed text extraction."
+            })
     path = outdir / f"gorkhapatra-loksewa-{now.date().isoformat()}.json"
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({
@@ -295,7 +314,7 @@ def main() -> int:
         "errors": report.get("listing_errors", []),
     }, ensure_ascii=False, indent=2))
     # A Wednesday listing failure must be visible in the workflow status.
-    return 1 if now.weekday() == 2 and report["listing_status"] == "error" else 0
+    return 1 if now.weekday() == 2 and (report["listing_status"] != "ok" or not report.get("issue_date_anchor_verified") or report.get("article_count", 0) < 1 or report.get("candidate_truncated") or report.get("needs_review_count", 0)) else 0
 
 
 if __name__ == "__main__":
