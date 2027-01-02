@@ -140,7 +140,7 @@ class PipelineStatusTests(unittest.TestCase):
             (root / "publication" / "2026-12-31-approval.json").write_text(json.dumps({
                 "edition_date": "2026-12-31", "publication_authorized": True,
                 "editorial_review_status": "assistant_editorial_review_passed",
-                "quality_run_id": "456",
+                "quality_run_id": "456", "source_run_id": "123",
             }), encoding="utf-8")
             (root / "publication" / "2026-12-31-publication-record.json").write_text(json.dumps({
                 "edition_date": "2026-12-31", "main_page": "editions/2026-12-31-complete.html",
