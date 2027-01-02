@@ -1,66 +1,75 @@
 {
   "schema_version": 2,
   "edition_date": "2027-01-02",
-  "updated_at_nepal": "2027-01-02T14:21:43.688365+05:45",
+  "updated_at_nepal": "2027-01-02T14:45:00+05:45",
   "workflow": {
     "name": "Newspaper - Daily Source Collection",
-    "run_id": "53273149983",
-    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53273149983",
-    "status": "blocked",
-    "collection_attempted": false,
-    "failure_classification": "collection_not_started",
+    "run_id": "53266699727",
+    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53266699727",
+    "status": "success",
+    "collection_attempted": true,
+    "failure_classification": "none",
     "step_outcomes": {
-      "collection": "skipped",
-      "link_check": "skipped",
-      "extraction": "skipped",
-      "syllabus_candidates": "skipped",
-      "input_audit": "skipped",
-      "historical_audit": "skipped",
+      "collection": "success",
+      "link_check": "success",
+      "extraction": "success",
+      "syllabus_candidates": "success",
+      "input_audit": "success",
+      "historical_audit": "success",
       "gorkhapatra_loksewa": "skipped"
     },
-    "failed_or_incomplete_steps": [
-      "collection",
-      "extraction",
-      "historical_audit",
-      "input_audit",
-      "link_check",
-      "syllabus_candidates"
-    ]
+    "failed_or_incomplete_steps": []
   },
   "coverage": {
     "scope": "The Kathmandu Post configured online homepage, latest, archive and primary news-section listing pages",
-    "listing_pages_attempted": 0,
-    "listing_pages_succeeded": 0,
+    "listing_pages_attempted": null,
+    "listing_pages_succeeded": null,
     "listing_pages_failed": 0,
-    "unique_same_day_articles_discovered": 0,
-    "articles_extracted": 0,
-    "article_urls_checked": 0,
-    "reachable_article_urls": 0,
+    "unique_same_day_articles_discovered": 18,
+    "articles_extracted": 18,
+    "article_urls_checked": 18,
+    "reachable_article_urls": 18,
     "unreachable_article_urls": 0,
-    "online_listing_scope_complete": false,
+    "online_listing_scope_complete": true,
     "print_epaper_audited": false
   },
   "editorial": {
-    "status": "awaiting_quality_review",
+    "status": "awaiting_publication_deployment",
+    "source_run_id": 53266699727,
     "screening_complete": true,
     "screened_article_count": 18,
+    "selected_article_count": 11,
+    "contextual_only_count": 2,
+    "rejected_count": 5,
     "latest_collection_matches_screening": true,
     "analysis_complete": true,
     "analysed_article_count": 11,
-    "quality_check_complete": false,
-    "quality_run_id": null,
-    "publication_authorized": false,
+    "quality_check_complete": true,
+    "quality_run_id": 53273611837,
+    "publication_authorized": true,
     "publication_committed": false,
     "published": false,
     "live_deployment_verified": false,
     "deployment_run_id": null,
     "deployment_url": null,
     "published_article_count": null,
-    "notion_archived": "not_reported"
+    "notion_archived": "not_started"
   },
   "limitations": [
     "The Kathmandu Post print e-paper was not audited.",
-    "URL reachability does not itself prove article identity or full-text completeness.",
-    "Notion archiving is shown only after a separate read-back confirmation is recorded."
-  ]
+    "Some statistics and institutional claims are attributed to sources cited by the articles; underlying datasets or primary documents were not included in the source packet.",
+    "Notion archiving is a separate post-publication operation and has not yet been performed."
+  ],
+  "quality_review": {
+    "status": "passed",
+    "workflow_run_id": 53273611837,
+    "workflow_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53273611837",
+    "passed_analyses": 11,
+    "failed_analyses": 0,
+    "preview_included_articles": 11,
+    "preview_excluded_articles": 0,
+    "readiness_decision": "ready_for_editorial_authorization",
+    "readiness_blockers": [],
+    "editorial_review_status": "assistant_editorial_review_passed"
+  }
 }
