@@ -77,7 +77,7 @@ def validate(document: dict, registry: dict) -> list[str]:
 
     if document.get("status") == "ready_for_quality_review" and isinstance(sections, list) and len(sections) == 14:
         terms_content = sections[4].get("content", "") if isinstance(sections[4], dict) else ""
-        paragraphs = [p for p in re.split(r"\\n\\s*\\n", terms_content.strip()) if p.strip()]
+        paragraphs = [p for p in re.split(r"\n\s*\n", terms_content.strip()) if p.strip()]
         if not paragraphs:
             errors.append("Concepts and Important Terms must contain separate term entries")
         for index, paragraph in enumerate(paragraphs, start=1):
@@ -85,7 +85,7 @@ def validate(document: dict, registry: dict) -> list[str]:
             if len(lines) != 2:
                 errors.append(f"Concepts and Important Terms entry {index} must have a term/definition line and a separate explanation line")
                 continue
-            if not re.fullmatch(r"\\*\\*.+?\\*\\* \\*\\(.+?\\)\\*", lines[0]):
+            if not re.fullmatch(r"\*\*.+?\*\* \*\(.+?\)\*", lines[0]):
                 errors.append(f"Concepts and Important Terms entry {index} must put the term and italicised bracket definition on its first line")
             if lines[1].startswith("**"):
                 errors.append(f"Concepts and Important Terms entry {index} must put its explanation on the next line, not another term")
