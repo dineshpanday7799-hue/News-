@@ -195,9 +195,18 @@ jobs:
               if not source.is_file() or not preview.is_file():
                   raise SystemExit("Wednesday requires the separate Gorkhapatra Loksewa source and special preview")
               report = json.loads(source.read_text(encoding="utf-8"))
-              kinds = [str(item.get("material_type", "")).casefold() for item in report.get("articles", [])]
+              if report.get("listing_status") != "ok" or report.get("issue_date_anchor_verified") is not True:
+                  raise SystemExit("Wednesday Gorkhapatra listing is incomplete or its Bikram Sambat issue date is unverified")
+              if report.get("candidate_truncated") is True or report.get("needs_review_count", 0) != 0:
+                  raise SystemExit("Wednesday Gorkhapatra source candidates were truncated or some article text needs review")
+              if report.get("weekly_validation_blockers") != []:
+                  raise SystemExit(f"Wednesday Gorkhapatra validation blockers: {report.get('weekly_validation_blockers')}")
+              items = report.get("articles", [])
+              kinds = [str(item.get("material_type", "")).casefold() for item in items]
               if not any("objective" in kind for kind in kinds) or not any("subjective" in kind for kind in kinds):
                   raise SystemExit("Wednesday Gorkhapatra special must contain both objective and subjective Loksewa material")
+              if any(item.get("extraction_status") != "extracted_candidate" for item in items):
+                  raise SystemExit("Every Wednesday Gorkhapatra Loksewa item must have extracted source text")
           print("All source, coverage, link, quality and applicable Wednesday-special readiness checks passed. Publication is still not authorized.")
           PY
 
