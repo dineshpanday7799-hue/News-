@@ -127,109 +127,104 @@ def discover(today: dt.date) -> dict:
     page_results = []
     article_by_url: dict[str, dict] = {}
     visited: set[str] = set()
+    max_listing_pages = 25
 
-    for name, url in pages:
-        url = url.rstrip("/") if urlparse(url).path != "/" else url
-        if url in visited:
-            continue
-        visited.add(url)
-        try:
-            source, status = fetch_page(url)
-            parser = LinkParser()
-            parser.feed(source)
-            listing_end_index = parser.load_more_link_index if parser.load_more_link_index is not None else len(parser.links)
-            listing_links = parser.links[:listing_end_index]
-            load_more_visible = (
-                parser.load_more_link_index is not None
-                or bool(re.search(r"\bload\s+more\b", source, re.I))
-            )
-            article_dates: list[str] = []
-            article_url_sequence: list[str] = []
-            same_day_urls: set[str] = set()
-            for link_index, link in enumerate(parser.links):
-                absolute = urljoin(url, html.unescape(link["href"]))
-                parsed = urlparse(absolute)
-                host = (parsed.hostname or "").removeprefix("www.")
-                if host != "kathmandupost.com":
-                    continue
-                clean_url = absolute.split("#", 1)[0].rstrip("/")
-                if not ARTICLE_PATH.match(parsed.path):
-                    continue
-                published = article_date(clean_url)
-                if not published:
-                    continue
-                if link_index < listing_end_index:
-                    article_dates.append(published)
-                    article_url_sequence.append(clean_url)
-                if published != today.isoformat():
-                    continue
-                title = html.unescape(link["text"]).strip()
-                if not title:
-                    continue
-                row = article_by_url.setdefault(clean_url, {
-                    "title": title, "url": clean_url,
-                    "published_raw": None, "published_nepal_date": published,
-                    "published_nepal_date_source": "article_url_date_path",
-                    "summary": None, "discovery_sources": [],
+    for name, base_url in pages:
+        base_url = base_url.rstrip("/") if urlparse(base_url).path != "/" else base_url
+        for page_number in range(1, max_listing_pages + 1):
+            url = base_url if page_number == 1 else f"{base_url}/{page_number}"
+            if url in visited:
+                break
+            visited.add(url)
+            try:
+                source, status = fetch_page(url)
+                parser = LinkParser()
+                parser.feed(source)
+                parser.close()
+                listing_end_index = parser.load_more_link_index if parser.load_more_link_index is not None else len(parser.links)
+                load_more_visible = (
+                    parser.load_more_link_index is not None
+                    or bool(re.search(r"\\bload\\s+more\\b", source, re.I))
+                )
+                article_dates: list[str] = []
+                article_url_sequence: list[str] = []
+                same_day_urls: set[str] = set()
+                for link_index, link in enumerate(parser.links):
+                    absolute = urljoin(url, html.unescape(link["href"]))
+                    parsed = urlparse(absolute)
+                    host = (parsed.hostname or "").removeprefix("www.")
+                    if host != "kathmandupost.com" or not ARTICLE_PATH.match(parsed.path):
+                        continue
+                    clean_url = absolute.split("#", 1)[0].rstrip("/")
+                    published = article_date(clean_url)
+                    if not published:
+                        continue
+                    if link_index < listing_end_index:
+                        article_dates.append(published)
+                        article_url_sequence.append(clean_url)
+                    if published != today.isoformat():
+                        continue
+                    title = html.unescape(link["text"]).strip()
+                    if not title:
+                        continue
+                    row = article_by_url.setdefault(clean_url, {
+                        "title": title, "url": clean_url,
+                        "published_raw": None, "published_nepal_date": published,
+                        "published_nepal_date_source": "article_url_date_path",
+                        "summary": None, "discovery_sources": [],
+                    })
+                    if name not in row["discovery_sources"]:
+                        row["discovery_sources"].append(name)
+                    same_day_urls.add(clean_url)
+
+                page_results.append({
+                    "name": name, "url": url, "base_url": base_url,
+                    "page_number": page_number, "status": "ok",
+                    "http_status": status, "article_links_found": len(same_day_urls),
+                    "error": None,
+                    "pagination_control_detected": load_more_visible,
+                    "pagination_method": "numbered_section_path" if page_number > 1 else ("numbered_section_path_pending" if load_more_visible else "none"),
+                    "pagination_resolved_by_date_boundary": False,
+                    "pagination_unresolved": False,
+                    "pagination_resolution_reason": (
+                        "Numbered publisher listing pages were followed until the Load More control disappeared."
+                        if page_number > 1 and not load_more_visible else (
+                            "Publisher listing has another page; the next numbered section path will be fetched."
+                            if load_more_visible else "No Load More control detected; this listing is exhausted."
+                        )
+                    ),
+                    "date_order_descending": all(article_dates[i] >= article_dates[i + 1] for i in range(len(article_dates)-1)),
+                    "oldest_visible_article_date": article_dates[-1] if article_dates else None,
+                    "visible_article_date_count": len(article_dates),
                 })
-                if name not in row["discovery_sources"]:
-                    row["discovery_sources"].append(name)
-                same_day_urls.add(clean_url)
-            same_day_count = len(same_day_urls)
-
-            dates_descending = all(
-                article_dates[i] >= article_dates[i + 1]
-                for i in range(len(article_dates) - 1)
-            )
-            oldest_visible_date = article_dates[-1] if article_dates else None
-            pagination_resolved_by_date = bool(
-                load_more_visible
-                and dates_descending
-                and oldest_visible_date
-                and oldest_visible_date < today.isoformat()
-            )
-            pagination_unresolved = load_more_visible and not pagination_resolved_by_date
-            page_results.append({
-                "name": name, "url": url, "status": "ok",
-                "http_status": status, "article_links_found": same_day_count, "error": None,
-                "pagination_control_detected": load_more_visible,
-                "pagination_targets_found": 0,
-                "pagination_resolved_by_date_boundary": pagination_resolved_by_date,
-                "pagination_unresolved": pagination_unresolved,
-                "pagination_resolution_reason": (
-                    "Visible article dates are descending and the oldest visible article predates the target date; later pages cannot contain target-date articles if the publisher's chronological ordering continues."
-                    if pagination_resolved_by_date else (
-                        "Load More exists but the visible listing does not reach a verified older-date boundary."
-                        if pagination_unresolved else "No Load More control detected."
-                    )
-                ),
-                "date_order_descending": dates_descending,
-                "oldest_visible_article_date": oldest_visible_date,
-                "visible_article_date_count": len(article_dates),
-                "visible_article_date_sequence": article_dates if pagination_unresolved else None,
-                "visible_article_url_sequence": article_url_sequence if pagination_unresolved else None,
-                "pagination_control_debug": parser.controls[:12],
-            })
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            page_results.append({
-                "name": name, "url": url, "status": "error",
-                "http_status": None, "article_links_found": 0,
-                "error": f"{type(exc).__name__}: {exc}",
-            })
+                if not load_more_visible:
+                    break
+                if page_number == max_listing_pages:
+                    page_results[-1]["pagination_unresolved"] = True
+                    page_results[-1]["pagination_resolution_reason"] = f"Safety limit of {max_listing_pages} numbered listing pages reached while Load More remained visible."
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+                page_results.append({
+                    "name": name, "url": url, "base_url": base_url,
+                    "page_number": page_number, "status": "error",
+                    "http_status": None, "article_links_found": 0,
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "pagination_control_detected": False,
+                    "pagination_unresolved": page_number > 1,
+                    "pagination_resolution_reason": "A numbered page required by the publisher's Load More control could not be fetched." if page_number > 1 else None,
+                })
+                break
 
     failed_pages = [p for p in page_results if p["status"] != "ok"]
     unresolved_pagination = [p for p in page_results if p.get("pagination_unresolved")]
     articles = sorted(article_by_url.values(), key=lambda x: (x["title"].casefold(), x["url"]))
+    complete = not failed_pages and not unresolved_pagination and bool(articles)
     return {
         "name": "The Kathmandu Post — website listings",
-        "feed_url": None,
-        "required_today": True,
-        "status": "ok" if not failed_pages and not unresolved_pagination and articles else "error",
-        "http_status": None,
-        "item_count": len(articles),
-        "today_item_count": len(articles),
-        "items": articles,
-        "error": None if not failed_pages and not unresolved_pagination and articles else (
+        "feed_url": None, "required_today": True,
+        "status": "ok" if complete else "error",
+        "http_status": None, "item_count": len(articles),
+        "today_item_count": len(articles), "items": articles,
+        "error": None if complete else (
             f"{len(failed_pages)} required listing page(s) failed; "
             f"{len(unresolved_pagination)} page(s) have unresolved pagination; "
             f"{len(articles)} same-day article(s) discovered"
@@ -242,15 +237,16 @@ def discover(today: dt.date) -> dict:
             ],
             "excluded_listing_reason": "Dedicated personal-essay and cartoon archive pages are non-news-format collections; any same-day items appearing in RSS, homepage or other covered listings remain discoverable.",
             "print_epaper_audited": False,
-            "pagination_method": "date_boundary_on_chronologically_ordered_listing_pages",
+            "pagination_method": "follow_numbered_section_paths_until_load_more_disappears",
+            "max_listing_pages_per_section": max_listing_pages,
             "pages_attempted": len(page_results),
             "pages_succeeded": len(page_results) - len(failed_pages),
             "pages_failed": len(failed_pages),
             "pages_with_more_content": sum(1 for p in page_results if p.get("pagination_control_detected")),
-            "pagination_resolved_by_date_boundary": sum(1 for p in page_results if p.get("pagination_resolved_by_date_boundary")),
+            "pagination_resolved_by_date_boundary": 0,
             "pagination_unresolved_pages": [p["url"] for p in unresolved_pagination],
             "article_count": len(articles),
-            "coverage_complete_for_declared_online_listing_scope": not failed_pages and not unresolved_pagination and bool(articles),
+            "coverage_complete_for_declared_online_listing_scope": complete,
             "pages": page_results,
         },
     }
