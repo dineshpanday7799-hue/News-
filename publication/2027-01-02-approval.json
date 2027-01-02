@@ -53,7 +53,8 @@
       "Underlying primary datasets or legal instruments cited by some articles were not included; the analyses explicitly retain these as reported claims and avoid unsupported legal conclusions.",
       "The Kathmandu Post print e-paper was not audited.",
       "Notion is a secondary archive and will be updated only after live app publication is verified."
-    ]
+    ],
+    "publication_retry_after_status_receipt_correction": true
   },
   "notion_archiving": "post_publication_independent"
 }
