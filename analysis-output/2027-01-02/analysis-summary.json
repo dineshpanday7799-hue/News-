@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "edition_date": "2027-01-02",
+  "source_run_id": 53264800185,
+  "screened_count": 17,
+  "selected_count": 11,
+  "analysed_count": 11,
+  "analysis_pending_count": 0,
+  "contextual_only_count": 1,
+  "rejected_count": 5,
+  "blocked_count": 0,
+  "analysis_files": [
+    "article-01-us-israel-renew-strikes-on-iran-as-tehran-threatens-retaliation-.json",
+    "article-02-unravelling-the-legends-of-rato-machhindranath-jatra.json",
+    "article-04-taking-the-village-out-of-the-artist.json",
+    "article-05-book-review-revisiting-the-enigma-that-was-manabendra-nath-roy.json",
+    "article-09-are-nepali-footballers-finally-taking-fitness-seriously.json",
+    "article-10-nepal-pushes-for-operationalising-promised-access-to-gujarat-and.json",
+    "article-12-new-rules-allow-birth-death-registration-where-people-live.json",
+    "article-13-rs80-billion-in-cooperative-deposits-yet-to-be-returned.json",
+    "article-14-when-the-snow-comes-the-struggle-for-survival-begins.json",
+    "article-15-nepal-draws-record-tourists-despite-a-turbulent-year.json",
+    "article-16-flood-camp-evictions-force-many-children-out-of-school.json"
+  ],
+  "published": false,
+  "notion_archived": false,
+  "note": "All 17 unique same-day online candidates from source collection run 53264800185 were screened. Eleven directly syllabus-relevant stories have complete 14-section analyses; one duplicate is contextual-only and five are rejected. The print e-paper was not audited. The edition is not yet published; automated quality and publication checks remain pending.",
+  "quality_workflow": ".github/workflows/newspaper-editorial-quality.yml"
+}
