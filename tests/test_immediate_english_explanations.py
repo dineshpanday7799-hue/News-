@@ -38,7 +38,8 @@ class ImmediateEnglishExplanationTests(unittest.TestCase):
             "2027-01-01": 7,
             "2027-01-02": 11,
         }
-        self.assertEqual(sum(len(v) for v in annotations.values()), 36)
+        self.assertEqual(len(annotations), 36)
+        self.assertEqual(sum(len(v) for v in annotations.values()), 387)
         for date, count in expected.items():
             keys = [key for key in annotations if key.startswith(date + "/")]
             self.assertEqual(len(keys), count, date)
