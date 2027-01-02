@@ -56,16 +56,18 @@ jobs:
           PY
 
       - name: Redeploy existing site if verification failed
+        id: recovery
         if: steps.check.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           gh workflow run deploy-pages.yml --ref main
           sleep 10
           RUN_ID=""
           for attempt in $(seq 1 30); do
-            RUN_ID=$(gh run list --workflow deploy-pages.yml --event workflow_dispatch --branch main --limit 5 --json databaseId --jq '.[0].databaseId // empty')
+            RUN_ID=$(gh run list --workflow deploy-pages.yml --event workflow_dispatch --branch main --limit 10 --json databaseId,createdAt --jq --arg started "$STARTED_AT" '[.[] | select(.createdAt >= $started)] | .[0].databaseId // empty')
             if [ -n "$RUN_ID" ]; then
               STATE=$(gh run view "$RUN_ID" --json status --jq '.status')
               if [ "$STATE" = "completed" ]; then
@@ -105,5 +107,5 @@ jobs:
           PY
 
       - name: Fail visibly if the app could not be recovered
-        if: always() && steps.check.outcome == 'failure'
+        if: always() && steps.check.outcome == 'failure' && steps.recovery.outcome == 'failure'
         run: echo "Initial live-site check failed. Inspect the redeployment step and its verification result."
