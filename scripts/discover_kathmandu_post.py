@@ -146,7 +146,7 @@ def discover(today: dt.date) -> dict:
                 listing_end_index = parser.load_more_link_index if parser.load_more_link_index is not None else len(parser.links)
                 load_more_visible = (
                     parser.load_more_link_index is not None
-                    or bool(re.search(r"\\bload\\s+more\\b", source, re.I))
+                    or bool(re.search(r"\bload\s+more\b", source, re.I))
                 )
                 article_dates: list[str] = []
                 article_url_sequence: list[str] = []
@@ -200,6 +200,34 @@ def discover(today: dt.date) -> dict:
                     "visible_article_date_count": len(article_dates),
                 })
                 if not load_more_visible:
+                    # Absence of a Load More control is not, by itself, proof that
+                    # pagination ended: markup can change or controls can fail to render.
+                    # Probe the next numbered URL and accept only an explicit HTTP 404
+                    # as positive evidence that this section has no further page.
+                    next_url = f"{base_url}/{page_number + 1}"
+                    try:
+                        fetch_page(next_url)
+                    except urllib.error.HTTPError as probe_error:
+                        if probe_error.code == 404:
+                            page_results[-1]["pagination_end_verified_by_next_page_404"] = True
+                            page_results[-1]["pagination_resolution_reason"] = (
+                                f"No Load More control was present and the next numbered page returned HTTP 404 ({next_url})."
+                            )
+                        else:
+                            page_results[-1]["pagination_unresolved"] = True
+                            page_results[-1]["pagination_resolution_reason"] = (
+                                f"No Load More control was present, but the next numbered page probe returned HTTP {probe_error.code}; exhaustion is unverified."
+                            )
+                    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as probe_error:
+                        page_results[-1]["pagination_unresolved"] = True
+                        page_results[-1]["pagination_resolution_reason"] = (
+                            f"No Load More control was present, but the next numbered page probe failed: {type(probe_error).__name__}: {probe_error}"
+                        )
+                    else:
+                        page_results[-1]["pagination_unresolved"] = True
+                        page_results[-1]["pagination_resolution_reason"] = (
+                            f"No Load More control was present, but the next numbered page returned HTTP 200 ({next_url}); pagination exhaustion is unverified."
+                        )
                     break
                 if page_number == max_listing_pages:
                     page_results[-1]["pagination_unresolved"] = True
@@ -245,7 +273,7 @@ def discover(today: dt.date) -> dict:
             "pages_succeeded": len(page_results) - len(failed_pages),
             "pages_failed": len(failed_pages),
             "pages_with_more_content": sum(1 for p in page_results if p.get("pagination_control_detected")),
-            "pagination_resolved_by_date_boundary": 0,
+            "pagination_resolved_by_date_boundary": 0,\n            "pagination_resolved_by_explicit_404": sum(1 for p in page_results if p.get("pagination_end_verified_by_next_page_404") is True),
             "pagination_unresolved_pages": [p["url"] for p in unresolved_pagination],
             "article_count": len(articles),
             "coverage_complete_for_declared_online_listing_scope": complete,
