@@ -23,7 +23,9 @@
       "input_audit",
       "link_check",
       "syllabus_candidates"
-    ]
+    ],
+    "collection_attempted": false,
+    "failure_classification": "collection_not_started"
   },
   "coverage": {
     "scope": "The Kathmandu Post configured online homepage, latest, archive and primary news-section listing pages",
