@@ -6,7 +6,7 @@
     "name": "Newspaper - Daily Source Collection",
     "run_id": "53266699727",
     "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53266699727",
-    "status": "success",
+    "status": "passed",
     "collection_attempted": true,
     "failure_classification": "none",
     "step_outcomes": {
