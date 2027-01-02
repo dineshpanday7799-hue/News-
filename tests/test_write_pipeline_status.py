@@ -183,6 +183,27 @@ class PipelineStatusTests(unittest.TestCase):
             self.assertFalse(automated["editorial"]["published"])
             self.assertEqual(automated["editorial"]["status"], "awaiting_quality_review")
 
+    def test_record_deployment_rejects_automated_quality_gate_as_editorial_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_inputs(root)
+            for folder in ("publication", "editions", "status"):
+                (root / folder).mkdir()
+            (root / "editions" / "2026-12-31-complete.html").write_text("<html/>", encoding="utf-8")
+            (root / "publication" / "2026-12-31-approval.json").write_text(json.dumps({
+                "edition_date": "2026-12-31", "publication_authorized": True,
+                "editorial_review_status": "automated_quality_gate_passed",
+                "quality_run_id": "456", "source_run_id": "123",
+            }), encoding="utf-8")
+            (root / "publication" / "2026-12-31-publication-record.json").write_text(json.dumps({
+                "edition_date": "2026-12-31", "main_page": "editions/2026-12-31-complete.html",
+                "published_article_count": 1,
+            }), encoding="utf-8")
+            initial = create_status("2026-12-31", "123", "https://github.com/example/run/123", self.outcomes(), root)
+            (root / "status" / "2026-12-31.json").write_text(json.dumps(initial), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                record_deployment("2026-12-31", "789", "https://example.github.io/edition.html", root)
+
     def test_deployment_receipt_marks_published_only_after_success(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
