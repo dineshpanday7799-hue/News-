@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
   "edition_date": "2027-01-02",
-  "source_run_id": 53264800185,
-  "screened_count": 17,
+  "source_run_id": 53266699727,
+  "screened_count": 18,
   "selected_count": 11,
   "analysed_count": 11,
   "analysis_pending_count": 0,
-  "contextual_only_count": 1,
+  "contextual_only_count": 2,
   "rejected_count": 5,
   "blocked_count": 0,
   "analysis_files": [
@@ -24,6 +24,6 @@
   ],
   "published": false,
   "notion_archived": false,
-  "note": "All 17 unique same-day online candidates from source collection run 53264800185 were screened. Eleven directly syllabus-relevant stories have complete 14-section analyses; one duplicate is contextual-only and five are rejected. The print e-paper was not audited. The edition is not yet published; automated quality and publication checks remain pending.",
+  "note": "All 18 unique same-day online candidates from latest source collection run 53266699727 were screened. Eleven directly syllabus-relevant stories have complete 14-section analyses; two contextual/duplicate reports are not separately analysed and five are rejected. The Nepal traveller flight-disruption report is included as supplementary context in the Iran escalation analysis. The print e-paper was not audited. Publication remains unauthorized pending separate assistant editorial review.",
   "quality_workflow": ".github/workflows/newspaper-editorial-quality.yml"
 }
