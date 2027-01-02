@@ -144,6 +144,30 @@ def request_text(url: str) -> tuple[str, int, str]:
             return raw.decode("utf-8", errors="replace"), response.status, response.geturl()
 
 
+def weekly_report_blockers(report: dict) -> list[str]:
+    """Fail closed unless this is a dated, complete, extracted Loksewa special."""
+    blockers = []
+    if report.get("listing_status") != "ok":
+        blockers.append("dedicated_listing_not_complete")
+    if report.get("issue_date_anchor_verified") is not True:
+        blockers.append("latest_listing_card_date_not_verified")
+    if report.get("candidate_truncated") is True:
+        blockers.append("dedicated_listing_candidate_limit_reached")
+    articles = report.get("articles", [])
+    if not articles:
+        blockers.append("no_current_issue_loksewa_items")
+    if report.get("needs_review_count", 0):
+        blockers.append("one_or_more_loksewa_items_need_extraction_review")
+    kinds = {str(item.get("material_type", "")).casefold() for item in articles}
+    if not any("objective" in kind for kind in kinds):
+        blockers.append("objective_loksewa_material_missing")
+    if not any("subjective" in kind for kind in kinds):
+        blockers.append("subjective_loksewa_material_missing")
+    if any(item.get("extraction_status") != "extracted_candidate" for item in articles):
+        blockers.append("not_all_loksewa_items_have_extracted_text")
+    return sorted(set(blockers))
+
+
 def select_current_issue_items(items: list[dict]) -> tuple[list[dict], str | None, int]:
     """Select only listing cards dated like the newest card, when that date exists."""
     issue_date = items[0].get("published_date_nepali") if items else None
@@ -303,6 +327,7 @@ def main() -> int:
                 "page": "article_extraction",
                 "error": f"{report['needs_review_count']} Loksewa item(s) have thin, blocked or failed text extraction."
             })
+    report["weekly_validation_blockers"] = weekly_report_blockers(report) if now.weekday() == 2 else []
     path = outdir / f"gorkhapatra-loksewa-{now.date().isoformat()}.json"
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({
@@ -314,7 +339,7 @@ def main() -> int:
         "errors": report.get("listing_errors", []),
     }, ensure_ascii=False, indent=2))
     # A Wednesday listing failure must be visible in the workflow status.
-    return 1 if now.weekday() == 2 and (report["listing_status"] != "ok" or not report.get("issue_date_anchor_verified") or report.get("article_count", 0) < 1 or report.get("candidate_truncated") or report.get("needs_review_count", 0)) else 0
+    return 1 if report["weekly_validation_blockers"] else 0
 
 
 if __name__ == "__main__":
