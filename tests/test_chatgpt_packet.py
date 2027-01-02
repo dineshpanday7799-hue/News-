@@ -51,6 +51,8 @@ class ChatGPTPacketTests(unittest.TestCase):
         self.assertFalse(packet["syllabus_relevance_decided"])
         self.assertIn("NOT a syllabus or editorial selection", markdown)
         self.assertNotIn("AI-draft eligibility", markdown)
+        self.assertNotIn("print e-paper", markdown.casefold())
+        self.assertNotIn("kathmandu_post_epaper_audit", packet)
 
     def test_no_syllabus_match_is_not_forced(self):
         extraction = {"run_date_nepal": "2026-12-30", "articles": [{
