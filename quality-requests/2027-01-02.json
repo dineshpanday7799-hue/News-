@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "edition_date": "2027-01-02",
-  "source_run_id": "53264800185",
-  "purpose": "Run the complete non-publishing quality gate and generate a private preview for the January 2, 2027 edition. Publication must remain blocked unless every automated gate passes.",
+  "source_run_id": "53266699727",
+  "purpose": "Run the complete non-publishing quality gate and render the corrected January 2, 2027 edition against the latest successful source packet (18 candidates, fully screened). Publication remains unauthorized pending separate assistant editorial review.",
   "publication_authorized": false,
-  "review_revision": 1
+  "review_revision": 2
 }
