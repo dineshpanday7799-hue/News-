@@ -32,7 +32,7 @@ class AutomationWorkflowContractTests(unittest.TestCase):
 
     def test_source_collection_does_not_run_on_code_pushes(self):
         workflow = (ROOT / ".github" / "workflows" / "newspaper-source-collection.yml").read_text(encoding="utf-8")
-        self.assertNotIn("\\n  push:", workflow)
+        self.assertNotIn("\n  push:", workflow)
         self.assertIn("schedule:", workflow)
         self.assertIn("workflow_dispatch:", workflow)
 
@@ -42,6 +42,8 @@ class AutomationWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("publication_authorized: True", workflow)
         self.assertNotIn("gh workflow run publish-approved-edition.yml", workflow)
         self.assertNotIn("Create machine-generated publication authorization", workflow)
+        self.assertIn("Enforce readiness and Wednesday special completeness", workflow)
+        self.assertIn("publication_authorized", workflow)
 
     def test_publish_requires_human_editorial_review_status(self):
         workflow = (ROOT / ".github" / "workflows" / "publish-approved-edition.yml").read_text(encoding="utf-8")
