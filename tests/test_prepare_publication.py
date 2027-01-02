@@ -16,7 +16,8 @@ class PreparePublicationTests(unittest.TestCase):
             (root / "editions").mkdir()
             (root / "specials").mkdir()
             (root / "publication").mkdir()
-            (root / "editions" / "2026-12-30.html").write_text("old edition", encoding="utf-8")
+            (root / "editions" / "2026-12-29-complete.html").write_text("previous published edition", encoding="utf-8")
+            (root / "editions" / "2026-12-30.html").write_text("legacy old edition", encoding="utf-8")
             (root / "index.html").write_text(
                 '"2026-12-29":"./archive/2026-12-29.html",\n'
                 '"2026-12-30":"./editions/2026-12-30.html"',
@@ -52,7 +53,8 @@ class PreparePublicationTests(unittest.TestCase):
             self.assertNotIn("UNPUBLISHED PREVIEW", published)
             self.assertIn("index,follow", published_special)
             self.assertIn("./editions/2026-12-30-complete.html", (root / "index.html").read_text(encoding="utf-8"))
-            self.assertEqual((root / "editions" / "2026-12-30.html").read_text(encoding="utf-8"), "old edition")
+            self.assertEqual((root / "editions" / "2026-12-29-complete.html").read_text(encoding="utf-8"), "previous published edition")
+            self.assertEqual((root / "editions" / "2026-12-30.html").read_text(encoding="utf-8"), "legacy old edition")
             self.assertTrue(record["previous_edition_preserved"])
 
 
