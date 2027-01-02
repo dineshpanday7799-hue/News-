@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Validate annotation tests
-        run: python3 -m unittest tests.test_immediate_english_explanations -v
+        run: python3 -m unittest discover -s tests -p 'test_immediate_english_explanations.py' -v
 
       - name: Update every published Key Developments section
         run: python3 scripts/add_immediate_english_explanations.py
