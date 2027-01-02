@@ -109,6 +109,36 @@ class GorkhapatraListingTests(unittest.TestCase):
         }]
         self.assertEqual([x["url"] for x in kept], [items[0]["url"], items[1]["url"]])
 
+    def test_weekly_special_requires_verified_date_both_material_types_and_complete_extraction(self):
+        valid = {
+            "listing_status": "ok",
+            "issue_date_anchor_verified": True,
+            "candidate_truncated": False,
+            "needs_review_count": 0,
+            "articles": [
+                {"material_type": "Gorkhapatra objective", "extraction_status": "extracted_candidate"},
+                {"material_type": "Gorkhapatra subjective", "extraction_status": "extracted_candidate"},
+            ],
+        }
+        self.assertEqual(MODULE.weekly_report_blockers(valid), [])
+
+    def test_undated_or_partial_weekly_special_is_blocked(self):
+        report = {
+            "listing_status": "partial",
+            "issue_date_anchor_verified": False,
+            "candidate_truncated": True,
+            "needs_review_count": 1,
+            "articles": [
+                {"material_type": "Gorkhapatra objective", "extraction_status": "thin_or_blocked"},
+            ],
+        }
+        blockers = MODULE.weekly_report_blockers(report)
+        self.assertIn("dedicated_listing_not_complete", blockers)
+        self.assertIn("latest_listing_card_date_not_verified", blockers)
+        self.assertIn("dedicated_listing_candidate_limit_reached", blockers)
+        self.assertIn("subjective_loksewa_material_missing", blockers)
+        self.assertIn("one_or_more_loksewa_items_need_extraction_review", blockers)
+
     def test_extracts_bikram_sambat_date_without_conversion(self):
         page = "<html><body><time>१५ पुस २०८३, बुधबार</time></body></html>"
         self.assertEqual(MODULE.extract_nepali_date(page), "१५ पुस २०८३")
