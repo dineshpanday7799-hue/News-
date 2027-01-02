@@ -1,4 +1,5 @@
 name: Newspaper - Live Site Health Watchdog
+# 2027-01-02: revalidate the live site after publishing the reviewed 2 January edition.
 
 on:
   push:
