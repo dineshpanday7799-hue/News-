@@ -44,7 +44,7 @@ class PublicationReadinessTests(unittest.TestCase):
             self.assertFalse(report["publication_authorized"])
 
 
-    def test_complete_discovery_and_screening_allows_automated_publication(self):
+    def test_complete_discovery_and_screening_allows_editorial_authorization(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             folder = root / "2026-12-31"
@@ -111,8 +111,9 @@ class PublicationReadinessTests(unittest.TestCase):
                 extraction_path=collection_dir / "extraction-2026-12-31.json",
                 link_check_path=collection_dir / "link-check-2026-12-31.json",
             )
-            self.assertEqual(report["decision"], "ready_for_automated_publication", msg=json.dumps(report, ensure_ascii=False))
+            self.assertEqual(report["decision"], "ready_for_editorial_authorization", msg=json.dumps(report, ensure_ascii=False))
             self.assertEqual(report["blockers"], [])
+            self.assertFalse(report["publication_authorized"])
             self.assertEqual(report["coverage_metrics"]["discovered_candidates"], 1)
             self.assertFalse(report["coverage_metrics"]["print_epaper_audited"])
 
