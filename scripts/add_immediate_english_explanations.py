@@ -24,7 +24,7 @@ def annotate(text: str, annotations: list[list[str]]) -> tuple[str, list[str], l
             continue
         # Idempotency: don't add a second definition if the term is already explained.
         following = text[match.end():match.end() + 180]
-        if re.match(r"\\s*\\(\\s*\\*", following):
+        if re.match(r"\s*\(\s*\*", following):
             applied.append(term + " (already explained)")
             continue
         replacement = match.group(1) + " (*" + explanation + "*)"
@@ -55,7 +55,7 @@ def update_date(date: str, annotations: dict[str, list[list[str]]]) -> dict:
         section_annotations = annotations.get(key, [])
         updated, applied, missing = annotate(section["content"], section_annotations)
         section["content"] = updated
-        path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         ordered_docs.append((name, updated))
         report.append({"file": key, "annotations_requested": len(section_annotations),
                        "annotations_applied_or_already_present": len(applied),
@@ -64,7 +64,7 @@ def update_date(date: str, annotations: dict[str, list[list[str]]]) -> dict:
         raise RuntimeError(f"{date}: published edition HTML is missing")
     from render_edition_preview import markdown_to_html
     html_doc = edition_path.read_text(encoding="utf-8")
-    article_blocks = list(re.finditer(r"<article id=\"a(\\d+)\">.*?</article>", html_doc, re.DOTALL))
+    article_blocks = list(re.finditer(r"<article id=\"a(\d+)\">.*?</article>", html_doc, re.DOTALL))
     if len(article_blocks) != len(ordered_docs):
         raise RuntimeError(f"{date}: HTML article count {len(article_blocks)} does not match analysis count {len(ordered_docs)}")
     # Replace in reverse order so offsets remain valid.
@@ -72,7 +72,7 @@ def update_date(date: str, annotations: dict[str, list[list[str]]]) -> dict:
         block_match = article_blocks[index]
         block = block_match.group(0)
         section_pattern = re.compile(
-            r'(<h2 class="section-title">3\\. Key Developments</h2>).*?(?=<h2 class="section-title">4\\.)',
+            r'(<h2 class="section-title">3\. Key Developments</h2>).*?(?=<h2 class="section-title">4\.)',
             re.DOTALL,
         )
         new_block, count = section_pattern.subn(
