@@ -127,6 +127,7 @@ def discover(today: dt.date) -> dict:
     page_results = []
     article_by_url: dict[str, dict] = {}
     visited: set[str] = set()
+    # Kathmandu Post exposes Load More as /section/2, /section/3, etc.
     max_listing_pages = 25
 
     for name, base_url in pages:
