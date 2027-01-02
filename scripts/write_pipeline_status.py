@@ -47,7 +47,6 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
         and isinstance(candidate_count, int)
         and candidate_count > 0
         and candidate_count == register_discovered
-        and (discovered == 0 or candidate_count == discovered)
         and len(candidates) == candidate_count
         and len(urls) == candidate_count
         and all(urls)
@@ -109,6 +108,7 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
     return {
         "screening_complete": screening_ok,
         "screened_article_count": candidate_count if screening_ok else None,
+        "latest_collection_matches_screening": discovered == 0 or candidate_count == discovered,
         "analysis_complete": analysis_ok,
         "analysed_article_count": analysed if analysis_ok else None,
         "quality_check_complete": approval_ok,

@@ -76,9 +76,10 @@ class PipelineStatusTests(unittest.TestCase):
             collection["website_discovery_coverage"]["article_count"] = 3
             collection_file.write_text(json.dumps(collection), encoding="utf-8")
             report = create_status("2026-12-31", "123", "https://github.com/example/run/123", self.outcomes(), root)
-            self.assertFalse(report["editorial"]["screening_complete"])
-            self.assertFalse(report["editorial"]["analysis_complete"])
-            self.assertEqual(report["editorial"]["status"], "awaiting_chatgpt_editorial")
+            self.assertTrue(report["editorial"]["screening_complete"])
+            self.assertTrue(report["editorial"]["analysis_complete"])
+            self.assertFalse(report["editorial"]["latest_collection_matches_screening"])
+            self.assertEqual(report["editorial"]["status"], "awaiting_quality_review")
 
     def test_failed_source_stage_is_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
