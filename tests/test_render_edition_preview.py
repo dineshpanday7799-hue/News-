@@ -33,6 +33,29 @@ class PreviewRendererTests(unittest.TestCase):
         self.assertIn("P3-1.4 — Test topic", callout)
         self.assertNotIn("&lt;callout", callout)
 
+    def test_syllabus_connections_are_each_rendered_as_green_callouts(self):
+        source = (
+            "**Paper I — History, Culture and Social System — P1-1.2.4 — "
+            "Prevalent religions, culture, ethnicity, languages, literature and art of Nepal.**\\n"
+            "Why relevant: The article explains a living cultural tradition.\\n\\n"
+            "**Paper III — Section B — Economic Issues — P3-2.2 — "
+            "Major aspects of economic development: agriculture, industry and trade.**\\n"
+            "Why relevant: The report concerns trade and development."
+        )
+        formatted = MODULE.format_syllabus_connections(source)
+        self.assertEqual(formatted.count('<callout color="green_bg">'), 2)
+        self.assertEqual(formatted.count("</callout>"), 2)
+        self.assertIn("**Paper I — History, Culture and Social System**", formatted)
+        self.assertIn("**P1-1.2.4 — Prevalent religions, culture, ethnicity, languages, literature and art of Nepal.**", formatted)
+        self.assertIn("**Paper III — Section B — Economic Issues**", formatted)
+        rendered = MODULE.markdown_to_html(formatted)
+        self.assertEqual(rendered.count('<blockquote class="callout green_bg">'), 2)
+        self.assertEqual(rendered.count("<p>Why relevant:"), 2)
+
+    def test_existing_syllabus_callouts_are_not_double_wrapped(self):
+        source = '<callout color="green_bg">\\n**Paper I — Test**\\n\\n**P1-1.1 — Topic**\\n\\nWhy relevant: Evidence.\\n</callout>'
+        self.assertEqual(MODULE.format_syllabus_connections(source), source)
+
     def test_gorkhapatra_renderer_removes_general_news_recommendations(self):
         source = "गोरखापत्र अनलाइन शेयर गर्नुहोस्\n\n१. प्रश्नोत्तर\nउत्तर\n\nयो पनि हेर्नुहोस्\nबाढीमा अमेरिकी नागरिकको खोजी\nताजा समाचार"
         self.assertEqual(MODULE.strip_gorkhapatra_page_furniture(source), "१. प्रश्नोत्तर\nउत्तर")
