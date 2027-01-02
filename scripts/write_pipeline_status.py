@@ -124,6 +124,17 @@ def editorial_evidence(date: str, root: Path, discovered: int) -> dict:
     }
 
 
+def write_latest_status(payload: str, date: str, status_dir: Path) -> bool:
+    """Never let a late older run replace the dashboard's newer edition status."""
+    latest_path = status_dir / "latest.json"
+    latest = read_json(latest_path)
+    latest_date = str(latest.get("edition_date") or "")
+    if latest_date and latest_date > date:
+        return False
+    latest_path.write_text(payload, encoding="utf-8")
+    return True
+
+
 def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str],
                   root: Path = Path(".")) -> dict:
     collection = read_json(root / "collection-output" / f"collection-{date}.json")
@@ -156,6 +167,16 @@ def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str]
         source_ok = False
         failed_steps.append("gorkhapatra_loksewa")
 
+    collection_outcome = outcomes.get("collection", "skipped")
+    if collection_outcome == "skipped":
+        failure_classification = "collection_not_started"
+    elif collection_outcome == "failure":
+        failure_classification = "collection_failed"
+    elif any(outcomes.get(name) != "success" for name in required_steps if name != "collection"):
+        failure_classification = "downstream_stage_failed"
+    else:
+        failure_classification = "none"
+
     editorial = editorial_evidence(date, root, discovered)
     if editorial["published"]:
         editorial_state = "published"
@@ -181,6 +202,8 @@ def create_status(date: str, run_id: str, run_url: str, outcomes: dict[str, str]
             "run_id": str(run_id),
             "run_url": run_url,
             "status": "passed" if source_ok else "blocked",
+            "collection_attempted": collection_outcome in {"success", "failure"},
+            "failure_classification": failure_classification,
             "step_outcomes": outcomes,
             "failed_or_incomplete_steps": sorted(set(failed_steps)),
         },
@@ -291,7 +314,7 @@ def main() -> int:
     folder.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(status, ensure_ascii=False, indent=2) + "\n"
     (folder / f"{args.date}.json").write_text(payload, encoding="utf-8")
-    (folder / "latest.json").write_text(payload, encoding="utf-8")
+    write_latest_status(payload, args.date, folder)
     print(json.dumps({
         "edition_date": args.date,
         "source_status": status["workflow"]["status"],
