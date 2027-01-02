@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "edition_date": "2027-01-02",
-  "updated_at_nepal": "2027-01-02T12:55:24.184290+05:45",
+  "updated_at_nepal": "2027-01-02T12:57:39.622116+05:45",
   "workflow": {
     "name": "Newspaper - Daily Source Collection",
-    "run_id": "53263613443",
-    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53263613443",
+    "run_id": "53264356268",
+    "run_url": "https://github.com/dineshpanday7799-hue/News-/actions/runs/53264356268",
     "status": "passed",
     "step_outcomes": {
       "collection": "success",
@@ -20,8 +20,8 @@
   },
   "coverage": {
     "scope": "The Kathmandu Post configured online homepage, latest, archive and primary news-section listing pages",
-    "listing_pages_attempted": 488,
-    "listing_pages_succeeded": 488,
+    "listing_pages_attempted": 110,
+    "listing_pages_succeeded": 110,
     "listing_pages_failed": 0,
     "unique_same_day_articles_discovered": 17,
     "articles_extracted": 17,
