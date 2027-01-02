@@ -72,7 +72,9 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
                 raise OSError("simulated page two failure")
             if url.rstrip("/").rsplit("/", 1)[-1].isdigit():
                 raise urllib.error.HTTPError(url, 404, "not found", None, None)
-            return first, 200
+            if url.endswith("/national"):
+                return first, 200
+            return first.replace('<span class="load-more-btn">Load More</span>', ''), 200
         with patch.object(discovery, "fetch_page", side_effect=fetch):
             report = discovery.discover(today)
         self.assertEqual(report["status"], "error")
