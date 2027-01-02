@@ -63,7 +63,7 @@
     {
       "number": 11,
       "title": "Loksewa Syllabus Connections",
-      "content": "**Paper I — Economic Development — P1-1.4.1 — Infrastructure development in Nepal: agriculture, industry, trade, tourism, transportation, communication, education, health and electricity.**\nWhy relevant: the report directly links tourism performance to transport connectivity, roads, bridges and tourism infrastructure.\n\n**Paper III — Section B — Economic Issues — P3-2.2 — Major aspects of economic development: agriculture, industry, trade, tourism, foreign employment and human resources.**\nWhy relevant: tourism is the central economic sector discussed, including arrivals, visitor spending, service-export earnings, employment potential and destination marketing."
+      "content": "<callout color=\"green_bg\">\n**Paper I — Economic Development**\n\n**P1-1.4.1 — Infrastructure development in Nepal: agriculture, industry, trade, tourism, transportation, communication, education, health and electricity.**\n\nWhy relevant: the report directly links tourism performance to transport connectivity, roads, bridges and tourism infrastructure.\n</callout>\n\n<callout color=\"green_bg\">\n**Paper III — Section B — Economic Issues**\n\n**P3-2.2 — Major aspects of economic development: agriculture, industry, trade, tourism, foreign employment and human resources.**\n\nWhy relevant: tourism is the central economic sector discussed, including arrivals, visitor spending, service-export earnings, employment potential and destination marketing.\n</callout>"
     },
     {
       "number": 12,
