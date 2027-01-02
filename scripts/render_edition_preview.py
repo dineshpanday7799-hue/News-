@@ -39,7 +39,7 @@ footer{padding:0 18px 45px;color:var(--muted);font:13px/1.6 Arial,sans-serif}
 
 def inline(value: str) -> str:
     value = html.escape(value, quote=False)
-    value = re.sub(r"\[(.+?)\]\((https?://[^ )]+)\)", r'<a href="\2" target="_blank" rel="noopener noreferrer">\1</a>', value)
+    value = re.sub(r"\[(.+?)\]\((https?://[^ )]+)\)", r'<a href="\2" target="_self" rel="noopener noreferrer">\1</a>', value)
     value = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", value)
     value = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", value)
     return value
@@ -147,7 +147,7 @@ def render(folder: Path, gorkha_source_path: Path | None = None, historical_path
             f'<article id="{anchor}"><div class="kicker">ARTICLE {index:02d} · {html.escape(article["publisher"].upper())}</div>',
             f'<h2>{html.escape(headline)}</h2>',
             f'<p><strong>Published:</strong> {html.escape(str(article.get("publication_date") or "Date not supplied"))}<br>',
-            f'<strong>Original article:</strong> <a href="{html.escape(article["original_url"], quote=True)}" target="_blank" rel="noopener noreferrer">Open verified source</a></p>',
+            f'<strong>Original article:</strong> <a href="{html.escape(article["original_url"], quote=True)}" target="_self" rel="noopener noreferrer">Open verified source</a></p>',
         ]
         for section in doc["sections"]:
             body.append(f'<h2 class="section-title">{section["number"]}. {html.escape(section["title"])}</h2>')
@@ -249,7 +249,7 @@ def render_gorkhapatra_special(
             f'<section class="intro"><div class="kicker">{material_type.upper()}</div>'
             f'<h2>{index}. {title}</h2>'
             f'<p><strong>Issue date:</strong> {issue_date} · '
-            f'<a href="{url}" target="_blank" rel="noopener noreferrer">Original Gorkhapatra page</a></p>'
+            f'<a href="{url}" target="_self" rel="noopener noreferrer">Original Gorkhapatra page</a></p>'
             f'<pre class="source-text">{source_text}</pre></section>'
         )
 
