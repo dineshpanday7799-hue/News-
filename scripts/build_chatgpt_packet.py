@@ -30,9 +30,7 @@ def index_by_url(report: dict, url_fields: tuple[str, ...]) -> dict[str, dict]:
 
 
 def build_packet(extraction: dict, audit: dict, candidates: dict,
-                 historical: dict, gorkha: dict | None = None,
-                 gorkha_epaper: dict | None = None,
-                 kathmandu_post_epaper: dict | None = None) -> tuple[str, dict]:
+                 historical: dict, gorkha: dict | None = None) -> tuple[str, dict]:
     date = extraction.get("run_date_nepal") or dt.date.today().isoformat()
     audit_rows = index_by_url(audit, ("original_url", "source_url", "article_url"))
     candidate_rows = index_by_url(candidates, ("article_url", "source_url", "original_url"))
@@ -169,17 +167,13 @@ def main() -> int:
     parser.add_argument("--candidates", type=Path, required=True)
     parser.add_argument("--historical", type=Path, required=True)
     parser.add_argument("--gorkhapatra", type=Path)
-    parser.add_argument("--gorkhapatra-epaper", type=Path)
-    parser.add_argument("--kathmandu-post-epaper", type=Path)
     args = parser.parse_args()
     extraction = read_json(args.extraction)
     audit = read_json(args.audit)
     candidates = read_json(args.candidates)
     historical = read_json(args.historical)
     gorkha = read_json(args.gorkhapatra) if args.gorkhapatra else None
-    gorkha_epaper = read_json(args.gorkhapatra_epaper) if args.gorkhapatra_epaper else None
-    kathmandu_post_epaper = read_json(args.kathmandu_post_epaper) if args.kathmandu_post_epaper else None
-    markdown, packet = build_packet(extraction, audit, candidates, historical, gorkha, gorkha_epaper, kathmandu_post_epaper)
+    markdown, packet = build_packet(extraction, audit, candidates, historical, gorkha)
     out = Path("chatgpt-packets")
     out.mkdir(parents=True, exist_ok=True)
     date = packet["date_nepal"]
