@@ -30,7 +30,7 @@ def valid_document(registry):
             "full_text_accessed": True,
         },
         "sections": [
-            {"number": i, "title": title, "content": f"Grounded content for section {i}."}
+            {"number": i, "title": title, "content": ("**Sample term** *(a simple bracket definition)*\\nA separate sentence explaining why the term matters." if i == 5 else f"Grounded content for section {i}.")}
             for i, title in enumerate(TITLES, start=1)
         ],
         "direct_syllabus_connections": [{
@@ -52,6 +52,18 @@ class AnalysisValidatorTests(unittest.TestCase):
 
     def test_accepts_complete_analysis_with_exact_registry_mapping(self):
         self.assertEqual(MODULE.validate(valid_document(self.registry), self.registry), [])
+
+    def test_concepts_and_important_terms_require_separate_explanation_lines(self):
+        doc = valid_document(self.registry)
+        doc["sections"][4]["content"] = "**Sample term** *(a simple bracket definition)*"
+        errors = MODULE.validate(doc, self.registry)
+        self.assertTrue(any("separate explanation line" in e for e in errors))
+
+    def test_concepts_and_important_terms_require_blank_line_separated_entries(self):
+        doc = valid_document(self.registry)
+        doc["sections"][4]["content"] = "**First** *(definition)*\\nExplanation one.\\n**Second** *(definition)*\\nExplanation two."
+        errors = MODULE.validate(doc, self.registry)
+        self.assertTrue(any("entry 1" in e and "separate explanation line" in e for e in errors))
 
     def test_rejects_missing_or_reordered_sections(self):
         doc = valid_document(self.registry)
