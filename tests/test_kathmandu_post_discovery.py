@@ -47,6 +47,24 @@ class KathmanduPostDiscoveryTests(unittest.TestCase):
         self.assertTrue(any(url.endswith("/national/2") for url in calls))
         self.assertEqual(report["coverage"]["pagination_unresolved_pages"], [])
 
+    def test_plain_load_more_text_is_detected_without_a_css_class(self):
+        today = dt.date(2026, 12, 31)
+        first = '<a href="/national/2026/12/31/one">One</a><button>Load More</button>'
+        second = '<a href="/national/2026/12/31/two">Two</a>'
+        def fetch(url):
+            if url.endswith("/national"):
+                return first, 200
+            if url.endswith("/national/2"):
+                return second, 200
+            if url.rstrip("/").rsplit("/", 1)[-1].isdigit():
+                raise urllib.error.HTTPError(url, 404, "not found", None, None)
+            return second, 200
+        with patch.object(discovery, "fetch_page", side_effect=fetch):
+            report = discovery.discover(today)
+        self.assertEqual(report["status"], "ok")
+        self.assertEqual(report["item_count"], 2)
+        self.assertGreater(report["coverage"]["pages_with_more_content"], 0)
+
     def test_mixed_date_order_does_not_stop_pagination_early(self):
         today = dt.date(2026, 12, 31)
         first = '<a href="/national/2026/12/30/old">Old</a><a href="/national/2026/12/31/new">New</a><span class="load-more-btn">Load More</span>'
