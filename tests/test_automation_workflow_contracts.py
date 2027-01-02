@@ -60,6 +60,13 @@ class AutomationWorkflowContractTests(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "newspaper-source-collection.yml").read_text(encoding="utf-8")
         self.assertNotIn("collection-output/*.pdf", workflow)
 
+    def test_source_artifact_contains_only_current_dated_packet_not_old_analyses(self):
+        workflow = (ROOT / ".github" / "workflows" / "newspaper-source-collection.yml").read_text(encoding="utf-8")
+        self.assertIn("chatgpt-packets/${{ steps.nepal_date.outputs.date }}.*", workflow)
+        self.assertNotIn("analysis-output/**", workflow)
+        self.assertNotIn("preview-output/**", workflow)
+        self.assertNotIn("chatgpt-packets/**", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
