@@ -81,6 +81,19 @@ class PipelineStatusTests(unittest.TestCase):
             self.assertFalse(report["editorial"]["latest_collection_matches_screening"])
             self.assertEqual(report["editorial"]["status"], "awaiting_quality_review")
 
+    def test_wednesday_requires_dedicated_gorkhapatra_stage_to_succeed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outcomes = {name: "success" for name in (
+                "collection", "link_check", "extraction", "syllabus_candidates",
+                "input_audit", "historical_audit",
+            )}
+            outcomes["gorkhapatra_loksewa"] = "skipped"
+            report = create_status("2026-12-30", "123", "https://github.com/example/run/123", outcomes, root)
+            self.assertEqual(report["workflow"]["status"], "blocked")
+            self.assertIn("gorkhapatra_loksewa", report["workflow"]["failed_or_incomplete_steps"])
+            self.assertEqual(report["workflow"]["failure_classification"], "downstream_stage_failed")
+
     def test_skipped_collection_is_reported_as_not_started_not_failed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
