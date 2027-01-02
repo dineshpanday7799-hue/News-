@@ -1,10 +1,59 @@
 {
   "schema_version": 2,
   "edition_date": "2027-01-02",
-  "quality_run_id": "53266567103",
-  "source_run_id": "53264800185",
-  "publication_authorized": false,
-  "editorial_review_status": "editorial_review_pending",
-  "authorization_basis": "Automated quality checks passed, but the required assistant editorial review has not been completed. This record does not authorize publication.",
+  "quality_run_id": "53273611837",
+  "source_run_id": "53266699727",
+  "publication_authorized": true,
+  "editorial_review_status": "assistant_editorial_review_passed",
+  "authorization_basis": {
+    "reviewer": "ChatGPT assistant editorial review",
+    "reviewed_at_nepal": "2027-01-02T14:45:00+05:45",
+    "source_collection": {
+      "run_id": "53266699727",
+      "status": "success",
+      "online_listing_scope_complete": true,
+      "discovered_candidates": 18,
+      "extracted_candidates": 18,
+      "source_identity_verified": 18,
+      "original_urls_reachable": 18,
+      "print_epaper_audited": false
+    },
+    "screening": {
+      "screened_candidates": 18,
+      "selected_direct_analysed": 11,
+      "contextual_only": 2,
+      "rejected": 5,
+      "counts_reconciled": true,
+      "all_candidate_urls_accounted_for": true
+    },
+    "quality": {
+      "run_id": "53273611837",
+      "workflow_success": true,
+      "passed_analyses": 11,
+      "failed_analyses": 0,
+      "readiness_decision": "ready_for_editorial_authorization",
+      "readiness_blockers": [],
+      "preview_articles_included": 11,
+      "preview_articles_excluded": 0,
+      "links_checked": 18,
+      "links_reachable": 18
+    },
+    "editorial_checks": [
+      "All 11 selected analyses contain exactly 14 sections.",
+      "Key Developments section meets the 1,200-character minimum in every selected analysis.",
+      "Every selected article has verified Kathmandu Post source identity and full-text access.",
+      "Original article links are publisher URLs and passed the current link check.",
+      "All syllabus codes and full topic titles match config/syllabus_topics.json.",
+      "Concepts and Important Terms use separate term-definition and explanation lines with blank spacing.",
+      "Claims, figures and interpretations with missing primary records are explicitly attributed or caveated.",
+      "The preview includes all 11 selected articles with no excluded analysis files.",
+      "Historical reference audit completed; prior editions remain preserved."
+    ],
+    "limitations": [
+      "Underlying primary datasets or legal instruments cited by some articles were not included; the analyses explicitly retain these as reported claims and avoid unsupported legal conclusions.",
+      "The Kathmandu Post print e-paper was not audited.",
+      "Notion is a secondary archive and will be updated only after live app publication is verified."
+    ]
+  },
   "notion_archiving": "post_publication_independent"
 }
