@@ -1,6 +1,10 @@
 name: Newspaper - Live Site Health Watchdog
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/site-health-watchdog.yml"
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
